@@ -10,12 +10,7 @@
     <path d="M0 160 H1280 M0 320 H1280 M0 480 H1280"/>
     <path d="M320 0 V640 M640 0 V640 M960 0 V640"/>
   </g>
-  <g transform="translate(88 128) scale(2.5)">
-    <rect width="64" height="64" rx="14" fill="#FF5A1F"/>
-    <path d="M17 12.5v39" fill="none" stroke="#0A0C0B" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M22 15.5h29l-8.2 10.25L51 36H22z" fill="#F3EFE4"/>
-    <path d="m29.5 23.5 6.2 4.25-6.2 4.25" fill="none" stroke="#0A0C0B" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>
-  </g>
+  <image x="88" y="128" width="160" height="160" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJGbGFnIG1hcmsiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjRkY1QTFGIi8+CiAgPHBhdGggZD0iTTE3IDEyLjV2MzkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBBMEMwQiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yMiAxNS41aDI5bC04LjIgMTAuMjVMNTEgMzZIMjJ6IiBmaWxsPSIjRjNFRkU0Ii8+CiAgPHBhdGggZD0ibTI5LjUgMjMuNSA2LjIgNC4yNS02LjIgNC4yNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEEwQzBCIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPgo8L3N2Zz4K"/>
   <text x="356" y="278" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="118" font-weight="700" letter-spacing="-4" fill="#F3EFE4">flag</text>
   <text x="362" y="344" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#FF5A1F">a personal agent with its own computer</text>
   <text x="356" y="404" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#A6A198">A browser, a shell, files and a desktop, in one container.</text>

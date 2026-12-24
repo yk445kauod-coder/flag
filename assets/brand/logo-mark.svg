@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="flag">
-  <rect width="128" height="128" rx="28" fill="#FF5A1F"/>
-  <path d="M34 25v78" fill="none" stroke="#0A0C0B" stroke-width="9" stroke-linecap="round"/>
-  <path d="M44 31h58l-16.4 20.5L102 72H44z" fill="#F3EFE4"/>
-  <path d="m59 47 12.4 8.5L59 64" fill="none" stroke="#0A0C0B" stroke-width="6.4" stroke-linecap="square" stroke-linejoin="miter"/>
-</svg>
