@@ -5,7 +5,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "bun --bun node_modules/vite/bin/vite.js build",
+    "build": "bun --bun node_modules/vite/bin/vite.js build --outDir .dist-next && rm -rf .dist-prev && { mv dist .dist-prev 2>/dev/null || true; } && mv .dist-next dist && rm -rf .dist-prev",
     "dev": "bun --bun node_modules/vite/bin/vite.js",
     "serve": "bun scripts/serve-or-build.ts && bun serve.ts",
     "prebuild": "bun run --cwd .. generate:app-config",
