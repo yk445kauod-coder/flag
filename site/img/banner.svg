@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="flag - a personal agent with its own computer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A0C0B"/>
+      <stop offset="1" stop-color="#15110E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g opacity="0.07" stroke="#FF5A1F" stroke-width="1">
+    <path d="M0 160 H1280 M0 320 H1280 M0 480 H1280"/>
+    <path d="M320 0 V640 M640 0 V640 M960 0 V640"/>
+  </g>
+  <image x="88" y="128" width="160" height="160" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJGbGFnIG1hcmsiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjRkY1QTFGIi8+CiAgPHBhdGggZD0iTTE3IDEyLjV2MzkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBBMEMwQiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yMiAxNS41aDI5bC04LjIgMTAuMjVMNTEgMzZIMjJ6IiBmaWxsPSIjRjNFRkU0Ii8+CiAgPHBhdGggZD0ibTI5LjUgMjMuNSA2LjIgNC4yNS02LjIgNC4yNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEEwQzBCIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPgo8L3N2Zz4K"/>
+  <text x="356" y="278" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="118" font-weight="700" letter-spacing="-4" fill="#F3EFE4">flag</text>
+  <text x="362" y="344" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#FF5A1F">a personal agent with its own computer</text>
+  <text x="356" y="404" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#A6A198">A browser, a shell, files and a desktop, in one container.</text>
+  <text x="356" y="438" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#A6A198">You take the wheel when a task needs your hands.</text>
+  <rect x="356" y="468" width="124" height="38" rx="19" fill="none" stroke="#FF5A1F" stroke-opacity="0.45"/>
+  <text x="374" y="493" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#FF5A1F">computer</text>
+  <rect x="492" y="468" width="100" height="38" rx="19" fill="none" stroke="#FF5A1F" stroke-opacity="0.45"/>
+  <text x="510" y="493" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#FF5A1F">browser</text>
+  <rect x="604" y="468" width="90" height="38" rx="19" fill="none" stroke="#FF5A1F" stroke-opacity="0.45"/>
+  <text x="622" y="493" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#FF5A1F">shell</text>
+  <rect x="706" y="468" width="62" height="38" rx="19" fill="none" stroke="#FF5A1F" stroke-opacity="0.45"/>
+  <text x="724" y="493" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#FF5A1F">MIT</text>
+  <text x="88" y="592" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6B675F">github.com/yk445kauod-coder/flag</text>
+</svg>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flag — a personal agent that works like an employee</title>
+<meta name="description" content="flag drives its own Chromium, shell and desktop, and hands you the wheel when a task needs your hands. Self-hosted, any OpenAI-compatible model.">
+<link rel="icon" type="image/svg+xml" href="img/flag-favicon.svg">
+<meta property="og:title" content="flag — a personal agent that works like an employee">
+<meta property="og:image" content="img/banner.png">
+<style>
+:root{--ink:#0A0C0B;--cream:#F3EFE4;--paper:#FFFDF8;--orange:#FF5A1F;--muted:#6B6257;--line:rgba(10,12,11,.10)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+header{position:sticky;top:0;z-index:10;background:rgba(243,239,228,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;height:64px}
+header img{width:30px;height:30px}
+header b{font-size:19px;letter-spacing:-.02em}
+header nav{margin-left:auto;display:flex;gap:22px;font-size:14px}
+header nav a{text-decoration:none;color:var(--muted)}
+header nav a:hover{color:var(--ink)}
+h1{font-size:clamp(34px,5.4vw,62px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px;font-weight:700}
+h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:0 0 14px;font-weight:700}
+h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
+p{margin:0 0 16px}
+.lede{font-size:clamp(17px,2vw,21px);color:#33302b;max-width:44ch}
+.hero{padding:72px 0 40px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.btn.primary:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.ghost:hover{background:rgba(10,12,11,.05)}
+.banner{margin:26px 0 0;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.banner img{display:block;width:100%}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card span{color:var(--orange);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:10px}
+pre{background:var(--ink);color:#F3EFE4;padding:20px 22px;border-radius:16px;overflow:auto;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre .c{color:#8f867a}
+.shots{display:grid;gap:18px;margin-top:26px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;border-radius:16px;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:22px}
+footer{padding:44px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer a{color:var(--ink)}
+@media(max-width:760px){.grid,.two{grid-template-columns:1fr}header nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img src="img/flag-mark.svg" alt="">
+  <b>flag</b>
+  <nav>
+    <a href="#install">Install</a>
+    <a href="#publish">Publish</a>
+    <a href="https://github.com/yk445kauod-coder/flag">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+  <div class="wrap hero">
+    <h1>A personal agent that<br>works like an employee.</h1>
+    <p class="lede">flag drives a Chromium of its own, runs a shell, keeps files, and opens a desktop
+    you can take over in a tab. It does the task while you watch, and asks for the wheel when the task
+    needs your hands.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/yk445kauod-coder/flag">Read the code</a>
+      <a class="btn ghost" href="#install">Install in three commands</a>
+    </div>
+    <div class="banner"><img src="img/banner.png" alt="flag — a personal agent that works like an employee"></div>
+  </div>
+
+  <section><div class="wrap">
+    <h2>A computer, not a browser tab</h2>
+    <div class="grid">
+      <div class="card"><span>01</span><h3>Its own machine</h3><p>Chromium, a root shell, a file manager and a window manager inside one container the agent owns. Watch it work, or take the mouse.</p></div>
+      <div class="card"><span>02</span><h3>Human in the loop</h3><p>The agent stops and asks. You do the sensitive part — a password, a payment, a decision — and hand it back mid-task.</p></div>
+      <div class="card"><span>03</span><h3>Threads and memory</h3><p>Conversations live in Postgres, so a restart does not lose the work. Scheduled tasks and a morning brief run while you are away.</p></div>
+      <div class="card"><span>04</span><h3>Any model</h3><p>Anything that speaks the OpenAI API: Gemini, Groq, OpenRouter, or a local Ollama. The key is yours and stays on your machine.</p></div>
+    </div>
+  </div></section>
+
+  <section id="install"><div class="wrap">
+    <h2>Install it where you are</h2>
+    <p class="lede">One clone, one env file, one compose up. Postgres, the server and the agent's computer start together.</p>
+<pre><span class="c"># the app, its database, and the computer the agent drives</span>
+git clone https://github.com/yk445kauod-coder/flag
+cd flag/openbot
+cp .env.example .env        <span class="c"># set DATABASE_URL and a model key</span>
+docker compose up -d
+
+<span class="c"># the app is on http://localhost:12000</span></pre>
+    <p>Without Docker: <code>bun run start</code> runs the same stack. The first-run checklist in the app
+    tells you what is missing instead of failing silently.</p>
+  </div></section>
+
+  <section id="publish"><div class="wrap">
+    <h2>Put it on the internet, for nothing</h2>
+    <div class="two">
+      <div>
+        <h3>Your machine, a free tunnel</h3>
+        <p>Runs at home and answers at a public HTTPS address: no server, no card, and the keys never
+        leave your disk.</p>
+<pre><span class="c"># a public https url for a local flag</span>
+cloudflared tunnel --url http://localhost:12000</pre>
+        <p>For an address that stays the same, Tailscale Funnel gives every machine a stable
+        <code>*.ts.net</code> name for free.</p>
+      </div>
+      <div>
+        <h3>A small server, always on</h3>
+        <p>Oracle Cloud's Always Free ARM VM is 4 cores and 24 GB that never expires.
+        <code>sudo bash openbot/deploy/oracle/setup.sh</code> installs Docker, writes the secrets and
+        puts HTTPS in front on a free hostname. It asks for a card to prove you are a person; it does
+        not charge it.</p>
+        <p>Docker Spaces on Hugging Face used to be the no-card route. As of December 2026 they need a
+        PRO subscription, and the image still builds and runs — it is written down in
+        <code>openbot/deploy/huggingface</code> for whoever has one.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>What it looks like</h2>
+    <div class="shots">
+      <figure><img src="img/demo-app.png" alt="The flag app"><figcaption>The app: the first-run checklist, and the chat behind it.</figcaption></figure>
+      <figure><img src="img/demo-desktop.png" alt="The agent's desktop"><figcaption>Its computer, through noVNC — a window manager, a terminal, files and a browser.</figcaption></figure>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  MIT licensed. A fork of <a href="https://github.com/CopilotKit/OpenDuet">CopilotKit OpenDuet</a>,
+  renamed and re-skinned. <a href="https://github.com/yk445kauod-coder/flag">Source</a>.
+</div></footer>
+</body>
+</html>

@@ -61,16 +61,24 @@ docker compose up -d      # postgres, the server, and the agent's computer
 
 The app is then on <http://localhost:12000>. `bun run start` runs the same stack without Docker.
 
-## Deploy it for free
+## Publish it for free
 
-Two paths, both free, both written down in [`openbot/deploy/`](openbot/deploy/README.md):
+flag is meant to run on a machine you own and reach the internet from there: no server bill, no
+shipping a card, and the model keys never leave your disk.
 
-- **A real server, always on** — Oracle Cloud's Always Free ARM VM (4 cores, 24 GB).
+- **Here, and on the internet** — `./flag-up.sh` starts the stack and prints the local address.
+  `./flag-up.sh --public` starts it and opens a free Cloudflare quick tunnel, which prints a public
+  `https://…trycloudflare.com` address. For an address that does not change, Tailscale Funnel gives
+  the machine a stable `*.ts.net` name, also free.
+- **A small server, always on** — Oracle Cloud's Always Free ARM VM (4 cores, 24 GB, no expiry).
   `sudo bash openbot/deploy/oracle/setup.sh` installs Docker, writes the secrets, and puts HTTPS in
-  front of it on a free `sslip.io` hostname. Needs a card for identity verification, never charged.
-- **No card at all** — a Hugging Face Space for the app and Neon for the database.
-  `bash openbot/deploy/huggingface/publish.sh <user>/<space>` pushes a Space that builds its own
-  image; `.github/workflows/keep-awake.yml` keeps the free tier from sleeping.
+  front on a free `sslip.io` hostname. A card proves you are a person; it is never charged.
+- **No longer free** — a Hugging Face Docker Space needs a PRO subscription since December 2026.
+  The image still builds, runs and migrates on Neon (`openbot/deploy/huggingface`), for whoever has
+  a Space to put it in.
+
+The front page is in [`site/`](site/index.html) and is published at
+<https://yk445kauod-coder.github.io/flag/>.
 
 ## What was fixed to make it run
 
