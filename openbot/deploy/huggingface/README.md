@@ -29,7 +29,7 @@ own `Dockerfile`.
 
 ## Variables the Space needs
 
-Settings → Variables and secrets. `DATABASE_URL` and `OPENAI_API_KEY` belong in **Secrets**.
+Settings → Variables and secrets. `DATABASE_URL`, `OPENAI_API_KEY` and `INTELLIGENCE_API_KEY` belong in **Secrets**.
 
 | Name | Value |
 | --- | --- |
@@ -37,11 +37,19 @@ Settings → Variables and secrets. `DATABASE_URL` and `OPENAI_API_KEY` belong i
 | `OPENBOT_PUBLIC_URL` | `https://<user>-<space>.hf.space` |
 | `OPENBOT_APP_URL` | same as above |
 | `OPENBOT_SINGLE_USER` | `true` — until you configure a sign-in provider |
+| `INTELLIGENCE_API_URL` | `https://api.intelligence.copilotkit.ai` |
+| `INTELLIGENCE_GATEWAY_WS_URL` | `wss://realtime.intelligence.copilotkit.ai` |
+| `INTELLIGENCE_API_KEY` | your `cpk-…` key from CopilotKit Intelligence — a secret; the server exits without it |
 | `COMPUTER_TOKEN` | any long random string |
 | `KEY_ENCRYPTION_KEY` | 32 random bytes, base64: `head -c 32 /dev/urandom \| base64` |
 | `OPENAI_API_KEY` | your key (a free Google AI Studio / Groq / OpenRouter key is enough) |
 | `OPENAI_BASE_URL` | Gemini: `http://127.0.0.1:8899/v1beta/openai` · Groq: `https://api.groq.com/openai/v1` · OpenRouter: `https://openrouter.ai/api/v1` |
 | `OPENAI_MODEL` | e.g. `gemini-3.1-flash-lite`, `llama-3.3-70b-versatile`, `deepseek/deepseek-chat-v3-0324:free` |
+
+Bun's Postgres client speaks no SNI, so a Neon host needs its endpoint named as well:
+`...?sslmode=require&options=endpoint%3D<endpoint-id>`, where the id is the first label of the
+host (`ep-xxx` in `ep-xxx.c-10.eu-central-1.aws.neon.tech`). Without it the server exits with
+`Endpoint ID is not specified`.
 
 The image starts a small shim on `127.0.0.1:8899` that carries Gemini 3's `thought_signature` across
 tool calls; pointing `OPENAI_BASE_URL` at it makes Gemini work without any other change. With Groq or

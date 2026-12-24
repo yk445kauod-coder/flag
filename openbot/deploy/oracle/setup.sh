@@ -63,7 +63,10 @@ OPENAI_API_KEY=
 OPENAI_BASE_URL=
 OPENAI_MODEL=
 
-# Optional: CopilotKit Intelligence, for threads and memory that survive a container.
+# CopilotKit Intelligence, for threads and memory that survive a container. The server
+# refuses to start without it, so only the key is left blank.
+INTELLIGENCE_API_URL=https://api.intelligence.copilotkit.ai
+INTELLIGENCE_GATEWAY_WS_URL=wss://realtime.intelligence.copilotkit.ai
 INTELLIGENCE_API_KEY=
 EOF
   echo "wrote $env_file"
