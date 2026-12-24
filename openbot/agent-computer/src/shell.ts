@@ -65,6 +65,9 @@ export type ShellResult = {
 const PATH_NAMES = ["PATH"] as const;
 const LOCALE_NAMES = ["LANG", "LANGUAGE"] as const;
 const TERMINAL_NAMES = ["TERM", "TERMINFO", "COLORTERM"] as const;
+// So a command the Bot runs can open a window on the computer's own desktop, which is where a person
+// watching the screen looks for it. Both are paths, not secrets.
+const DISPLAY_NAMES = ["DISPLAY", "XAUTHORITY"] as const;
 const PROXY_NAMES = [
   "HTTP_PROXY",
   "HTTPS_PROXY",
@@ -103,6 +106,7 @@ export function environmentForCommand(
     if (LOCALE_CATEGORY.test(name)) copy(name);
   }
   for (const name of TERMINAL_NAMES) copy(name);
+  for (const name of DISPLAY_NAMES) copy(name);
   for (const name of PROXY_NAMES) copyProxy(name);
   for (const name of extraShellEnvNames(source.COMPUTER_SHELL_ENV)) copy(name);
 

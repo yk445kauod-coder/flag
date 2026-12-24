@@ -21,6 +21,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && bunx --bun "playwright@${PLAYWRIGHT_VERSION}" install --with-deps chromium \
   && rm -rf /root/.cache /tmp/* /var/lib/apt/lists/*
 
+# A desktop someone can watch and drive, not only a browser window: a window manager, a terminal, a
+# file manager, and VNC behind noVNC. The Bot's own tools reach this same display, because DISPLAY is
+# passed through to its shell, so what the Bot opens shows up where a person can see it.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      icewm xterm pcmanfm x11vnc novnc websockify xdotool scrot python3 \
+      dbus-x11 x11-utils fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY agent-computer/desktop/desktop.sh /usr/local/share/yono-desktop/desktop.sh
+COPY agent-computer/desktop/yono-browser /usr/local/bin/yono-browser
+COPY agent-computer/desktop/yono-browser.desktop /usr/share/applications/yono-browser.desktop
+RUN chmod +x /usr/local/share/yono-desktop/desktop.sh /usr/local/bin/yono-browser
+
 WORKDIR /app
 # The lockfile as well as the manifest: `--frozen-lockfile` with no lockfile present resolves afresh
 # and exits 0, so the file has to be here for the flag to mean anything.
@@ -38,8 +51,11 @@ ENV WORKSPACE_DIR=/workspace
 
 ENV PORT=4100
 EXPOSE 4100
+# noVNC: the desktop, for whoever is watching this computer.
+EXPOSE 6080
 # Readiness is exposed through Docker health so the supervisor need not know the network route.
 HEALTHCHECK --interval=2s --timeout=3s --start-period=2s --retries=30 \
   CMD bun -e "const r = await fetch('http://localhost:4100/health'); process.exit(r.ok ? 0 : 1)"
 
-CMD ["bun", "src/index.ts"]
+# The desktop starts beside the app and re-execs nothing: bun stays PID 1 so signals still reach it.
+CMD ["sh", "-c", "sh /usr/local/share/yono-desktop/desktop.sh & exec bun src/index.ts"]

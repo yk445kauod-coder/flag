@@ -1,0 +1,6 @@
+channels:
+  - id: yono
+    name: Yono
+    description: Your day, your work, and anything that needs you.
+    permitted_agents: [yono]
+    allowed_groups: [all]

@@ -89,6 +89,7 @@ import {
 import { useVoiceCall } from "@/lib/voice/use-voice-call";
 import { queryClient } from "@/query-client";
 import { newId } from "../../lib/new-id";
+import { appConfig } from "@/lib/generated/application-config";
 
 /**
  * How long a stalled thread join is worth waiting for before it is ended.
@@ -357,8 +358,7 @@ function describeAttachments(attachments: readonly Attachment[]): string {
  * tab's. Said in the person's terms, never with the thread's id.
  */
 const THREAD_LOCKED = /\bthread\b.*\block/i;
-const STILL_FINISHING =
-  "OpenDuet is still finishing something. Send this again when it's done.";
+const STILL_FINISHING = `${appConfig.brand.productName} is still finishing something. Send this again when it's done.`;
 
 export function ChannelChat({
   channel,

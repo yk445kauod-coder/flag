@@ -95,6 +95,12 @@ const serving = {
   host: appHost,
   port: appPort.port,
   strictPort: true,
+  // Vite refuses any Host header it does not know, which blocks reaching the dev server through a
+  // proxy or tunnel that keeps the public hostname. Local development only; unset leaves Vite's own
+  // default in place.
+  allowedHosts: process.env.OPENBOT_ALLOWED_HOSTS
+    ? process.env.OPENBOT_ALLOWED_HOSTS.split(",").map((entry) => entry.trim())
+    : undefined,
   proxy: {
     "/api": {
       target: `http://localhost:${apiPort.port}`,

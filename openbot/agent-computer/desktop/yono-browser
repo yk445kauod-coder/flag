@@ -1,0 +1,10 @@
+#!/bin/sh
+# The desktop's own browser window, on the same Chromium the Bot drives. Its profile is separate
+# from the Bot's so a person clicking around cannot sign the Bot out of anything.
+set -eu
+chrome=$(ls -d /ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | head -1)
+if [ -z "$chrome" ]; then
+  echo "No Chromium from Playwright is installed." >&2
+  exit 1
+fi
+exec "$chrome" --no-sandbox --disable-dev-shm-usage --user-data-dir=/profiles/desktop "$@"

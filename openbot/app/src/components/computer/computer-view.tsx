@@ -441,6 +441,20 @@ export function ComputerView({
 
   return (
     <>
+      {/*
+        The screen above is one window on the computer. The desktop is the rest of it: other windows,
+        the file manager, anything the Bot installed. Same machine, one click away.
+      */}
+      <div className="mb-2 flex justify-end">
+        <a
+          href="/vnc/vnc.html?autoconnect=1&resize=scale&path=vnc/websockify"
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs underline underline-offset-2 hover:text-foreground"
+        >
+          Open the whole desktop ↗
+        </a>
+      </div>
       <figure ref={previewRef} className="overflow-hidden rounded-2xl border">
         {/* Inline preview remains in transcript; click opens a readable full-size view. */}
         <button

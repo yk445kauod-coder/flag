@@ -1,0 +1,9 @@
+# HTTPS without buying a domain: sslip.io resolves <ip>.sslip.io to <ip>, so Let's Encrypt will issue
+# a real certificate for it. Put a real domain in DOMAIN and this works the same way.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy yono:3001 {
+		# The live screen holds a long-lived connection; do not cut it short.
+		flush_interval -1
+	}
+}

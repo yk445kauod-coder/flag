@@ -1,5 +1,6 @@
 import type { Message } from "@ag-ui/core";
 import { readFirstDay } from "./first-day";
+import { appConfig } from "@/lib/generated/application-config";
 
 /**
  * The rules a conversation's turns live by, as plain functions: when a send met a turn already
@@ -19,7 +20,9 @@ import { readFirstDay } from "./first-day";
  */
 export class ThreadBusyError extends Error {
   constructor() {
-    super("OpenDuet is still finishing something. I'll send this next.");
+    super(
+      `${appConfig.brand.productName} is still finishing something. I'll send this next.`,
+    );
     this.name = "ThreadBusyError";
   }
 }

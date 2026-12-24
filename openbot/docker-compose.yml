@@ -88,6 +88,10 @@ services:
       # request control, and loopback keeps the surface off routed networks.
       - "127.0.0.1:${COMPUTER_PORT:-4100}:4100"
       - "[::1]:${COMPUTER_PORT:-4100}:4100"
+      # The desktop (noVNC), also loopback only. The app proxies it under /vnc so it shares the
+      # deployment's single public origin instead of opening a second door.
+      - "127.0.0.1:${COMPUTER_DESKTOP_PORT:-6080}:6080"
+      - "[::1]:${COMPUTER_DESKTOP_PORT:-6080}:6080"
     # Per-Bot egress, in a file of its own because the names are not knowable here.
     #
     # `EGRESS_PROXY_<BOT>` is derived from the Bot's id, so there is no fixed list to write out the

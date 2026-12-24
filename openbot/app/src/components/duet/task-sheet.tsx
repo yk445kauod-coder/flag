@@ -27,6 +27,7 @@ import { ChannelTagOf } from "./channel-tag";
 import { DuetIcon } from "./icons";
 import { TaskButton, TaskStatusPill } from "./task-card";
 import { noticedLine, TaskReportView } from "./task-report";
+import { appConfig } from "@/lib/generated/application-config";
 
 /*
  * A task, opened, as a report: a large card on the frosted veil, × at its top left and the title
@@ -124,8 +125,7 @@ function FailureUpdate({ task }: { task: TaskRecord }) {
 }
 
 /** What a refused Try again or reply says, when it lost to a run already going. */
-const STILL_FINISHING =
-  "OpenDuet is still finishing something. Send this again when it's done.";
+const STILL_FINISHING = `${appConfig.brand.productName} is still finishing something. Send this again when it's done.`;
 const friendly = (error: Error) =>
   /already running|couldn't finish can be tried/i.test(error.message)
     ? STILL_FINISHING

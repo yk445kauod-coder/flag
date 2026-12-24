@@ -1,0 +1,54 @@
+# Yono on one always-free ARM VM.
+#
+# One container, because this image already contains the app, the API, Chromium and — with
+# EMBEDDED_POSTGRES=on — the database. On a 4-core, 24 GB box that is the whole product; a second
+# service would only be another thing to restart.
+#
+# The volumes are the point. A container filesystem is not a backup: the database here holds the
+# audit trail, and /workspace holds what the Bots made.
+
+services:
+  yono:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: yono:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3001"
+      OPENBOT_HOST: 0.0.0.0
+      EMBEDDED_POSTGRES: "on"
+      DATABASE_URL: postgres://openbot@127.0.0.1:5432/openbot
+      OPENBOT_PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env}
+    volumes:
+      - yono-pg:/var/lib/postgresql/data
+      - yono-workspace:/workspace
+      - yono-profiles:/profiles
+    # Chromium needs more than the default 64 MB of /dev/shm, and a Bot that opens a heavy page
+    # without it crashes the renderer instead of slowing down.
+    shm_size: 1gb
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - yono
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  yono-pg:
+  yono-workspace:
+  yono-profiles:
+  caddy-data:
+  caddy-config:

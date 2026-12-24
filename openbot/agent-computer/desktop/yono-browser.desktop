@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium
+Comment=Browse the web on this computer
+Exec=/usr/local/bin/yono-browser
+Icon=chromium
+Terminal=false
+Categories=Network;WebBrowser;
