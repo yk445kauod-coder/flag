@@ -1,0 +1,5 @@
+#!/command/with-contenv sh
+# The Gemini thought_signature shim. Harmless with any other provider: it only adds back the
+# signature Gemini issued for a tool call, and passes everything else through untouched.
+export HOME=/home/apiuser
+exec s6-setuidgid apiuser /usr/local/bin/bun /app/shim/gemini-shim.ts

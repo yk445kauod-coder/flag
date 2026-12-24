@@ -30,15 +30,22 @@ const BOOT_DIAGNOSTICS = `<script>
   }, 12000);
 })();
 </script>`;
-let indexCache: string | null = null;
+/*
+ * Keyed by modification time, not cached once. A rebuild replaces the hashed bundle name inside
+ * index.html, and an index held from before the rebuild points at a file that no longer exists: the
+ * page then dies on a 404 for its own script, which reads as a broken site rather than a stale cache.
+ */
+let indexCache: { html: string; modified: number } | null = null;
 
 /** The built index.html, with the boot diagnostics above so a blank page explains itself. */
 async function indexHtml(): Promise<string> {
-  if (indexCache === null) {
-    indexCache = await Bun.file(`${DIST}/index.html`).text();
-    indexCache = indexCache.replace("</body>", `${BOOT_DIAGNOSTICS}\n  </body>`);
+  const file = Bun.file(`${DIST}/index.html`);
+  const modified = file.lastModified;
+  if (indexCache === null || indexCache.modified !== modified) {
+    const html = await file.text();
+    indexCache = { html: html.replace("</body>", `${BOOT_DIAGNOSTICS}\n  </body>`), modified };
   }
-  return indexCache;
+  return indexCache.html;
 }
 const API = "http://127.0.0.1:12001";
 const WS_API = "ws://127.0.0.1:12001";

@@ -9,10 +9,12 @@
  * This sits in front of Google's OpenAI-compatible endpoint, remembers each tool call's signature
  * by id, and re-attaches it on the way back in. Everything else is passed through untouched.
  *
- * Point OPENAI_BASE_URL at http://127.0.0.1:8899/v1beta/openai.
+ * Point OPENAI_BASE_URL at http://127.0.0.1:8899/v1beta/openai. In the image it starts as an s6
+ * service (docker/s6/s6-rc.d/shim), so the same URL works there.
  */
-const UPSTREAM = "https://generativelanguage.googleapis.com";
-const PORT = 8899;
+// Configurable so the same file runs on a laptop and inside the deployment image.
+const UPSTREAM = process.env.SHIM_UPSTREAM?.trim() || "https://generativelanguage.googleapis.com";
+const PORT = Number(process.env.SHIM_PORT?.trim() || 8899);
 const TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_SIGNATURES = 5000;
 

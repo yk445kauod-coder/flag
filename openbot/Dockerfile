@@ -161,6 +161,12 @@ ENV APP_DIST_DIR=/app/app/dist
 
 COPY docker/s6 /etc/s6-overlay
 
+# Gemini 3 signs each tool call with a `thought_signature` that it will not accept back unless the
+# exact value returns, and it streams neither the `extra_content` key nor the per-fragment `index`
+# that a strict OpenAI client tolerates. This process carries the signature across turns and rewrites
+# those two details. It runs for every deployment and is inert with any other provider.
+COPY docker/shim/gemini-shim.ts /app/shim/gemini-shim.ts
+
 # PostgreSQL, for the deployment that wants one thing to run rather than two.
 #
 # OFF UNLESS ASKED FOR. Set `EMBEDDED_POSTGRES=on` and the container runs its own; leave it and

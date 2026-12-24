@@ -20,7 +20,15 @@ Three things have to live somewhere: **the app** (server + browser + desktop), *
 
 Pick Oracle if you can put a card on the account for verification — it is the only free option that
 is a real always-on server. Pick Spaces if you cannot; the app will be asleep until someone opens the
-link, which for "show it to somebody" is not a problem.
+link, which for "show it to somebody" is not a problem, and `../.github/workflows/keep-awake.yml`
+pings it every twenty minutes so it never actually sleeps.
+
+**No card means Path B.** Hugging Face, Neon and GitHub all sign up with an email address.
+
+One detail that decides how Path B is built: a Space runs its container as **user ID 1000, never
+root**. The repository's own image supervises itself with s6, which needs root, so the Space gets
+`deploy/huggingface/Dockerfile` instead — the same app, three processes started by one shell, no
+embedded database and no `sudo`. Use the repository's `Dockerfile` on any host where you have root.
 
 ## What is free and needs no key at all
 
@@ -58,17 +66,15 @@ whole install on a fresh Ubuntu ARM VM.
 
 1. **Database**: create a free project at <https://neon.com> (no card, no expiry), copy the
    `postgresql://...?sslmode=require` connection string.
-2. **Space**: <https://huggingface.co/new-space> → SDK **Docker** → blank. Push this repository to the
-   Space's git remote (`https://huggingface.co/spaces/<user>/<space>`). The root `Dockerfile` is the
-   one to build; the `README.md` at the repo root needs this frontmatter:
+2. **Space**: <https://huggingface.co/new-space> → SDK **Docker** → blank. Then, from a checkout:
 
-   ```yaml
-   ---
-   title: Yono
-   sdk: docker
-   app_port: 7860
-   ---
+   ```bash
+   export HF_TOKEN=hf_...   # write token: https://huggingface.co/settings/tokens
+   bash openbot/deploy/huggingface/publish.sh <your-user>/<space-name>
    ```
+
+   The script copies `openbot/` to a scratch repository, puts the Space README and the unprivileged
+   `Dockerfile` at its root, and force-pushes. Re-run it after any change.
 
 3. **Variables** (Space → Settings → Variables and secrets):
    - `PORT=7860`
@@ -76,12 +82,18 @@ whole install on a fresh Ubuntu ARM VM.
    - `OPENBOT_PUBLIC_URL=https://<user>-<space>.hf.space`
    - `OPENBOT_SINGLE_USER=true` — or set a sign-in provider before anyone else has the link
    - `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` — your free key and its endpoint
-   - `COMPUTER_TOKEN` — any long random string
+   - `COMPUTER_TOKEN` — any long random string (generated per boot if you leave it out)
+   - `KEY_ENCRYPTION_KEY` — 32 random bytes, base64
 4. The Space builds and serves on one port; the SPA and the API share an origin, which the server
    requires.
 
 Caveat worth knowing before you rely on it: the Space's disk is wiped when it restarts, so the
 workspace and browser profiles reset. The database is at Neon, so conversations and memory survive.
+
+**Keeping it awake.** A free Space sleeps after 48 hours without traffic. Copy
+`.github/workflows/keep-awake.yml` into the repository you push, set the `YONO_URL` repository
+variable to the Space's address, and a scheduled ping every twenty minutes keeps the timer from
+running out. Public repositories spend no Actions minutes on it.
 
 ## What to keep off the free tiers
 
