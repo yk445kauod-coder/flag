@@ -53,6 +53,19 @@ const WS_API = "ws://127.0.0.1:12001";
 const DESKTOP = "http://127.0.0.1:6080";
 const WS_DESKTOP = "ws://127.0.0.1:6080";
 const PORT = 12000;
+/** The origin the server knows itself by; a public page's origin is swapped for this one. */
+const INTERNAL_ORIGIN = "http://127.0.0.1:12000";
+
+/** The public page's origin, when the request came from this proxy's own host. */
+function ownPageOrigin(req: Request, url: URL): string | null {
+  const origin = req.headers.get("origin");
+  if (!origin) return null;
+  try {
+    return new URL(origin).host === url.host ? origin : null;
+  } catch {
+    return null;
+  }
+}
 
 type Data = { target: string; headers: Record<string, string>; socket?: WebSocket };
 
@@ -81,6 +94,7 @@ const server = Bun.serve<Data, never>({
           const value = req.headers.get(name);
           if (value) headers[name] = value;
         }
+        if (ownPageOrigin(req, url)) headers.origin = INTERNAL_ORIGIN;
         const target = upstreamBase.ws + rest;
         if (srv.upgrade(req, { data: { target, headers } })) return;
         return new Response("WebSocket upgrade failed", { status: 400 });
@@ -89,6 +103,13 @@ const server = Bun.serve<Data, never>({
       const headers = new Headers(req.headers);
       headers.set("host", upstreamBase.host);
       headers.delete("accept-encoding");
+      /*
+       * The browser names the proxy's public host; the server trusts only the addresses it was
+       * configured with, and refuses a public one beside single-user mode. A page on this proxy is
+       * this deployment's, so it is handed the server's own origin; anything else is left alone and
+       * still refused there.
+       */
+      if (ownPageOrigin(req, url)) headers.set("origin", INTERNAL_ORIGIN);
       let upstream: Response;
       try {
         upstream = await fetch(target, {
