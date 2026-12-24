@@ -21,7 +21,7 @@ import { settleReactWork } from "./settle-react-work";
 
 /**
  * The thread's furniture: "Seen" under the person's newest message once the Bot has it, until the
- * Bot answers in words. No "is AI and can make mistakes" line under the thread: OpenDuet leaves it
+ * Bot answers in words. No "is AI and can make mistakes" line under the thread: flag leaves it
  * out on purpose.
  */
 

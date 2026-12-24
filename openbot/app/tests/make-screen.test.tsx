@@ -150,7 +150,7 @@ function serving() {
   global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url === "/api/agents")
-      return Response.json({ agents: [{ id: "openduet", name: "OpenDuet" }] });
+      return Response.json({ agents: [{ id: "openduet", name: "flag" }] });
     if (url === "/api/openduet/pages") return Response.json({ pages: listed });
     if (url === "/api/openduet/tasks" && init?.method === "POST") {
       started.push(JSON.parse(String(init.body)));
@@ -204,7 +204,7 @@ function app(path = "/make") {
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   queryClient.setQueryData(agentKeys.list(false), [
-    { id: "openduet", name: "OpenDuet" },
+    { id: "openduet", name: "flag" },
   ]);
   const view = render(
     <QueryClientProvider client={queryClient}>
@@ -837,7 +837,7 @@ test("with nothing made yet, Make says what will appear and how", async () => {
   expect(await view.findByText("Nothing made yet.")).toBeTruthy();
   expect(
     view.getByText(
-      "Tap + to choose what to make. What OpenDuet makes shows up here.",
+      "Tap + to choose what to make. What flag makes shows up here.",
     ),
   ).toBeTruthy();
   expect(view.queryByRole("list", { name: "Made for you" })).toBeNull();
@@ -916,7 +916,7 @@ test("Deck opens the + sheet with its starter and the blank selected; Start now 
   fireEvent.click(view.getByRole("button", { name: "Make a slides" }));
 
   const sheet = await view.findByRole("dialog", {
-    name: "What should OpenDuet make?",
+    name: "What should flag make?",
   });
   const field = within(sheet).getByRole("textbox") as HTMLTextAreaElement;
   const starter = MAKE_KINDS.find((kind) => kind.id === "slides")?.starter;
@@ -942,7 +942,7 @@ test("Deck opens the + sheet with its starter and the blank selected; Start now 
   );
   await waitFor(() =>
     expect(
-      view.queryByRole("dialog", { name: "What should OpenDuet make?" }) ===
+      view.queryByRole("dialog", { name: "What should flag make?" }) ===
         null,
     ).toBe(true),
   );

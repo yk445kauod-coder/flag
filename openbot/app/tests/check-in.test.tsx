@@ -51,7 +51,7 @@ afterAll(async () => {
   GlobalRegistrator.unregister();
 });
 
-const BOT = { id: "openduet", name: "OpenDuet" };
+const BOT = { id: "openduet", name: "flag" };
 const CHECKED_AT = "2026-10-22T17:32:00.000Z";
 const PRIYA = {
   id: "s-priya",
@@ -200,7 +200,7 @@ describe("a check-in in Chat", () => {
     serve("open");
     const view = render(<Chat messages={checkedIn(PRIYA)} />);
     const card = await view.findByRole("region", {
-      name: "OpenDuet could take this on",
+      name: "flag could take this on",
     });
     expect(within(card).getByText(PRIYA.title)).toBeTruthy();
     expect(
@@ -219,7 +219,7 @@ describe("a check-in in Chat", () => {
     const calls = serve("open");
     const view = render(<Chat messages={checkedIn(PRIYA)} />);
     const card = await view.findByRole("region", {
-      name: "OpenDuet could take this on",
+      name: "flag could take this on",
     });
     fireEvent.click(within(card).getByRole("button", { name: "Start" }));
     await waitFor(() =>
@@ -232,7 +232,7 @@ describe("a check-in in Chat", () => {
     await waitFor(() => expect(view.getByText("Started")).toBeTruthy());
     // The same card, with its title, and the line where its buttons were.
     const answered = view.getByRole("region", {
-      name: "OpenDuet could take this on",
+      name: "flag could take this on",
     });
     expect(within(answered).getByText(PRIYA.title)).toBeTruthy();
     expect(within(answered).queryByRole("button")).toBeNull();
@@ -252,7 +252,7 @@ describe("a check-in in Chat", () => {
     await view.findByText(/She needs new mugs today/);
     await settleReactWork();
     expect(
-      view.getAllByRole("region", { name: "OpenDuet could take this on" }),
+      view.getAllByRole("region", { name: "flag could take this on" }),
     ).toHaveLength(1);
   });
 
@@ -268,7 +268,7 @@ describe("a check-in in Chat", () => {
     await view.findByText(/She needs new mugs today/);
     expect(
       view.container.querySelector(
-        '[aria-label="OpenDuet could take this on"]',
+        '[aria-label="flag could take this on"]',
       ) === null,
     ).toBe(true);
     expect(readOffer(JSON.stringify(JSON.stringify(PRIYA)))).toMatchObject({
@@ -287,18 +287,18 @@ describe("the check-in notification", () => {
   };
 
   test("is the Bot's name over the first task it offers", () => {
-    expect(checkInNotice("OpenDuet", checkIn)).toEqual({
-      title: "OpenDuet",
+    expect(checkInNotice("flag", checkIn)).toEqual({
+      title: "flag",
       body: `${PRIYA.title}, and 1 more`,
     });
     expect(
-      checkInNotice("OpenDuet", {
+      checkInNotice("flag", {
         ...checkIn,
         offers: checkIn.offers.slice(0, 1),
       }),
-    ).toEqual({ title: "OpenDuet", body: PRIYA.title });
+    ).toEqual({ title: "flag", body: PRIYA.title });
     expect(
-      checkInNotice("OpenDuet", { checkedAt: null, offers: [] }),
+      checkInNotice("flag", { checkedAt: null, offers: [] }),
     ).toBeNull();
   });
 
@@ -325,7 +325,7 @@ describe("the check-in notification", () => {
     });
     function Notifying({ messages }: { messages: Message[] }) {
       const arrived = useCheckInNotifications({
-        name: "OpenDuet",
+        name: "flag",
         muted: options.muted ?? false,
       });
       return (
@@ -370,7 +370,7 @@ describe("the check-in notification", () => {
     try {
       await run.deliver();
       expect(run.shown).toEqual([
-        { title: "OpenDuet", body: `${PRIYA.title}, and 1 more` },
+        { title: "flag", body: `${PRIYA.title}, and 1 more` },
       ]);
     } finally {
       run.restore();

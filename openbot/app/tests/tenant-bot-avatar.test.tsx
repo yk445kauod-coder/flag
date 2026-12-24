@@ -37,7 +37,7 @@ afterAll(() => GlobalRegistrator.unregister());
 const OPENDUET = join(import.meta.dir, "../../examples/openduet");
 const own = appConfig.brand.tenantId;
 
-/** A copy of OpenDuet's tenant package with every YAML file passed through `rename`. */
+/** A copy of flag's tenant package with every YAML file passed through `rename`. */
 async function renamedPackage(rename: (text: string) => string) {
   const directory = await mkdtemp(join(tmpdir(), "openduet-renamed-"));
   await cp(OPENDUET, directory, { recursive: true });
@@ -66,7 +66,7 @@ describe("the tenant's own Bot", () => {
     expect(isTenantBot(own, "acme")).toBe(false);
   });
 
-  test("is declared by OpenDuet's package, once", async () => {
+  test("is declared by flag's package, once", async () => {
     expect(await orbBots(OPENDUET)).toEqual(["openduet"]);
   });
 
@@ -74,13 +74,13 @@ describe("the tenant's own Bot", () => {
     [
       "its product name",
       (text: string) =>
-        text.replace("product_name: OpenDuet", "product_name: Acme"),
+        text.replace("product_name: flag", "product_name: Acme"),
       ["openduet"],
     ],
     [
-      "its tenant and its Bot, everywhere the package says OpenDuet",
+      "its tenant and its Bot, everywhere the package says flag",
       (text: string) =>
-        text.replaceAll("openduet", "acme").replaceAll("OpenDuet", "Acme"),
+        text.replaceAll("openduet", "acme").replaceAll("flag", "Acme"),
       ["acme"],
     ],
     // The tenant renamed without its Bot puts the orb on no Bot, rather than on some other one.
@@ -117,9 +117,9 @@ const colours = (element: Element) =>
 describe("<AbstractAvatar>", () => {
   test("draws the tenant's own Bot as the mic orb, its glow unclipped", () => {
     const view = render(
-      <AbstractAvatar id={own} name="OpenDuet" seed="anything" size={28} />,
+      <AbstractAvatar id={own} name="flag" seed="anything" size={28} />,
     );
-    const avatar = view.getByRole("img", { name: "OpenDuet" });
+    const avatar = view.getByRole("img", { name: "flag" });
     expect(drawings(avatar)).toEqual({ orbs: 1, discs: 0 });
     expect(avatar.className).not.toContain("overflow-hidden");
     expect(avatar.style.width).toBe("28px");

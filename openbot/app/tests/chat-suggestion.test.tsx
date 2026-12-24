@@ -30,7 +30,7 @@ afterEach(() => {
   global.fetch = originalFetch;
 });
 
-const BOT = { id: "openduet", name: "OpenDuet" };
+const BOT = { id: "openduet", name: "flag" };
 
 const suggestion = (id: string, agentId: string, title: string) => ({
   id,
@@ -91,7 +91,7 @@ describe("the suggestion above Chat's composer", () => {
         view.getByText("Answer Rosa about the glaze substitute"),
       ).toBeTruthy(),
     );
-    expect(view.getByText("OpenDuet could take this on")).toBeTruthy();
+    expect(view.getByText("flag could take this on")).toBeTruthy();
     expect(view.getByText("From Gmail")).toBeTruthy();
     expect(view.queryByText("Somebody else's idea")).toBe(null);
   });
@@ -105,7 +105,7 @@ describe("the suggestion above Chat's composer", () => {
     fireEvent.click(view.getByRole("button", { name: "Start" }));
     await waitFor(() =>
       expect(view.getByRole("status").textContent).toBe(
-        "Started. OpenDuet is on it.",
+        "Started. flag is on it.",
       ),
     );
     expect(calls).toContain("POST /api/proactive/suggestions/s1/start");
@@ -194,7 +194,7 @@ describe("dragging the suggestion card", () => {
     await flown();
     await waitFor(() =>
       expect(view.getByRole("status").textContent).toBe(
-        "Started. OpenDuet is on it.",
+        "Started. flag is on it.",
       ),
     );
     expect(calls).toEqual(["POST /api/proactive/suggestions/s1/start"]);
@@ -215,7 +215,7 @@ describe("dragging the suggestion card", () => {
     await flown();
     await waitFor(() =>
       expect(view.getByRole("status").textContent).toBe(
-        "Started. OpenDuet is on it.",
+        "Started. flag is on it.",
       ),
     );
     expect(calls).toEqual(["POST /api/proactive/suggestions/s1/start"]);
@@ -243,7 +243,7 @@ describe("dragging the suggestion card", () => {
     await flown();
     await waitFor(() =>
       expect(view.getByRole("status").textContent).toBe(
-        "Started. OpenDuet is on it.",
+        "Started. flag is on it.",
       ),
     );
     expect(calls).toEqual(["POST /api/proactive/suggestions/s1/start"]);

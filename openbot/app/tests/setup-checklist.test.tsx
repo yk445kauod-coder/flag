@@ -124,18 +124,18 @@ const ADMIN: Checklist = {
       id: "intelligence",
       title: "CopilotKit Intelligence",
       required: true,
-      detail: "Keeps your conversations and what OpenDuet remembers.",
+      detail: "Keeps your conversations and what flag remembers.",
     }),
     READY_ROW({
       id: "model",
       title: "AI model",
       required: true,
       ready: false,
-      detail: "Without a model key, OpenDuet can't answer.",
+      detail: "Without a model key, flag can't answer.",
       fix: {
         kind: "env",
         names: ["OPENAI_API_KEY"],
-        docsUrl: "https://github.com/CopilotKit/OpenDuet#quick-start",
+        docsUrl: "https://github.com/CopilotKit/flag#quick-start",
         page: { label: "Credentials", path: "/admin/credentials" },
       },
     }),
@@ -145,19 +145,19 @@ const ADMIN: Checklist = {
       scope: "person",
       title: "Your Gmail and Calendar",
       ready: false,
-      detail: "Without it, OpenDuet can't read your mail or calendar.",
+      detail: "Without it, flag can't read your mail or calendar.",
       fix: { kind: "connect", serverId: "google-workspace" },
     }),
     READY_ROW({
       id: "chat",
       title: "Slack and Teams",
       ready: false,
-      detail: "Without it, people can talk to OpenDuet only here.",
+      detail: "Without it, people can talk to flag only here.",
       fix: {
         kind: "env",
         names: ["OPENTAG_SHARED_SECRET", "OPENTAG_URL"],
         docsUrl:
-          "https://github.com/CopilotKit/OpenDuet/blob/main/openbot/docs/configuration.md",
+          "https://github.com/CopilotKit/flag/blob/main/openbot/docs/configuration.md",
       },
     }),
   ],
@@ -216,7 +216,7 @@ test("Ready and Needs setup rows come from the server's answer", async () => {
   expect(rowOf(view, "model").getByText("Required")).not.toBeNull();
   expect(
     rowOf(view, "model").getByText(
-      "Without a model key, OpenDuet can't answer.",
+      "Without a model key, flag can't answer.",
     ),
   ).not.toBeNull();
   expect(
@@ -240,7 +240,7 @@ test("an admin is shown the variable to set, the page, and the guide", async () 
   expect(model.getByText("OPENAI_API_KEY")).not.toBeNull();
   const guide = model.getByRole("link", { name: "Setup guide" });
   expect(guide.getAttribute("href")).toBe(
-    "https://github.com/CopilotKit/OpenDuet#quick-start",
+    "https://github.com/CopilotKit/flag#quick-start",
   );
   expect(guide.getAttribute("target")).toBe("_blank");
 
@@ -445,7 +445,7 @@ test("finishing works with a required gap still open", async () => {
   const view = render(
     <QueryClientProvider client={client}>
       <OnboardingWizard
-        finishLabel="Start using OpenDuet"
+        finishLabel="Start using flag"
         initialStepId="setup"
         onFinish={() => {
           finished += 1;
@@ -464,7 +464,7 @@ test("finishing works with a required gap still open", async () => {
   );
 
   await view.findByText("3 things need setup, and 1 is required.");
-  const finish = view.getByRole("button", { name: "Start using OpenDuet" });
+  const finish = view.getByRole("button", { name: "Start using flag" });
   expect((finish as HTMLButtonElement).disabled).toBe(false);
   fireEvent.click(finish);
   expect(finished).toBe(1);

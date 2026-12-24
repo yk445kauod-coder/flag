@@ -222,7 +222,7 @@ describe("the tokens the generated-UI prompt is built from", () => {
 });
 
 describe("the generated-UI prompt", () => {
-  test("hands the Bot OpenDuet's own tokens for both themes", () => {
+  test("hands the Bot flag's own tokens for both themes", () => {
     expect(GENERATIVE_UI_DESIGN_SKILL).toContain(
       `--duet-accent: ${LIGHT_TOKENS.accent};`,
     );
@@ -234,7 +234,7 @@ describe("the generated-UI prompt", () => {
     );
   });
 
-  test("names OpenDuet's components and type, not another app's", () => {
+  test("names flag's components and type, not another app's", () => {
     for (const piece of [
       "Row:",
       "Card:",

@@ -49,7 +49,7 @@ describe("ThreadBusyError", () => {
   test("says the parity spec's sentence and is recognised by name", () => {
     const error = new ThreadBusyError();
     expect(error.message).toBe(
-      "OpenDuet is still finishing something. I'll send this next.",
+      "flag is still finishing something. I'll send this next.",
     );
     expect(isThreadBusyError(error)).toBe(true);
     expect(isThreadBusyError(new Error(error.message))).toBe(false);

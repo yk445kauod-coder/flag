@@ -43,7 +43,7 @@ afterAll(async () => {
 
 const BOT = {
   id: "openduet",
-  name: "OpenDuet",
+  name: "flag",
   title: "Your proactive assistant",
   roleDescription: "",
   avatarSeed: "openduet",
@@ -58,7 +58,7 @@ const originalFetch = globalThis.fetch;
 let saved: number;
 let saves: number[];
 let completed: boolean;
-/** Whether the server says this is somebody trying OpenDuet alone, which adds three steps. */
+/** Whether the server says this is somebody trying flag alone, which adds three steps. */
 let localEvaluation: boolean;
 
 beforeEach(() => {
@@ -184,7 +184,7 @@ const searchOf = (view: ReturnType<typeof open>) =>
 test("arriving without a step writes the first one into the address, in place", async () => {
   const view = open("/onboarding");
 
-  await heading(view, "Welcome to OpenDuet");
+  await heading(view, "Welcome to flag");
   await waitFor(() => expect(searchOf(view).step).toBe("welcome"));
   // In place: nothing behind it to go Back to inside onboarding.
   expect(view.history.length).toBe(1);
@@ -207,7 +207,7 @@ test("the local install's step says where its data really lives", async () => {
   expect(page).not.toContain("Only what you send to your model leaves it");
 });
 
-test("the organization step offers enterprise early access and CopilotKit's other products", async () => {
+test("the organization step describes deploying it, and sends nobody to another company", async () => {
   localEvaluation = true;
   const view = open("/onboarding?step=organization");
 
@@ -215,25 +215,17 @@ test("the organization step offers enterprise early access and CopilotKit's othe
   expect(document.body.textContent).toContain(
     "Enterprise deployments are available now in early access.",
   );
-  const early = view.getByRole("link", { name: "Get early access" });
-  expect(early.getAttribute("href")).toBe(
-    "https://www.copilotkit.ai/talk-to-an-engineer?ref=openduet_app",
-  );
-  expect(early.getAttribute("target")).toBe("_blank");
-  for (const product of ["openbot", "openfuse", "opendots"]) {
-    const link = view
-      .getAllByRole("link")
-      .find((a) => a.getAttribute("href")?.includes(`/${product}?`));
-    expect(link?.getAttribute("href")).toBe(
-      `https://www.copilotkit.ai/${product}?ref=openduet_onboarding`,
-    );
-    expect(link?.getAttribute("target")).toBe("_blank");
+  // The slide used to end with a row of links to the products this was built from. It sells one
+  // thing now, and every link on it is one of ours.
+  for (const link of view.queryAllByRole("link")) {
+    const href = link.getAttribute("href") ?? "";
+    expect(href === "" || href.startsWith("/")).toBe(true);
   }
 });
 
 test("Next adds a step to the address and to history, and saves it", async () => {
   const view = open("/onboarding?step=welcome");
-  await heading(view, "Welcome to OpenDuet");
+  await heading(view, "Welcome to flag");
 
   fireEvent.click(view.getByRole("button", { name: "Next" }));
 
@@ -284,25 +276,25 @@ test("updating the current step keeps its scroll position", async () => {
 
 test("browser Back goes to the step before, not out of onboarding", async () => {
   const view = open("/onboarding?step=welcome");
-  await heading(view, "Welcome to OpenDuet");
+  await heading(view, "Welcome to flag");
   fireEvent.click(view.getByRole("button", { name: "Next" }));
   await heading(view, "Each Bot has its own computer");
 
   await act(async () => view.history.back());
 
-  expect(await heading(view, "Welcome to OpenDuet")).toBeTruthy();
+  expect(await heading(view, "Welcome to flag")).toBeTruthy();
   expect(searchOf(view).step).toBe("welcome");
 });
 
 test("the bar's Back after Next returns through history, so Forward still works", async () => {
   const view = open("/onboarding?step=welcome");
-  await heading(view, "Welcome to OpenDuet");
+  await heading(view, "Welcome to flag");
   fireEvent.click(view.getByRole("button", { name: "Next" }));
   await heading(view, "Each Bot has its own computer");
 
   fireEvent.click(view.getByRole("button", { name: "Back" }));
 
-  expect(await heading(view, "Welcome to OpenDuet")).toBeTruthy();
+  expect(await heading(view, "Welcome to flag")).toBeTruthy();
   expect(view.history.canGoBack()).toBe(false);
   await act(async () => view.history.forward());
   expect(await heading(view, "Each Bot has its own computer")).toBeTruthy();
@@ -347,13 +339,13 @@ test("a failed consent says so on its step, and only `connected` leaves the addr
 test("a step that isn't one is ignored", async () => {
   const view = open("/onboarding?step=nonsense");
 
-  expect(await heading(view, "Welcome to OpenDuet")).toBeTruthy();
+  expect(await heading(view, "Welcome to flag")).toBeTruthy();
   await waitFor(() => expect(searchOf(view).step).toBe("welcome"));
 });
 
 test("after a reload, the bar's Back still returns through history, not a second entry", async () => {
   const first = open("/onboarding?step=welcome");
-  await heading(first, "Welcome to OpenDuet");
+  await heading(first, "Welcome to flag");
   fireEvent.click(first.getByRole("button", { name: "Next" }));
   await heading(first, "Each Bot has its own computer");
   const history = first.history;
@@ -365,7 +357,7 @@ test("after a reload, the bar's Back still returns through history, not a second
   await heading(reloaded, "Each Bot has its own computer");
   fireEvent.click(reloaded.getByRole("button", { name: "Back" }));
 
-  expect(await heading(reloaded, "Welcome to OpenDuet")).toBeTruthy();
+  expect(await heading(reloaded, "Welcome to flag")).toBeTruthy();
   expect(history.length).toBe(2);
   expect(history.canGoBack()).toBe(false);
 });
@@ -407,7 +399,7 @@ test("the failed line goes once the person moves on, and doesn't come back with 
 test("finishing plays the orb's finish before entering Chat", async () => {
   const view = open("/onboarding?step=setup");
   await heading(view, "Check your setup");
-  fireEvent.click(view.getByRole("button", { name: "Start using OpenDuet" }));
+  fireEvent.click(view.getByRole("button", { name: "Start using flag" }));
   await waitFor(() =>
     expect(
       view.container.querySelector(

@@ -4,6 +4,9 @@
 /* Composer chips/dropdown. Reads the shadcn tokens declared below, so it themes itself. */
 @import "prompt-area/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/jetbrains-mono";
 
 /*
  * Streamdown draws a Bot's prose, and Tailwind only ships classes it can see used. Its markup lives
@@ -23,79 +26,91 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.6 0.118 184.704);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.55rem;
-  --sidebar: oklch(0.97 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.5 0 0);
-  --sidebar-accent: oklch(0.95 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /*
+   * flag's three colours, taken from the mark: the orange plate, the cream flag, the near-black ink.
+   * Everything else in this file is a role that points at one of them, so a screen never names a
+   * colour and a new screen cannot invent one.
+   */
+  --flag-orange: #ff5a1f;
+  --flag-cream: #f3efe4;
+  --flag-black: #0a0c0b;
+  --flag-paper: #f4f0e7;
+  --flag-paper-2: #efe9dd;
+  --flag-card: #fcfaf5;
+  --flag-ink: #14110e;
+  --flag-ink-2: #57514a;
+  --flag-ink-3: #6f675d;
+  /* The orange as text: #ff5a1f is 2.9:1 on paper, so links and labels use this deeper ember. */
+  --flag-ember: #b83c0b;
+
+  --background: var(--flag-paper);
+  --foreground: var(--flag-ink);
+  --card: var(--flag-card);
+  --card-foreground: var(--flag-ink);
+  --popover: var(--flag-card);
+  --popover-foreground: var(--flag-ink);
+  --primary: var(--flag-black);
+  --primary-foreground: var(--flag-cream);
+  --secondary: var(--flag-paper-2);
+  --secondary-foreground: var(--flag-ink);
+  --muted: var(--flag-paper-2);
+  --muted-foreground: var(--flag-ink-2);
+  --accent: #f6e3d6;
+  --accent-foreground: var(--flag-ink);
+  --destructive: #b3261e;
+  --success: #1f7a45;
+  --border: rgb(20 17 14 / 12%);
+  --input: rgb(20 17 14 / 14%);
+  --ring: var(--flag-ember);
+  --chart-1: #ff5a1f;
+  --chart-2: #b83c0b;
+  --chart-3: #6f675d;
+  --chart-4: #1f7a45;
+  --chart-5: #2b5fa8;
+  --radius: 0.75rem;
+  --sidebar: var(--flag-paper-2);
+  --sidebar-foreground: var(--flag-ink);
+  --sidebar-primary: var(--flag-black);
+  --sidebar-primary-foreground: var(--flag-cream);
+  --sidebar-accent: #f6e3d6;
+  --sidebar-accent-foreground: var(--flag-ink);
+  --sidebar-border: rgb(20 17 14 / 12%);
+  --sidebar-ring: var(--flag-ember);
 
   /*
-   * OpenDuet's tokens (parity-spec Part 2). Neutral greys with a cool bias, one accent used in a few
-   * fixed places, and four status colours for how work stands. Every token here has a dark value in
-   * `.dark` below; `tests/visual-system.test.ts` fails if one is missing or a colour falls under its
-   * contrast floor, and `lib/theme-tokens.ts` carries the same values to the generated-UI prompt.
+   * The component tokens. Same roles as before, filled with flag's paper, ink and one accent; every
+   * dark value lives in `.dark` below, and `tests/visual-system.test.ts` fails if one goes missing or
+   * a pair falls under its contrast floor.
    */
-  --duet-surface: #f6f6f8;
-  --duet-card: #ffffff;
-  --duet-bubble: #ececf0;
-  --duet-user: #e7e3f7;
-  --duet-ink: #18181b;
-  --duet-ink-2: #55555e;
-  --duet-ink-3: #6b6b75;
-  --duet-hair: rgb(24 24 27 / 9%);
-  --duet-hair-2: rgb(24 24 27 / 6%);
-  --duet-tile: #f1f1f4;
+  --duet-surface: var(--flag-paper);
+  --duet-card: var(--flag-card);
+  --duet-bubble: #ece5d6;
+  --duet-user: #eadbc8;
+  --duet-ink: var(--flag-ink);
+  --duet-ink-2: var(--flag-ink-2);
+  --duet-ink-3: var(--flag-ink-3);
+  --duet-hair: rgb(20 17 14 / 11%);
+  --duet-hair-2: rgb(20 17 14 / 6%);
+  --duet-tile: #e9e2d3;
   /*
-   * The one accent: the Tasks badge, the unread dot, the + button, a selected chip, a link to a
-   * task, the focus ring, the Everything icon. Not a heading colour. `on-accent` is what sits on it.
+   * The one accent: the unread dot, the + button, a selected chip, a link, the focus ring. Never a
+   * heading colour. `on-accent` is what sits on it.
    */
-  --duet-accent: #6430ab;
-  --duet-accent-soft: #f0ebfa;
-  --duet-on-accent: #ffffff;
+  --duet-accent: var(--flag-ember);
+  --duet-accent-soft: #f6e3d6;
+  --duet-on-accent: #fff7ee;
   /* How work stands: ready for review, needs you, working, couldn't finish. Only on status. */
-  --duet-status-done: #147a3a;
-  --duet-status-done-soft: #e6f4ea;
-  --duet-status-needs: #a34a06;
-  --duet-status-needs-soft: #fdf3e1;
-  --duet-status-working: #1d4ed8;
-  --duet-status-working-soft: #eaf0fd;
-  --duet-status-problem: #b91c1c;
-  --duet-status-problem-soft: #fbeaea;
-  /* The primary button: near-black on light, white on dark. */
-  --duet-black: #111114;
-  --duet-on-black: #ffffff;
-  /*
-   * The names the components were written against, kept as aliases of the roles so a screen that
-   * still says `violet` or `green` draws the role's colour. New code names the role.
-   */
+  --duet-status-done: #1f7a45;
+  --duet-status-done-soft: #e7f2e9;
+  --duet-status-needs: #9a5b12;
+  --duet-status-needs-soft: #f8ecd9;
+  --duet-status-working: #2b5fa8;
+  --duet-status-working-soft: #e6edf7;
+  --duet-status-problem: #b3261e;
+  --duet-status-problem-soft: #f8e5e2;
+  /* The primary button: ink on paper, cream on ink in the dark. */
+  --duet-black: var(--flag-black);
+  --duet-on-black: var(--flag-cream);
   --duet-violet: var(--duet-accent);
   --duet-violet-soft: var(--duet-accent-soft);
   --duet-green: var(--duet-status-done);
@@ -106,47 +121,42 @@
   --duet-blue-soft: var(--duet-status-working-soft);
   --duet-red: var(--duet-status-problem);
   --duet-red-soft: var(--duet-status-problem-soft);
+  /* Warm shadows: a paper surface lit from above, never a grey halo. */
   --duet-shadow-float:
-    0 0 0 0.5px rgb(1 5 7 / 10%), 0 1px 1.5px rgb(1 5 7 / 6%),
-    0 4px 12px -4px rgb(1 5 7 / 12%);
-  --duet-shadow-card:
-    0 0 0 1px var(--duet-hair), 0 6px 18px -12px rgb(1 5 7 / 18%);
-  --duet-shadow-raised:
-    0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(1 5 7 / 20%);
+    0 0 0 0.5px rgb(40 28 16 / 12%), 0 1px 1.5px rgb(40 28 16 / 7%),
+    0 4px 12px -4px rgb(40 28 16 / 14%);
+  --duet-shadow-card: 0 0 0 1px var(--duet-hair), 0 6px 18px -12px rgb(40 28 16 / 20%);
+  --duet-shadow-raised: 0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(40 28 16 / 22%);
   /*
    * Glass: the chrome that floats over a screen (the tab bar, the composer, the header's discs)
-   * lets what scrolls under it show through, frosted. Translucent enough to read as a layer, opaque
-   * enough that text under it never competes with the controls on it: at 66% and 62% a message
-   * passing under the composer could still be read through it (parity finding 18), so about 80%.
-   * `--duet-veil` is the same material laid over a whole screen, for a sheet that the screen stays
-   * visible behind.
+   * lets what scrolls under it show through, frosted at about 80% so a message passing under it can
+   * never be read through it. `--duet-veil` is the same material over a whole screen.
    */
-  --duet-glass: rgb(255 255 255 / 80%);
-  --duet-veil: rgb(246 246 248 / 74%);
+  --duet-glass: rgb(252 250 245 / 82%);
+  --duet-veil: rgb(244 240 231 / 76%);
   --duet-glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 80%);
   --duet-shadow-glass: var(--duet-glass-edge), var(--duet-shadow-float);
-  /* Shape (parity-spec 2.4) and the smallest thing a finger can hit (2.11). */
-  --duet-radius-bubble: 20px;
-  --duet-radius-card: 20px;
-  --duet-radius-field: 22px;
+  /* Shape and the smallest thing a finger can hit. */
+  --duet-radius-bubble: 18px;
+  --duet-radius-card: 18px;
+  --duet-radius-field: 999px;
   --duet-radius-tile: 10px;
   --duet-target: 44px;
-  /* Motion (parity-spec 2.10). */
+  /* Motion. */
   --duet-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duet-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --duet-dur-tap: 120ms;
   --duet-dur-swap: 200ms;
   --duet-dur-enter: 250ms;
   --duet-dur-sheet: 350ms;
-
   /*
    * A channel's colour: its icon in the drawer and the sheet, and its tag on a task. Nine, by the
-   * names shared/channel-look.ts stores. Each at least 4:1 on the light surface, so an icon passes 3:1.
+   * names shared/channel-look.ts stores. Each at least 4:1 on the paper surface, so an icon passes 3:1.
    */
   --duet-ch-berry: #9e3b66;
-  --duet-ch-blush: #b0606f;
-  --duet-ch-peach: #ad6550;
-  --duet-ch-amber: #a8650f;
+  --duet-ch-blush: #a8555f;
+  --duet-ch-peach: #ad5b3e;
+  --duet-ch-amber: #9a5b12;
   --duet-ch-sage: #5f7a4c;
   --duet-ch-green: #3f7d61;
   --duet-ch-sky: #4f7f99;
@@ -156,57 +166,65 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.704 0.14 182.503);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --flag-paper: #12100e;
+  --flag-paper-2: #1a1714;
+  --flag-card: #1b1815;
+  --flag-ink: #f5efe4;
+  --flag-ink-2: #b4aa9b;
+  --flag-ink-3: #9c9284;
+  --flag-ember: #ff8a5b;
+
+  --background: var(--flag-paper);
+  --foreground: var(--flag-ink);
+  --card: var(--flag-card);
+  --card-foreground: var(--flag-ink);
+  --popover: var(--flag-card);
+  --popover-foreground: var(--flag-ink);
+  --primary: var(--flag-ink);
+  --primary-foreground: var(--flag-paper);
+  --secondary: var(--flag-paper-2);
+  --secondary-foreground: var(--flag-ink);
+  --muted: var(--flag-paper-2);
+  --muted-foreground: var(--flag-ink-2);
+  --accent: #3a2118;
+  --accent-foreground: var(--flag-ink);
+  --destructive: #f87171;
+  --success: #4ade80;
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 16%);
+  --ring: var(--flag-ember);
+  --chart-1: #ff8a5b;
+  --chart-2: #ff5a1f;
+  --chart-3: #b4aa9b;
+  --chart-4: #4ade80;
+  --chart-5: #7aa2ff;
+  --sidebar: var(--flag-paper-2);
+  --sidebar-foreground: var(--flag-ink);
+  --sidebar-primary: var(--flag-ink);
+  --sidebar-primary-foreground: var(--flag-paper);
+  --sidebar-accent: #3a2118;
+  --sidebar-accent-foreground: var(--flag-ink);
+  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-ring: var(--flag-ember);
 
   /*
-   * Duet's dark is near-black and neutral (it samples #0E0E0E behind, #232323 for the Bot's bubble).
-   * These keep the same roles, and the primary action turns light.
+   * Dark is ink, not grey: the same three colours with the paper and the ink swapped, so a screen
+   * at night is the mark's near-black plate and the orange is lifted to stay readable on it.
    */
-  --duet-surface: #111113;
-  --duet-card: #1c1c1f;
-  --duet-bubble: #26262b;
-  --duet-user: #2f2845;
-  --duet-ink: #f4f4f5;
-  --duet-ink-2: #a1a1aa;
-  --duet-ink-3: #8e8e98;
-  --duet-hair: rgb(255 255 255 / 10%);
+  --duet-surface: var(--flag-paper);
+  --duet-card: var(--flag-card);
+  --duet-bubble: #241f1a;
+  --duet-user: #2e241b;
+  --duet-ink: var(--flag-ink);
+  --duet-ink-2: var(--flag-ink-2);
+  --duet-ink-3: var(--flag-ink-3);
+  --duet-hair: rgb(255 255 255 / 12%);
   --duet-hair-2: rgb(255 255 255 / 7%);
-  --duet-tile: #26262b;
-  --duet-accent: #b49ae8;
-  --duet-accent-soft: #2a2140;
-  /* Dark text on the light lilac: white on it was 2.4:1. */
-  --duet-on-accent: #1a1033;
+  --duet-tile: #241f1a;
+  --duet-accent: var(--flag-ember);
+  --duet-accent-soft: #3a2118;
+  /* Ink on the lifted orange: cream on it was 2.4:1. */
+  --duet-on-accent: #241005;
   --duet-status-done: #4ade80;
   --duet-status-done-soft: #14301f;
   --duet-status-needs: #fbbf24;
@@ -215,15 +233,14 @@
   --duet-status-working-soft: #18233d;
   --duet-status-problem: #f87171;
   --duet-status-problem-soft: #3a1717;
-  --duet-black: #f4f4f5;
-  --duet-on-black: #111114;
+  --duet-black: var(--flag-ink);
+  --duet-on-black: var(--flag-paper);
   --duet-shadow-float:
     0 0 0 0.5px rgb(255 255 255 / 10%), 0 4px 12px -4px rgb(0 0 0 / 50%);
   --duet-shadow-card: 0 0 0 1px var(--duet-hair);
-  --duet-shadow-raised:
-    0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(0 0 0 / 60%);
-  --duet-glass: rgb(28 28 31 / 82%);
-  --duet-veil: rgb(17 17 19 / 72%);
+  --duet-shadow-raised: 0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(0 0 0 / 60%);
+  --duet-glass: rgb(27 24 21 / 82%);
+  --duet-veil: rgb(18 16 14 / 76%);
   --duet-glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 8%);
   --duet-shadow-glass: var(--duet-glass-edge), var(--duet-shadow-float);
   --duet-ch-berry: #d0709a;
@@ -267,6 +284,9 @@ body {
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;
+  /* Display: the onboarding and page titles, set in the serif the site already uses. */
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -716,4 +736,32 @@ body {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/*
+ * The presence's motion: the mark breathes at rest, a ring comes off its plate while it listens or
+ * works, it leans while thinking, and a check lands on a finished thing. Named `flag-*` because they
+ * are the brand's, not a component's.
+ */
+@keyframes flag-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+@keyframes flag-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(1.22); opacity: 0; }
+}
+@keyframes flag-tilt {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes flag-check {
+  0% { opacity: 0; transform: scale(0.7); }
+  35% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes flag-breathe { 0%, 100% { transform: none; } }
+  @keyframes flag-ping { 0%, 100% { opacity: 0; } }
+  @keyframes flag-tilt { 0%, 100% { transform: none; } }
 }

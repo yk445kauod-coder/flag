@@ -95,7 +95,7 @@ function serving() {
   global.fetch = (async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url === "/api/agents")
-      return Response.json({ agents: [{ id: "openduet", name: "OpenDuet" }] });
+      return Response.json({ agents: [{ id: "openduet", name: "flag" }] });
     if (url === "/api/openduet/pages") return Response.json({ pages: [deck] });
     if (url === "/api/openduet/pages/deck")
       return Response.json({
@@ -174,7 +174,7 @@ function app() {
     history: createMemoryHistory({ initialEntries: ["/make"] }),
   });
   queryClient.setQueryData(agentKeys.list(false), [
-    { id: "openduet", name: "OpenDuet" },
+    { id: "openduet", name: "flag" },
   ]);
   const view = render(
     <QueryClientProvider client={queryClient}>

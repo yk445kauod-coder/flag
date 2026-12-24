@@ -391,7 +391,7 @@ function seedMenu(
     client.setQueryData(agentKeys.list(), [
       {
         id: "openduet",
-        name: "OpenDuet",
+        name: "flag",
         title: "Your proactive assistant",
         roleDescription: "",
         visibility: "public",
@@ -545,7 +545,7 @@ test("conversations from before channels are not channels: they sit under Archiv
     lastMessage: string | null,
     lastMessageAt: string,
   ): DuetChannel => ({
-    ...channel(id, "OpenDuet", null, { icon: "folder", colour: "sky" }),
+    ...channel(id, "flag", null, { icon: "folder", colour: "sky" }),
     dressed: false,
     summary,
     lastMessage,
@@ -573,7 +573,7 @@ test("conversations from before channels are not channels: they sit under Archiv
   });
   // Only what was made as a channel is one; no row is named after the Bot.
   expect(within(channels).getAllByRole("link")).toHaveLength(1);
-  expect(within(dialog).queryByRole("link", { name: "OpenDuet" })).toBeNull();
+  expect(within(dialog).queryByRole("link", { name: "flag" })).toBeNull();
   await user.click(archivedToggle(dialog));
   const earlier = within(dialog).getByRole("list", {
     name: "Earlier conversations",
@@ -643,7 +643,7 @@ test.each(["drawer", "sidebar"])(
     const conversations = Array.from(
       { length: 3 },
       (_, i): DuetChannel => ({
-        ...channel(`old-${i}`, "OpenDuet", null, {
+        ...channel(`old-${i}`, "flag", null, {
           icon: "folder",
           colour: "sky",
         }),

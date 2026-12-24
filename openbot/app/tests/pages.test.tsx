@@ -176,7 +176,7 @@ function serving(pageStatus = 200) {
       const url = String(input);
       if (url === "/api/agents")
         return Response.json({
-          agents: [{ id: "openduet", name: "OpenDuet" }],
+          agents: [{ id: "openduet", name: "flag" }],
         });
       if (url === "/api/openduet/pages")
         return Response.json({ pages: listed });
@@ -266,7 +266,7 @@ function app(chat: ReactNode, path: string) {
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   queryClient.setQueryData(agentKeys.list(false), [
-    { id: "openduet", name: "OpenDuet" },
+    { id: "openduet", name: "flag" },
   ]);
   const view = render(
     <QueryClientProvider client={queryClient}>
@@ -601,7 +601,7 @@ test("Make lists everything made as thumbnail cards, in the server's order, and 
     "/make/deck",
     "/make/prep",
   ]);
-  expect(view.getByText("What OpenDuet made for you.")).toBeTruthy();
+  expect(view.getByText("What flag made for you.")).toBeTruthy();
 
   fireEvent.click(links[0] as HTMLElement);
   const sheet = await view.findByRole("dialog", { name: "Marlo Pulse" });

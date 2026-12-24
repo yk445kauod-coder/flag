@@ -112,7 +112,7 @@ function serving() {
 
 function draw() {
   queryClient.setQueryData(agentKeys.list(false), [
-    { id: "openduet", name: "OpenDuet" },
+    { id: "openduet", name: "flag" },
     { id: "scout", name: "Scout" },
   ]);
   const router = createRouter({
@@ -169,7 +169,7 @@ const suggestion = (overrides: Record<string, unknown>) => ({
 
 const conversation = (overrides: Record<string, unknown>) => ({
   id: "chat-1",
-  name: "OpenDuet",
+  name: "flag",
   agentIds: ["openduet"],
   threadId: "t",
   active: true,
@@ -627,7 +627,7 @@ test("a question outside any task is a row under Needs input that opens its own 
   serving();
   const view = draw();
   const needs = await view.findByRole("region", { name: "Needs input" });
-  const row = within(needs).getByRole("link", { name: /OpenDuet asks/ });
+  const row = within(needs).getByRole("link", { name: /flag asks/ });
   expect(row.getAttribute("href")).toBe("/tasks/questions/q-1");
   expect(row.querySelector("[data-status]")?.textContent).toBe(
     "Needs input · Which deck should I review?",
@@ -654,7 +654,7 @@ test("a question's page shows the question and sends the answer, then closes", a
   };
   serving();
   queryClient.setQueryData(agentKeys.list(false), [
-    { id: "openduet", name: "OpenDuet" },
+    { id: "openduet", name: "flag" },
   ]);
   let closed = 0;
   const view = render(
@@ -663,7 +663,7 @@ test("a question's page shows the question and sends the answer, then closes", a
     </QueryClientProvider>,
   );
   expect(await view.findByText("Which deck should I review?")).toBeTruthy();
-  expect(view.getByText("OpenDuet asks")).toBeTruthy();
+  expect(view.getByText("flag asks")).toBeTruthy();
   expect(view.getByText("Two decks changed today.")).toBeTruthy();
   const send = view.getByRole("button", { name: "Send answer" });
   expect(send.hasAttribute("disabled")).toBe(true);
@@ -1000,7 +1000,7 @@ test("Up next lists suggestions and asked tasks newest first, the asked ones tag
   expect(rows[2]?.textContent).toContain("From Gmail");
   // Another Bot's says whose it is; the product's own Bot goes without saying.
   expect(rows[3]?.textContent).toContain("Scout");
-  expect(rows[0]?.textContent).not.toContain("OpenDuet");
+  expect(rows[0]?.textContent).not.toContain("flag");
 });
 
 /** A channel as the drawer lists it, for the tags. */
@@ -1090,7 +1090,7 @@ test("Start starts an Up next card as a task and Hide dismisses one", async () =
       body: undefined,
     }),
   );
-  expect(await view.findByText("Started. OpenDuet is on it.")).toBeTruthy();
+  expect(await view.findByText("Started. flag is on it.")).toBeTruthy();
   fireEvent.click(
     view.getByRole("button", { name: "Hide Reply to Rosa about the glaze" }),
   );
@@ -1319,7 +1319,7 @@ test("with research off and something up next, one card offers to turn it on", a
   suggestions = [suggestion({ id: "asked", runId: "asked:1" })];
   serving();
   const view = await upNext();
-  expect(await view.findByText("Let OpenDuet suggest tasks")).toBeTruthy();
+  expect(await view.findByText("Let flag suggest tasks")).toBeTruthy();
   const turnOn = view.getByRole("button", { name: "Turn on" });
   await waitFor(() => expect(turnOn.hasAttribute("disabled")).toBe(false));
   fireEvent.click(turnOn);
@@ -1379,20 +1379,20 @@ test("search narrows Up next by title", async () => {
 
 // ---------- the + ----------
 
-test("+ asks what OpenDuet should do, and Start now starts it as a task and shows Active", async () => {
+test("+ asks what flag should do, and Start now starts it as a task and shows Active", async () => {
   quiet();
   serving();
   const view = await upNext();
   fireEvent.click(await view.findByRole("button", { name: "Add a task" }));
   const sheet = await view.findByRole("dialog");
   expect(
-    within(sheet).getByRole("heading", { name: "What should OpenDuet do?" }),
+    within(sheet).getByRole("heading", { name: "What should flag do?" }),
   ).toBeTruthy();
   const start = within(sheet).getByRole("button", { name: "Start now" });
   expect(start.hasAttribute("disabled")).toBe(true);
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(
-    within(sheet).getByRole("textbox", { name: "What should OpenDuet do?" }),
+    within(sheet).getByRole("textbox", { name: "What should flag do?" }),
     "  Find a time for coffee with Sam next week  ",
   );
   await waitFor(() => expect(start.hasAttribute("disabled")).toBe(false));
@@ -1421,7 +1421,7 @@ test("+ Save for Up next saves it as an asked card and shows Up next", async () 
   const sheet = await view.findByRole("dialog");
   const user = userEvent.setup({ document: view.container.ownerDocument });
   await user.type(
-    within(sheet).getByRole("textbox", { name: "What should OpenDuet do?" }),
+    within(sheet).getByRole("textbox", { name: "What should flag do?" }),
     "Chase the booth deposit",
   );
   const save = within(sheet).getByRole("button", { name: "Save for Up next" });

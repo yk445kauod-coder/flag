@@ -78,7 +78,7 @@ const GMAIL_PATH = "/api/plugins/for/openduet/apps/google-workspace";
 
 const BOT = {
   id: "openduet",
-  name: "OpenDuet",
+  name: "flag",
   title: "Your proactive assistant",
   roleDescription: "",
   avatarSeed: "openduet",
@@ -98,7 +98,7 @@ const userNamed = (id: string, name: string | null): AuthenticatedUser => ({
 
 const summary = (id: string, lastMessageAt: string | null): ChannelSummary => ({
   id,
-  name: "OpenDuet",
+  name: "flag",
   agentIds: [BOT.id],
   threadId: `thread-${id}`,
   active: true,

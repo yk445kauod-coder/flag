@@ -13,7 +13,6 @@ import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import { HarnessMark } from "@/components/agents/harness-mark";
 import { Composer } from "@/components/channels/composer";
 import { FINISH_MS, MicOrb } from "@/components/duet/mic-orb";
-import { SELF_HOST_URL } from "@/components/layout/self-host-banner";
 import { CapabilityDemo } from "@/components/onboarding/capability-demo";
 import { ConnectAppsStep } from "@/components/onboarding/connect-apps-step";
 import { IllustrationFrame } from "@/components/onboarding/illustration-frame";
@@ -154,7 +153,7 @@ export const Route = createFileRoute("/_authed/onboarding")({
 function WelcomeStep() {
   return (
     <div className="w-full flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight max-w-md text-center [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-[-0.01em] max-w-lg text-center [overflow-wrap:anywhere]">
         Welcome to {appConfig.brand.productName}
       </h1>
       <div className="h-8" />
@@ -195,7 +194,7 @@ function WelcomeStep() {
 function ComputerUseStep() {
   return (
     <div className="w-full flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight max-w-md text-center [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-[-0.01em] max-w-lg text-center [overflow-wrap:anywhere]">
         Each Bot has its own computer
       </h1>
       <div className="h-8" />
@@ -247,7 +246,7 @@ function RosterStep() {
    */
   return (
     <div className="w-full flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight max-w-md text-center [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-[-0.01em] max-w-lg text-center [overflow-wrap:anywhere]">
         Pick a Bot or make your own
       </h1>
       <div className="h-8" />
@@ -323,7 +322,7 @@ function RosterStep() {
 function LocalStep() {
   return (
     <div className="w-full flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight max-w-md text-center [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-[-0.01em] max-w-lg text-center [overflow-wrap:anywhere]">
         Where your data lives
       </h1>
       <p className="mt-3 max-w-md text-center text-muted-foreground">
@@ -347,7 +346,7 @@ const FRAMEWORKS = WEB_HARNESSES.filter((harness) => harness.id !== "byo-url");
 function AgentsStep() {
   return (
     <div className="w-full flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight max-w-md text-center [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-[-0.01em] max-w-lg text-center [overflow-wrap:anywhere]">
         Bring the agents you already have
       </h1>
       <p className="mt-3 max-w-md text-center text-muted-foreground">
@@ -373,34 +372,11 @@ function AgentsStep() {
   );
 }
 
-/**
- * CopilotKit's other open products, named and described as the website's own Products menu has them
- * (copilotkit.ai). Somebody trying OpenDuet on their own machine is the person most likely to want
- * one of them, and this is the slide about what comes after trying it. `ref` tells CopilotKit the
- * visit came from onboarding.
- */
-const MORE_FROM_COPILOTKIT = [
-  {
-    name: "OpenBot",
-    line: `The self-hosted assistant ${appConfig.brand.productName} is built on.`,
-    href: "https://www.copilotkit.ai/openbot?ref=openduet_onboarding",
-  },
-  {
-    name: "OpenFuse",
-    line: "A personal agent with its own browser and files, on iOS, Android and web.",
-    href: "https://www.copilotkit.ai/openfuse?ref=openduet_onboarding",
-  },
-  {
-    name: "OpenDots",
-    line: "Always-on coworkers for text, calls and Slack.",
-    href: "https://www.copilotkit.ai/opendots?ref=openduet_onboarding",
-  },
-] as const;
 
 function OrganizationStep() {
   return (
     <div className="w-full flex flex-col items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight max-w-md text-center [overflow-wrap:anywhere]">
+      <h1 className="font-display text-[2.6rem] leading-[1.04] tracking-[-0.01em] max-w-lg text-center [overflow-wrap:anywhere]">
         Deploy it for your organization
       </h1>
       <p className="mt-3 max-w-md text-center text-muted-foreground">
@@ -414,55 +390,6 @@ function OrganizationStep() {
        * The real controls on these slides, so they sit outside the frame: a frame means picture.
        * New tabs, because following one must not cost this person their place in onboarding.
        */}
-      <a
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "mt-6 h-auto min-h-[44px] max-w-full whitespace-normal text-center",
-        )}
-        href={SELF_HOST_URL}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        Get early access
-      </a>
-      <section
-        aria-labelledby="more-from-copilotkit"
-        className="mt-8 w-full max-w-lg"
-      >
-        <h2
-          className="type-sub px-1 font-medium text-duet-ink-2"
-          id="more-from-copilotkit"
-        >
-          More from CopilotKit
-        </h2>
-        <ul className="mt-2 overflow-hidden rounded-2xl border border-border">
-          {MORE_FROM_COPILOTKIT.map((product, index) => (
-            <li
-              className={index > 0 ? "border-t border-border" : undefined}
-              key={product.name}
-            >
-              <a
-                className="flex min-h-[44px] items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40"
-                href={product.href}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="type-body block font-medium">
-                    {product.name}
-                  </span>
-                  <span className="type-sub block text-duet-ink-2">
-                    {product.line}
-                  </span>
-                </span>
-                <span aria-hidden className="text-duet-ink-3">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

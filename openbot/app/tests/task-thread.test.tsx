@@ -101,7 +101,7 @@ const rosa = (overrides: Partial<TaskRecord> = {}): TaskRecord => ({
 
 const conversation = {
   id: "rosa-channel",
-  name: "OpenDuet",
+  name: "flag",
   agentIds: ["openduet"],
   threadId: "rosa-thread",
   active: true,
@@ -319,7 +319,7 @@ function serving({
         return new NativeResponse(null, { status: 204 });
       if (path === "/api/agents")
         return NativeResponse.json({
-          agents: [{ id: "openduet", name: "OpenDuet" }],
+          agents: [{ id: "openduet", name: "flag" }],
         });
       if (path === "/api/plugins/for/openduet")
         return NativeResponse.json({
@@ -896,7 +896,7 @@ test("a reply typed on a failed task runs it again with the person's words, neve
   expect(sheet.textContent).toContain("Your reply runs this task again.");
   const box = within(sheet).getByRole("textbox");
   // The task page's reply bar, with no attachment button while a reply runs the task.
-  expect(sheet.innerHTML).toContain("Reply to OpenDuet");
+  expect(sheet.innerHTML).toContain("Reply to flag");
   expect(
     within(sheet).queryByRole("button", { name: "Attach a file" }),
   ).toBeNull();
@@ -931,7 +931,7 @@ async function failedTaskSheet(responses: Parameters<typeof serving>[0]) {
 }
 
 test.each([
-  "OpenDuet is already running this again.",
+  "flag is already running this again.",
   "Only a task that couldn't finish can be tried again.",
 ])(
   "a retry conflict queues the reply without a resend notice: %s",
@@ -1020,7 +1020,7 @@ test.each([
 test("a rejected reply fallback shows its own error and keeps the draft", async () => {
   const sheet = await failedTaskSheet({
     againFailure: {
-      error: "OpenDuet is already running this again.",
+      error: "flag is already running this again.",
       status: 409,
     },
     replyFailure: {
@@ -1066,7 +1066,7 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
   async (replyError) => {
     const sheet = await failedTaskSheet({
       againFailure: {
-        error: "OpenDuet is already running this again.",
+        error: "flag is already running this again.",
         status: 409,
       },
       replyFailure: replyError ? { error: replyError, status: 503 } : undefined,
@@ -1075,7 +1075,7 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
       within(sheet).getByRole("button", { name: "Try this task again" }),
     );
     expect((await within(sheet).findByRole("alert")).textContent).toBe(
-      "OpenDuet is still finishing something. Send this again when it's done.",
+      "flag is still finishing something. Send this again when it's done.",
     );
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]);
     expect(replyBodies).toEqual([]);
@@ -1227,7 +1227,7 @@ test("a task that is not the person's says so in the sheet", async () => {
 test("a report with nothing in it yet says what will appear there", () => {
   const view = render(
     <TaskReportView
-      botName="OpenDuet"
+      botName="flag"
       conversationShown={false}
       error={null}
       onToggleConversation={() => {}}
@@ -1237,7 +1237,7 @@ test("a report with nothing in it yet says what will appear there", () => {
   );
   expect(
     view.getByText(
-      "Nothing yet. What OpenDuet decides and finds shows up here.",
+      "Nothing yet. What flag decides and finds shows up here.",
     ),
   ).toBeTruthy();
   expect(view.getByText("No emails or events read yet.")).toBeTruthy();
@@ -1245,7 +1245,7 @@ test("a report with nothing in it yet says what will appear there", () => {
   view.unmount();
   const failed = render(
     <TaskReportView
-      botName="OpenDuet"
+      botName="flag"
       conversationShown={false}
       error={new Error("down")}
       onToggleConversation={() => {}}

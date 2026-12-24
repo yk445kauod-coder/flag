@@ -28,7 +28,7 @@ function draw(
   let finished = 0;
   const view = render(
     <OnboardingWizard
-      finishLabel="Start using OpenDuet"
+      finishLabel="Start using flag"
       onFinish={() => {
         finished += 1;
       }}
@@ -109,7 +109,7 @@ test("Back returns, and hides again on the first step", async () => {
 test("the last step's button finishes, in its own words", () => {
   const view = draw({ initialStepId: "three" });
 
-  expect(primary(view).textContent).toBe("Start using OpenDuet");
+  expect(primary(view).textContent).toBe("Start using flag");
   fireEvent.click(primary(view));
   expect(view.finished()).toBe(1);
 });
@@ -126,7 +126,7 @@ test("a step that joins the list later does not move somebody off theirs", () =>
 
   view.rerender(
     <OnboardingWizard
-      finishLabel="Start using OpenDuet"
+      finishLabel="Start using flag"
       onFinish={() => {}}
       steps={[
         ...STEPS.slice(0, 2),
@@ -324,7 +324,7 @@ test("held by its caller, it asks to move and draws whatever step it is handed",
   const steps = OPTIONAL.map((step) => ({ ...step }));
   const view = render(
     <OnboardingWizard
-      finishLabel="Start using OpenDuet"
+      finishLabel="Start using flag"
       onFinish={() => {}}
       onMove={(to, way) => asked.push([to, way])}
       stepId="apps"
@@ -343,7 +343,7 @@ test("held by its caller, it asks to move and draws whatever step it is handed",
 
   view.rerender(
     <OnboardingWizard
-      finishLabel="Start using OpenDuet"
+      finishLabel="Start using flag"
       onFinish={() => {}}
       onMove={(to, way) => asked.push([to, way])}
       stepId="one"

@@ -122,7 +122,7 @@ function draw(
       component: () => (
         <PageShell
           backButton={{ label: "Bots", linkProps: { to: "/bots" } }}
-          title="OpenDuet"
+          title="flag"
         >
           <p>One Bot</p>
         </PageShell>
@@ -773,7 +773,7 @@ describe("opening a conversation by its link", () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(channelKeys.detail("c1"), {
       id: "c1",
-      name: "OpenDuet",
+      name: "flag",
       agentIds,
       threadId: "t",
       active: true,
@@ -812,7 +812,7 @@ describe("opening a conversation by its link", () => {
         await title.findByText("Launch plan", {}, { timeout: 7_000 });
         client.setQueryData(channelKeys.detail("c2"), {
           id: "c2",
-          name: "OpenDuet",
+          name: "flag",
           agentIds: ["openduet"],
           threadId: "t2",
           active: true,
