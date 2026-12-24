@@ -29,10 +29,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       dbus-x11 x11-utils fonts-dejavu-core \
   && rm -rf /var/lib/apt/lists/*
 
-COPY agent-computer/desktop/desktop.sh /usr/local/share/yono-desktop/desktop.sh
-COPY agent-computer/desktop/yono-browser /usr/local/bin/yono-browser
-COPY agent-computer/desktop/yono-browser.desktop /usr/share/applications/yono-browser.desktop
-RUN chmod +x /usr/local/share/yono-desktop/desktop.sh /usr/local/bin/yono-browser
+COPY agent-computer/desktop/desktop.sh /usr/local/share/flag-desktop/desktop.sh
+COPY agent-computer/desktop/flag-browser /usr/local/bin/flag-browser
+COPY agent-computer/desktop/flag-browser.desktop /usr/share/applications/flag-browser.desktop
+RUN chmod +x /usr/local/share/flag-desktop/desktop.sh /usr/local/bin/flag-browser
 
 WORKDIR /app
 # The lockfile as well as the manifest: `--frozen-lockfile` with no lockfile present resolves afresh
@@ -58,4 +58,4 @@ HEALTHCHECK --interval=2s --timeout=3s --start-period=2s --retries=30 \
   CMD bun -e "const r = await fetch('http://localhost:4100/health'); process.exit(r.ok ? 0 : 1)"
 
 # The desktop starts beside the app and re-execs nothing: bun stays PID 1 so signals still reach it.
-CMD ["sh", "-c", "sh /usr/local/share/yono-desktop/desktop.sh & exec bun src/index.ts"]
+CMD ["sh", "-c", "sh /usr/local/share/flag-desktop/desktop.sh & exec bun src/index.ts"]

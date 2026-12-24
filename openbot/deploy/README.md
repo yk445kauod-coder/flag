@@ -1,4 +1,4 @@
-# Yono on a free, permanent server
+# Flag on a free, permanent server
 
 The sandbox this was built in is temporary. Everything below puts the same app somewhere that keeps
 running after this machine is gone, at no cost.
@@ -54,7 +54,7 @@ whole install on a fresh Ubuntu ARM VM.
 4. On the box:
 
    ```bash
-   git clone <your repo> yono && cd yono
+   git clone <your repo> flag && cd flag
    sudo bash openbot/deploy/oracle/setup.sh
    ```
 
@@ -91,7 +91,7 @@ Caveat worth knowing before you rely on it: the Space's disk is wiped when it re
 workspace and browser profiles reset. The database is at Neon, so conversations and memory survive.
 
 **Keeping it awake.** A free Space sleeps after 48 hours without traffic. Copy
-`.github/workflows/keep-awake.yml` into the repository you push, set the `YONO_URL` repository
+`.github/workflows/keep-awake.yml` into the repository you push, set the `FLAG_URL` repository
 variable to the Space's address, and a scheduled ping every twenty minutes keeps the timer from
 running out. Public repositories spend no Actions minutes on it.
 

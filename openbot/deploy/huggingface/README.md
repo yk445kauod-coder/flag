@@ -1,5 +1,5 @@
 ---
-title: Yono
+title: Flag
 emoji: 🖥️
 colorFrom: indigo
 colorTo: slate
@@ -8,7 +8,7 @@ app_port: 7860
 pinned: false
 ---
 
-# Yono
+# Flag
 
 A personal agent with its own computer: a browser, a shell, a desktop and a workspace, driven from a
 chat. This Space runs the whole app in one container; the database lives at Neon because a Space's
@@ -33,7 +33,7 @@ Settings → Variables and secrets. `DATABASE_URL` and `OPENAI_API_KEY` belong i
 
 | Name | Value |
 | --- | --- |
-| `DATABASE_URL` | `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/yono?sslmode=require` |
+| `DATABASE_URL` | `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/flag?sslmode=require` |
 | `OPENBOT_PUBLIC_URL` | `https://<user>-<space>.hf.space` |
 | `OPENBOT_APP_URL` | same as above |
 | `OPENBOT_SINGLE_USER` | `true` — until you configure a sign-in provider |

@@ -28,7 +28,7 @@ echo "desktop: using $display"
 
 icewm --replace &
 sleep 1
-xterm -geometry 110x32+40+40 -T "Yono — Terminal" -e bash -l &
+xterm -geometry 110x32+40+40 -T "Flag — Terminal" -e bash -l &
 pcmanfm /workspace &
 x11vnc -display "$display" -forever -shared -nopw -rfbport 5900 -localhost -quiet &
 websockify --web=/usr/share/novnc 6080 127.0.0.1:5900 &

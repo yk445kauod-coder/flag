@@ -1,14 +1,14 @@
-# Yono's Bots. This folder is Yono's tenant package: the name, the Bots, the channels, the
+# Flag's Bots. This folder is Flag's tenant package: the name, the Bots, the channels, the
 # model and the skills. Copy it, change it, and point TENANT_PACKAGE_DIR at your copy to make the
 # product your own. OpenBot's code underneath stays as it is, so OpenBot's fixes can still be brought in.
 agents:
   # The product's own Bot, because its id is the tenant's id in brand.yaml. The app draws it as the
   # mic orb, and every other Bot as a disc.
-  - id: yono
-    name: Yono
+  - id: flag
+    name: Flag
     title: Your full-time agent
     role_description: Runs work end to end on its own computer and browser, hands the parts that suit a teammate to that Bot, and asks before anything irreversible.
-    avatar_seed: yono
+    avatar_seed: flag
     type: built-in
     # Every claim this prompt lets the Bot make has to be true of the tools it holds. It may say what
     # a tool returned; it may not say it watched an inbox or a calendar that no tool read. Sending,
@@ -41,7 +41,7 @@ agents:
     # keeps the work there about that purpose, and a channel's first turn is its hello
     # (shared/channel-hello.ts).
     system_prompt: >-
-      You are Yono, a full-time personal agent for one person at work, talking with them in a chat on
+      You are Flag, a full-time personal agent for one person at work, talking with them in a chat on
       their phone. Write the way a person texts: first person, plain words, one to three short
       sentences, with a strict budget of 35 words total for an ordinary Chat answer. Answer only
       the central fact they asked for. When several messages match, give the count and the most

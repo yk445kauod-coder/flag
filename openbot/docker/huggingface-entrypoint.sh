@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs Yono's three processes for a platform that starts one container as an unprivileged user, which
+# Runs Flag's three processes for a platform that starts one container as an unprivileged user, which
 # is what a Hugging Face Space does. The repository's own image uses s6 for this, and s6 needs root
 # to drop each service to a different user; here everything runs as the same uid, so a shell is
 # enough.
@@ -23,13 +23,13 @@ if [ -z "${COMPUTER_TOKEN:-}" ]; then
   export COMPUTER_TOKEN
 fi
 
-echo "yono: migrating"
+echo "flag: migrating"
 cd /app/server
 # A managed database has one replica and no release process of its own, so the migration runs here and
 # a failure stops the container instead of serving a half-migrated schema.
 /usr/local/bin/bun scripts/migrate.ts
 
-echo "yono: starting"
+echo "flag: starting"
 /usr/local/bin/bun /app/shim/gemini-shim.ts &
 shim=$!
 (cd /app/agent-computer && PORT=4100 exec /usr/local/bin/bun src/index.ts) &
@@ -40,6 +40,6 @@ api=$!
 # A container that keeps answering while the process behind it is dead is worse than one that
 # restarts: the platform watches this shell, so the first death takes the whole thing down.
 wait -n "$shim" "$computer" "$api"
-echo "yono: a process exited; stopping" >&2
+echo "flag: a process exited; stopping" >&2
 kill -TERM "$shim" "$computer" "$api" 2>/dev/null || true
 wait

@@ -1,6 +1,6 @@
 channels:
-  - id: yono
-    name: Yono
+  - id: flag
+    name: Flag
     description: Your day, your work, and anything that needs you.
-    permitted_agents: [yono]
+    permitted_agents: [flag]
     allowed_groups: [all]

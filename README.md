@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/banner.png" alt="Yono — a personal agent that works like an employee" width="100%">
+  <img src="assets/brand/banner.png" alt="flag — a personal agent that works like an employee" width="100%">
 </p>
 
 <p align="center">
@@ -9,16 +9,16 @@
 </p>
 
 <p align="center">
-  <img alt="license" src="https://img.shields.io/badge/license-MIT-4338ca">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-FF5A1F">
   <img alt="runtime" src="https://img.shields.io/badge/runtime-Bun%201.4-000">
-  <img alt="model" src="https://img.shields.io/badge/model-any%20OpenAI--compatible-34d399">
+  <img alt="model" src="https://img.shields.io/badge/model-any%20OpenAI--compatible-0A0C0B">
 </p>
 
 ---
 
 ## What it is
 
-Yono is a chat you hand work to. Behind the chat is a machine that is actually its own: a Chromium it
+flag is a chat you hand work to. Behind the chat is a machine that is actually its own: a Chromium it
 drives, a shell it runs, files it keeps, a desktop you can open in a tab and take over. It is not a
 browser extension and not a copilot bolted onto an editor — it is an employee with a computer.
 
@@ -35,7 +35,7 @@ browser extension and not a copilot bolted onto an editor — it is an employee 
 **The app** — the first-run checklist, where a missing model key or a missing database says so
 instead of failing silently:
 
-<p align="center"><img src="assets/brand/demo-app.png" alt="Yono first run" width="90%"></p>
+<p align="center"><img src="assets/brand/demo-app.png" alt="flag first run" width="90%"></p>
 
 **Its computer** — the same machine, seen through noVNC: a window manager, a terminal, a file
 manager and a browser the agent opens by itself:
@@ -47,14 +47,14 @@ A real turn, over the API, with the model driving the computer:
 ```
 you ›  Use your computer to run `ls -la /workspace`
 tool   {"success":true,"delta":[{"op":"add","path":"/computer/commands/0",...}]}
-yono   The workspace is empty.
+flag   The workspace is empty.
 ```
 
 ## Quick start
 
 ```bash
-git clone https://github.com/yk445kauod-coder/yono
-cd yono/openbot
+git clone https://github.com/yk445kauod-coder/flag
+cd flag/openbot
 cp .env.example .env      # then set DATABASE_URL and a model key
 docker compose up -d      # postgres, the server, and the agent's computer
 ```

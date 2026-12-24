@@ -40,8 +40,8 @@ cd "$scratch"
 git init -q
 git checkout -q -b main
 git add -A
-git -c user.name="Yono deploy" -c user.email="deploy@localhost" \
-  commit -q -m "Deploy Yono to Hugging Face Spaces"
+git -c user.name="Flag deploy" -c user.email="deploy@localhost" \
+  commit -q -m "Deploy Flag to Hugging Face Spaces"
 git push -q --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${target}" main
 
 echo

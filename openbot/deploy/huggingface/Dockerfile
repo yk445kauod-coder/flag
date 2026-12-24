@@ -1,4 +1,4 @@
-# Yono for Hugging Face Spaces.
+# flag for Hugging Face Spaces.
 #
 # The repository's own Dockerfile, rebuilt for a runtime that starts the container as user ID 1000
 # and never as root. What that costs, and why each piece is missing:

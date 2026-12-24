@@ -2,7 +2,7 @@
 # a real certificate for it. Put a real domain in DOMAIN and this works the same way.
 {$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy yono:3001 {
+	reverse_proxy flag:3001 {
 		# The live screen holds a long-lived connection; do not cut it short.
 		flush_interval -1
 	}

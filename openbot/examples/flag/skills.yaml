@@ -20,7 +20,7 @@
 # Refs are `<serverId>/<toolName>`, the same form a grant is written in. `google-drive` and `notion`
 # are catalogue connectors; a server an administrator adds by URL uses the id it was given.
 skills:
-  # Yono's own two. The brief is a server tool (server/src/openduet/brief.ts) that every Bot
+  # Flag's own two. The brief is a server tool (server/src/openduet/brief.ts) that every Bot
   # holds; it reads only the Gmail and Calendar tools the Bot was granted, so these tool refs are what
   # an administrator grants on /admin/plugins/google-workspace for the brief to have anything to read.
   - slug: morning-brief

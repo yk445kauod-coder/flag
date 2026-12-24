@@ -1,14 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Yono">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6366f1"/>
-      <stop offset="0.55" stop-color="#4338ca"/>
-      <stop offset="1" stop-color="#0b1120"/>
-    </linearGradient>
-  </defs>
-  <rect width="256" height="256" rx="60" fill="url(#bg)"/>
-  <path d="M76 62 L128 128 L180 62" fill="none" stroke="#ffffff" stroke-width="26"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M128 128 L128 186" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
-  <rect x="146" y="164" width="36" height="26" rx="6" fill="#34d399"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="flag mark">
+  <rect width="64" height="64" rx="14" fill="#FF5A1F"/>
+  <path d="M17 12.5v39" fill="none" stroke="#0A0C0B" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M22 15.5h29l-8.2 10.25L51 36H22z" fill="#F3EFE4"/>
+  <path d="m29.5 23.5 6.2 4.25-6.2 4.25" fill="none" stroke="#0A0C0B" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>

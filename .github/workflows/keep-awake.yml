@@ -5,9 +5,9 @@
 # costs nothing and needs no card. Public repositories run scheduled workflows without charge; a
 # private one spends a minute of its monthly allowance per run.
 #
-# Set the repository variable YONO_URL to the Space's address, e.g.
-#   Settings -> Secrets and variables -> Actions -> Variables -> YONO_URL
-name: Keep Yono awake
+# Set the repository variable FLAG_URL to the Space's address, e.g.
+#   Settings -> Secrets and variables -> Actions -> Variables -> FLAG_URL
+name: Keep Flag awake
 
 on:
   schedule:
@@ -27,10 +27,10 @@ jobs:
     steps:
       - name: Request the app
         env:
-          URL: ${{ vars.YONO_URL }}
+          URL: ${{ vars.FLAG_URL }}
         run: |
           if [ -z "$URL" ]; then
-            echo "YONO_URL is not set; nothing to ping." >&2
+            echo "FLAG_URL is not set; nothing to ping." >&2
             exit 1
           fi
           # A sleeping Space answers 503 until its container is up, then redirects to itself. Follow

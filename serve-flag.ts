@@ -1,5 +1,5 @@
 /**
- * Serves the built Yono app (openbot/app/dist) on :12000 and proxies /api to the server on :12001,
+ * Serves the built Flag app (openbot/app/dist) on :12000 and proxies /api to the server on :12001,
  * including WebSocket upgrades. Vite's dev server requests hundreds of modules one by one, which is
  * unusably slow through the sandbox's public proxy; the built bundle is a handful of files.
  */
@@ -8,7 +8,7 @@ const BOOT_DIAGNOSTICS = `<script>
 (() => {
   const show = (text) => {
     const box = document.createElement("div");
-    box.id = "yono-boot-diagnostic";
+    box.id = "flag-boot-diagnostic";
     box.style.cssText = "position:fixed;inset:auto 0 0 0;z-index:99999;padding:16px 20px;background:#1c1c1f;color:#fff;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;border-top:1px solid #444";
     box.textContent = text;
     document.body.appendChild(box);
@@ -16,15 +16,15 @@ const BOOT_DIAGNOSTICS = `<script>
   addEventListener("error", (event) => {
     const target = event.target;
     const where = target && target.src ? " (failed to load " + target.src + ")" : "";
-    show("Yono hit an error while starting: " + (event.message || "unknown error") + where);
+    show("Flag hit an error while starting: " + (event.message || "unknown error") + where);
   }, true);
   addEventListener("unhandledrejection", (event) => {
-    show("Yono hit an error while starting: " + String(event.reason));
+    show("Flag hit an error while starting: " + String(event.reason));
   });
   setTimeout(() => {
     const root = document.getElementById("root");
     if (root && !root.hasChildNodes()) {
-      show("Yono loaded but nothing rendered. This usually means a request to the server failed — check " +
+      show("Flag loaded but nothing rendered. This usually means a request to the server failed — check " +
         location.origin + "/api/me in another tab.");
     }
   }, 12000);
@@ -150,5 +150,5 @@ const server = Bun.serve<Data, never>({
   },
 });
 
-console.log(`Yono app on http://0.0.0.0:${PORT} (dist: ${DIST}, api: ${API})`);
+console.log(`Flag app on http://0.0.0.0:${PORT} (dist: ${DIST}, api: ${API})`);
 void server;

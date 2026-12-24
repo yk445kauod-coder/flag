@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Yono on a fresh Ubuntu 24.04 ARM box (Oracle Cloud Always Free, 4 OCPU / 24 GB).
+# Installs Flag on a fresh Ubuntu 24.04 ARM box (Oracle Cloud Always Free, 4 OCPU / 24 GB).
 #
 # Run it from the repository root:  sudo bash openbot/deploy/oracle/setup.sh
 #
@@ -42,7 +42,7 @@ else
   key="$(head -c 32 /dev/urandom | base64)"
   token="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
   cat >"$env_file" <<EOF
-# Yono. Written by deploy/oracle/setup.sh — edit and re-run \`docker compose up -d\` to apply.
+# Flag. Written by deploy/oracle/setup.sh — edit and re-run \`docker compose up -d\` to apply.
 DOMAIN=${domain}
 PUBLIC_URL=https://${domain}
 
@@ -94,10 +94,10 @@ done
 domain="$(grep -E '^DOMAIN=' "$env_file" | cut -d= -f2-)"
 cat <<EOF
 
-Yono is starting.
+Flag is starting.
 
   URL      https://${domain}
-  Logs     cd $(printf '%q' "$here") && docker compose logs -f yono
+  Logs     cd $(printf '%q' "$here") && docker compose logs -f flag
   Edit     ${env_file}, then docker compose up -d
 
 The first certificate can take a minute; Caddy retries until it has one.
