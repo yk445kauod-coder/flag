@@ -1,4 +1,3 @@
-import { WEB_HARNESSES } from "@openbot/shared/harnesses";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
@@ -10,7 +9,6 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import * as React from "react";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
-import { HarnessMark } from "@/components/agents/harness-mark";
 import { MakerLine } from "@/components/brand/maker";
 import { Composer } from "@/components/channels/composer";
 import { FINISH_MS, MicOrb } from "@/components/duet/mic-orb";
@@ -341,9 +339,6 @@ function LocalStep() {
   );
 }
 
-/** Every framework the New Bot wizard offers by name; "an agent you already run" is the sentence. */
-const FRAMEWORKS = WEB_HARNESSES.filter((harness) => harness.id !== "byo-url");
-
 function AgentsStep() {
   return (
     <div className="w-full flex flex-col items-center justify-center">
@@ -351,24 +346,11 @@ function AgentsStep() {
         Bring the agents you already have
       </h1>
       <p className="mt-3 max-w-md text-center text-muted-foreground">
-        Any AG-UI agent can join as a Bot. Add one from Bots, then New Bot.
+        Any agent that speaks AG-UI can join as a Bot. Add one from Bots, then
+        New Bot, and it works beside the ones Flag makes.
       </p>
       <div className="h-8" />
       <CapabilityDemo kind="brief" />
-      <IllustrationFrame
-        className="mt-4 flex flex-wrap justify-center gap-2 p-4"
-        label={`Frameworks that work as Bots: ${FRAMEWORKS.map((harness) => harness.name).join(", ")}`}
-      >
-        {FRAMEWORKS.map((harness) => (
-          <span
-            className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-sm"
-            key={harness.id}
-          >
-            <HarnessMark id={harness.mark} name={harness.name} />
-            {harness.name}
-          </span>
-        ))}
-      </IllustrationFrame>
     </div>
   );
 }

@@ -79,7 +79,7 @@ describe("deployment configuration", () => {
       endpoint: new URL("http://localhost:4200/ag-ui"),
       token: "managed-agent-token",
     });
-    expect(config.tenantPackageDirectory).toBe("../examples/openduet");
+    expect(config.tenantPackageDirectory).toBe("../examples/flag");
   });
 
   test("allows deployment without an authentication provider, when asked to", () => {

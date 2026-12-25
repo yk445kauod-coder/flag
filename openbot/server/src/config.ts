@@ -1408,7 +1408,7 @@ export function loadConfig(
       auth?.baseUrl
     )?.replace(/\/+$/, ""),
     tenantPackageDirectory:
-      optional(environment, "TENANT_PACKAGE_DIR") ?? "../examples/openduet",
+      optional(environment, "TENANT_PACKAGE_DIR") ?? "../examples/flag",
     runtime: runtimeCapabilities(environment),
     learning: learningDefault(environment),
     learningAutoAssign: learningAutoAssignEnabled(environment),

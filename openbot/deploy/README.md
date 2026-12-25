@@ -100,3 +100,50 @@ running out. Public repositories spend no Actions minutes on it.
 `OPENBOT_SINGLE_USER=true` means every request is one administrator. On a public Space or a public
 IP that is anyone who finds the link. Set a sign-in provider (`GOOGLE_OAUTH_*` and friends, see
 `docs/configuration.md`) before the URL goes anywhere.
+
+## Verified: the whole stack, running
+
+Both paths name the same image, so it was built and run here before the instructions were written —
+`docker compose -f deploy/oracle/compose.yaml -f compose.tunnel.yaml --profile local-model up -d`
+on a fresh set of volumes:
+
+| What was checked | Result |
+| --- | --- |
+| Image | 4.07 GB, built from `Dockerfile`, embedded Postgres and all |
+| `up -d` → `/health` 200, volumes empty, migrations applied | **7 s** |
+| `/api/capabilities` | `mode: intelligence` |
+| Runtime entitlement | readable; `api.intelligence.copilotkit.ai` answers `200` |
+| Onboarding | completes; the only Bot in the roster is **Flag**, on your mark |
+| A chat turn, runtime → `qwen3:0.6b` in the Ollama container | answered: 2050-token prompt at 158 tok/s, 247 tokens at 19.3 tok/s |
+
+### The five things that stopped the boot
+
+Each one cost an evening, so they are written down. They are fixed in the tree; keep them in mind if
+you fork the image or move it to another host.
+
+1. **A file the image could not read.** `docker/shim/gemini-shim.ts` arrived `0600`, and the services
+   run as `pwuser` and `apiuser`, so the shim died with `EACCES` and the browser service with it.
+   Fixed at the source: `COPY --chmod=0644`, and a `chmod`/`chown` pass over `/app`, `/workspace` and
+   `/profiles` in the runtime stage.
+2. **Migrations racing Postgres.** The migrate script asked `pg_isready` and then ran `drizzle-kit`;
+   the first statement still landed while the server was in recovery, `57P03 the database system is
+   starting up`, and s6 restarted the service in a loop. The script now retries the migration itself
+   and treats that error as "not yet".
+3. **A password that did not survive `docker compose down`.** `postgres-init.sh` wrote the generated
+   password outside `$DATA`, so a recreated container kept the volume's old role and the new file's
+   new password, and every connection failed `28P01`. The file now lives inside `$DATA`
+   (`/var/lib/postgresql/data/pgpassword`), where the mount cannot hide it.
+4. **An MTU blackhole that looks like a vendor outage.** Behind a tunnel — WireGuard, Tailscale, an
+   IPSec VCN — Docker still tells containers the interface MTU is 1500. DNS resolves, TCP connects,
+   and then the TLS handshake to the runtime hangs until the entitlement request times out, while
+   `curl` from the host is fine: the certificate message is the first packet too big, and nothing
+   reports a drop. `NETWORK_MTU=1400` in `.env` (the compose file applies it to the bridge) answers in
+   0.1 s. `exec` a `curl` into the container to tell this apart from a bad key.
+5. **A rename that missed its defaults.** The product is `flag`, but three defaults still pointed at
+   the old tenant package (`scripts/generate-app-config.ts`, `server/src/config.ts`,
+   `scripts/start.sh`), and a stale duplicate of that package was still in the tree, so the SPA baked
+   `productName: "OpenDuet"` into the bundle while the sources said `flag`. All three now point at
+   `examples/flag`, and `bun run generate:app-config` is part of the app's `prebuild`. If the app ever
+   shows the wrong name, read `app/dist/assets/index-*.js` for `brand:{tenantId:` — it is the build,
+   not the config.
+

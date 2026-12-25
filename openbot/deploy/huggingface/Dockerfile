@@ -93,7 +93,7 @@ COPY --from=app-build /src/app/dist app/dist
 ENV APP_DIST_DIR=/app/app/dist
 
 COPY docker/shim/gemini-shim.ts shim/gemini-shim.ts
-COPY docker/huggingface-entrypoint.sh /entrypoint.sh
+COPY --chmod=0755 docker/huggingface-entrypoint.sh /entrypoint.sh
 
 ENV NODE_ENV=production
 ENV PORT=7860

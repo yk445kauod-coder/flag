@@ -63,7 +63,7 @@ RUN bun install --frozen-lockfile
 # is not an error: bun resolves afresh, succeeds, and the flag has decorated nothing. With both files
 # here, the tree in the image is the tree this repository resolved and committed. Bun is already
 # pinned twenty-odd lines above for the same reason; this is the install below it.
-COPY agent-computer/package.json agent-computer/package.json
+COPY --chown=pwuser:pwuser agent-computer/package.json agent-computer/package.json
 COPY agent-computer/bun.lock agent-computer/bun.lock
 RUN cd agent-computer && bun install --frozen-lockfile
 
@@ -83,12 +83,12 @@ FROM deps AS app-build
 
 COPY app app
 COPY scripts scripts
-COPY shared shared
-COPY toolkit toolkit
+COPY --chown=pwuser:pwuser shared shared
+COPY --chown=pwuser:pwuser toolkit toolkit
 # The server's source as well: the app's prebuild step reads the tenant package through
 # `server/src/tenant-package`, so the app cannot be built without it.
-COPY server server
-COPY examples examples
+COPY --chown=pwuser:pwuser server server
+COPY --chown=pwuser:pwuser examples examples
 RUN bun run --cwd app build
 
 
@@ -124,21 +124,21 @@ WORKDIR /app
 # emptied, along with the two `.bin` shims pointing at it. Every dependency `server/package.json`
 # declares resolves from the /prod half; the ones it does not declare are absent now rather than
 # present and broken.
-COPY --from=deps /prod/node_modules node_modules
-COPY --from=deps /prod/server/node_modules server/node_modules
-COPY --from=deps /prod/toolkit/node_modules toolkit/node_modules
+COPY --chown=pwuser:pwuser --from=deps /prod/node_modules node_modules
+COPY --chown=pwuser:pwuser --from=deps /prod/server/node_modules server/node_modules
+COPY --chown=pwuser:pwuser --from=deps /prod/toolkit/node_modules toolkit/node_modules
 COPY --from=deps /src/package.json package.json
 COPY --from=deps /src/bun.lock bun.lock
 # The browser's tree is a separate install root with its own lockfile rather than a workspace of the
 # one above, so there is no /prod half of it to take and it ships as resolved, `typescript` included.
 # Pruning it would mean a second `--production` install in the stage above.
-COPY --from=deps /src/agent-computer/node_modules agent-computer/node_modules
+COPY --chown=pwuser:pwuser --from=deps /src/agent-computer/node_modules agent-computer/node_modules
 
 COPY server server
 COPY shared shared
 COPY toolkit toolkit
 COPY examples examples
-COPY agent-computer/src agent-computer/src
+COPY --chown=pwuser:pwuser agent-computer/src agent-computer/src
 COPY agent-computer/package.json agent-computer/package.json
 
 # `bun run composio:smoke`, because the manifest copied above carries that entry and the question it
@@ -152,11 +152,11 @@ COPY agent-computer/package.json agent-computer/package.json
 # is not in the image; `generate:app-config` writes a file the build has already baked into
 # `app/dist`. Copying the directory ships four more entries with nothing to do here, to fix one that
 # has something to do.
-COPY scripts/composio-smoke.ts scripts/composio-smoke.ts
+COPY --chown=pwuser:pwuser scripts/composio-smoke.ts scripts/composio-smoke.ts
 
 # The built app, served by the API on the same origin. There is no CORS in this server, so this is
 # not a convenience: two origins would simply fail.
-COPY --from=app-build /src/app/dist app/dist
+COPY --chown=pwuser:pwuser --from=app-build /src/app/dist app/dist
 ENV APP_DIST_DIR=/app/app/dist
 
 COPY docker/s6 /etc/s6-overlay
@@ -165,7 +165,10 @@ COPY docker/s6 /etc/s6-overlay
 # exact value returns, and it streams neither the `extra_content` key nor the per-fragment `index`
 # that a strict OpenAI client tolerates. This process carries the signature across turns and rewrites
 # those two details. It runs for every deployment and is inert with any other provider.
-COPY docker/shim/gemini-shim.ts /app/shim/gemini-shim.ts
+# `--chmod` because it runs as `apiuser` and a checkout is free to hand the file any mode: a
+# 0600 copy is readable by nobody but its owner, and the shim would fail on every boot while the
+# rest of the container looked healthy.
+COPY --chmod=0644 docker/shim/gemini-shim.ts /app/shim/gemini-shim.ts
 
 # PostgreSQL, for the deployment that wants one thing to run rather than two.
 #
@@ -245,8 +248,24 @@ ENV AGENT_COMPUTER_URL=http://127.0.0.1:4100
 # The two directories the browser writes are its workspace and its profile, the second being what
 # keeps a Bot signed in between turns. Owned here, because a non-root process cannot create them at
 # the root of the filesystem and the failure surfaces as EACCES on the first navigation.
-RUN mkdir -p /workspace /profiles \
-  && chown -R pwuser:pwuser /workspace /profiles /app
+# The tree above arrives owned already (`COPY --chown`) rather than being re-owned here. A recursive
+# `chown -R /app` was a full pass over a gigabyte of `node_modules` on every build, and it put that
+# pass in one layer that every later change invalidated, so changing one file in `app/dist` re-owned
+# the whole tree and a rebuild took fifteen minutes instead of one.
+# Readable by the users the services actually run as, whatever the checkout handed Docker.
+#
+# `COPY` preserves the source mode, and a checkout is not obliged to be `0644`: a `git clone` under a
+# `077` umask, an `rsync` from a laptop, or a tarball extracted by a strict process can all arrive as
+# `0600`, owned by whoever unpacked it. The services then run as `apiuser` and `pwuser` and fail to
+# read the file — the shim restarts forever and the API cannot import `file-download.ts`, while the
+# container still reports `Up` and the log says only `EACCES`.
+#
+# `a+rX` rather than `0644`, so a file that was executable stays executable: `node_modules/.bin`
+# depends on that in an image that runs `bun x` from it.
+RUN find /app -type d ! -perm -o+rx -exec chmod a+rx {} + \
+  && find /app -type f ! -perm -o+r -exec chmod a+r {} + \
+  && mkdir -p /workspace /profiles \
+  && chown pwuser:pwuser /app /workspace /profiles
 
 # Where the embedded database answers, when there is one. Overridden by whatever you set, so an
 # external database needs no special case: set DATABASE_URL and EMBEDDED_POSTGRES stays off.

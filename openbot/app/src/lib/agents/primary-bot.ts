@@ -5,7 +5,7 @@ import type { AgentProfile } from "./queries";
 /**
  * Whether this is the product's own Bot: the one that shares the tenant's id.
  *
- * `examples/openduet/agents.yaml` declares `openduet` for tenant `openduet`. The id comes from the
+ * `examples/flag/agents.yaml` declares `openduet` for tenant `openduet`. The id comes from the
  * tenant package at build time, so a fork that renames its tenant and its Bot together gets the same
  * Bot back, under its own name. It is the Bot drawn as the mic orb and the one the tabs are about.
  */

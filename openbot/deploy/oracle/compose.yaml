@@ -5,7 +5,14 @@
 # service would only be another thing to restart.
 #
 # The volumes are the point. A container filesystem is not a backup: the database here holds the
-# audit trail, and /workspace holds what the Bots made.
+# audit trail, and /workspace holds what the Bots made. `backup.sh` beside this file dumps both.
+#
+# WHAT IS FREE HERE. The VM, the database, the browser, the certificate and the model can all cost
+# nothing: the model is `ollama` below, behind the `local-model` profile. The agent runtime is the
+# one part with a key (`INTELLIGENCE_API_KEY`), and the server refuses to boot without it — see
+# `deploy/README.md`, which says what that key is and what it costs.
+
+name: flag
 
 services:
   flag:
@@ -13,14 +20,20 @@ services:
       context: ../..
       dockerfile: Dockerfile
     image: flag:local
+    # Unless stopped, so a reboot brings the stack back: `setup.sh` enables `docker.service`, and
+    # Docker starts a container whose policy is not `no` when the daemon comes up.
     restart: unless-stopped
     env_file: .env
     environment:
       PORT: "3001"
       OPENBOT_HOST: 0.0.0.0
       EMBEDDED_POSTGRES: "on"
-      DATABASE_URL: postgres://openbot@127.0.0.1:5432/openbot
-      OPENBOT_PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env}
+      # No DATABASE_URL: the image generates the cluster's password on the first boot and hands the
+      # URL to the API and the migrator through s6's environment. Writing one here would be a second
+      # source of truth for the same connection, and it is the one without the password in it.
+      # `setup.sh` writes this and insists it is set. Defaulted rather than required so that
+      # `docker compose config` can be read without an .env beside it.
+      OPENBOT_PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:3001}
     volumes:
       - flag-pg:/var/lib/postgresql/data
       - flag-workspace:/workspace
@@ -28,16 +41,39 @@ services:
     # Chromium needs more than the default 64 MB of /dev/shm, and a Bot that opens a heavy page
     # without it crashes the renderer instead of slowing down.
     shm_size: 1gb
+    # The database is inside this container. Docker's ten-second default would SIGKILL it in the
+    # middle of a checkpoint on `docker compose down`, and a torn database on an audit product is
+    # the one outage that cannot be argued away.
+    stop_grace_period: 60s
+    # Sized for the 24 GB box, with room left for the model and the page cache. Without a cap one
+    # runaway Bot takes the machine down instead of itself.
+    mem_limit: 16g
     security_opt:
-      - no-new-privileges:true
+      # Set NO_NEW_PRIVILEGES=false in .env to let a Bot install packages: `sudo` is a setuid binary,
+      # and this option is what stops it elevating. Leaving it on is the safer default and the
+      # reason a Bot that runs `apt-get install` is refused.
+      - no-new-privileges:${NO_NEW_PRIVILEGES:-true}
+    logging:
+      # Months of a Bot's chatter in one file is how a 200 GB disk fills up. Three files of 10 MB.
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   caddy:
+    # The public half, behind a profile: a deployment reached over a tunnel (Tailscale, cloudflared,
+    # an SSH forward) wants none of this, and Caddy with no reachable 80/443 spends its time failing
+    # ACME challenges. `docker compose --profile public up -d` turns it on.
+    profiles: ["public"]
     image: caddy:2
     restart: unless-stopped
+    # Waits for the image's own HEALTHCHECK (`/health`, in the Dockerfile) rather than for the
+    # process to exist, so the first certificate is issued against a server that answers.
     depends_on:
-      - flag
+      flag:
+        condition: service_healthy
     environment:
-      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      DOMAIN: ${DOMAIN:-localhost}
     ports:
       - "80:80"
       - "443:443"
@@ -45,6 +81,63 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # The model, for the deployment that wants no account anywhere. Profile-gated, because a box with
+  # a free API key does not need half a gigabyte of weights in RAM:
+  # `docker compose --profile local-model up -d`.
+  #
+  # On four ARM cores `qwen3:0.6b` answers in about a second. Point the app at it in .env:
+  #
+  #   OPENAI_API_KEY=ollama
+  #   OPENAI_BASE_URL=http://ollama:11434/v1
+  #   BOT_MODEL=qwen3:0.6b
+  #   AGENT_BOT_MODEL=qwen3:0.6b
+  #
+  # `AGENT_BOT_MODEL` as well, because the proof-of-concept Bot is the one that writes prose and it
+  # reads its own variable (`agent-bot/src/index.ts`).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-model"]
+    restart: unless-stopped
+    environment:
+      # Reachable from the app on the compose network, and from nowhere else: no ports are published.
+      OLLAMA_HOST: 0.0.0.0:11434
+      # Keep the weights resident between turns. The alternative is a cold load on the first message
+      # of every conversation, which reads as a hung product.
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama-models:/root/.ollama
+    mem_limit: 8g
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Pulls the weights once, then exits. A one-shot service rather than a line in the README, because
+  # a model named in .env and never downloaded fails at the first message, not at boot.
+  model-pull:
+    image: ollama/ollama:latest
+    profiles: ["local-model"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${BOT_MODEL:-qwen3:0.6b}
+    entrypoint: ["/bin/sh", "-c", "ollama pull \"$${OLLAMA_MODEL}\""]
+    restart: "no"
 
 volumes:
   flag-pg:
@@ -52,3 +145,21 @@ volumes:
   flag-profiles:
   caddy-data:
   caddy-config:
+  ollama-models:
+
+# The host's MTU is not always Docker's MTU.
+#
+# A VM behind a tunnel — WireGuard, Tailscale, an IPSec VCN, some cloud NATs — carries 1500-byte
+# frames on an interface that can only forward fewer, and Docker's default bridge keeps announcing
+# 1500 to the containers. The symptom is specific enough to be worth naming: DNS resolves, the TCP
+# connection to a host completes, and then HTTPS hangs forever, because a TLS handshake's certificate
+# message is the first packet too big, and a dropped one is dropped silently. Models call through
+# that path, so the product reports the model as unreachable while `curl` on the host works.
+#
+# Lower `NETWORK_MTU` in `.env` (1400 is the value that works behind most tunnels) if that is what the
+# logs look like. Left at 1500, which is correct on a plain host.
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: ${NETWORK_MTU:-1500}

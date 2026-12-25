@@ -12,7 +12,14 @@ set -eu
 [ "${EMBEDDED_POSTGRES:-off}" = "on" ] || exit 0
 
 DATA=/var/lib/postgresql/data
-PW_FILE=/var/lib/postgresql/pgpassword
+# INSIDE the cluster's directory, not beside it. `/var/lib/postgresql/pgpassword`, one level up, is
+# not on the volume when the volume is mounted at `$DATA` — which is how both this repository's
+# compose file and most one-container guides mount it. The file was then created on the first boot
+# and lost on the next recreation, while the cluster that was initialised WITH that password stayed:
+# every boot after the first failed with `28P01 password authentication failed for user "openbot"`
+# and the container reported itself unhealthy with nothing else to see. PostgreSQL ignores files it
+# does not know inside its own directory, so the dot file sits beside the data it belongs to.
+PW_FILE="$DATA/.pgpassword"
 BIN=/usr/lib/postgresql/16/bin
 
 if [ ! -s "$DATA/PG_VERSION" ]; then
@@ -44,8 +51,6 @@ if [ ! -s "$DATA/PG_VERSION" ]; then
   # this image; /dev/urandom is. 600 and owned by postgres, so the Bot's shell (which runs as pwuser)
   # cannot read the file even if it goes looking.
   PW="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
-  ( umask 077; printf '%s' "$PW" > "$PW_FILE" )
-  chown postgres:postgres "$PW_FILE"
 
   # initdb reads the superuser password from a file (never an argument, which would show in `ps`), and
   # sets scram for both local and TCP connections. The temp file is removed the moment initdb returns.
@@ -54,6 +59,11 @@ if [ ! -s "$DATA/PG_VERSION" ]; then
   chown postgres:postgres "$PWTMP"
   s6-setuidgid postgres "$BIN/initdb" -D "$DATA" -A scram-sha-256 -U openbot --pwfile="$PWTMP" >/dev/null
   rm -f "$PWTMP"
+
+  # Written after initdb, because initdb refuses a directory that holds anything, and this file lives
+  # in that directory so that it survives with the cluster it belongs to.
+  ( umask 077; printf '%s' "$PW" > "$PW_FILE" )
+  chown postgres:postgres "$PW_FILE"
 
   s6-setuidgid postgres "$BIN/pg_ctl" -D "$DATA" -o "-c listen_addresses=127.0.0.1" -w start >/dev/null
   # Over TCP with the password now, since the cluster no longer trusts an unauthenticated connection.

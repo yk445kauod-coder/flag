@@ -109,6 +109,28 @@ maintenance for as long as it lives. The seam stays where it is (`server/src/cop
   flag.
 - This file records what is free, what is licensed, and why the licensed part stays.
 
+## Verified in the image, on four cores (25 December 2026)
+
+The numbers above were measured against Ollama on a host. The same stack was then built as the
+container image `Dockerfile` produces and run end to end from `deploy/oracle/compose.yaml` with
+`--profile local-model` — Ollama and `qwen3:0.6b` in a second container — and a live runtime key:
+
+| What | Result |
+| --- | --- |
+| Image | 4.07 GB: server, SPA, Chromium, s6, Bun, the shim |
+| `docker compose up -d` → `/health` 200, fresh volumes, migrations run | **7 s** |
+| `/api/capabilities` | `mode: intelligence` |
+| Runtime entitlement, with the key | readable; `api.intelligence.copilotkit.ai` answers `200` |
+| A real turn, runtime → local model | 2050-token prompt at **158 tok/s**, 247 tokens out at **19.3 tok/s** |
+
+That last row is the honest shape of a local model here: it works, and a turn carrying the system
+prompt, the tool list and the history takes about thirteen seconds on four cores before it says
+anything. A free hosted key answers the same turn in two. Both cost nothing; only one feels like a
+coworker. `qwen3:0.6b` also writes its plan into the chat — one turn opened with "Tell them I can
+help with tasks, and explain my capabilities" — which is what 0.6B of parameters does. Treat it as
+the proof the pipe is connected, not as the model to ship; a 7–8B Q4 at ~6 GB, or a free key, is the
+floor for something a person would keep open.
+
 ## The next steps, in order
 
 1. Refresh the runtime key with `scripts/setup-learning.ts` when the current one expires, and check

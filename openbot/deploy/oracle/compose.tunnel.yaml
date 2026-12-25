@@ -1,0 +1,23 @@
+# The same stack, reached through a tunnel instead of a public port.
+#
+# Used by `setup.sh --private`, and by anyone who wants to try the production image on a laptop
+# before renting nothing but an Oracle account:
+#
+#   docker compose -f compose.yaml -f compose.tunnel.yaml up -d --build
+#
+# What changes and nothing else: the app is published on loopback (so only this machine's processes
+# can open it), and Caddy is gone, because there is nothing to terminate and no certificate to
+# issue. A tunnel does both:
+#
+#   tailscale serve --bg 3001          # https://<node>.<tailnet>.ts.net, real certificate
+#   cloudflared tunnel --url http://127.0.0.1:3001
+#   ssh -L 3001:127.0.0.1:3001 user@box   # on the client
+#
+# Loopback publishing is also what lets `OPENBOT_SINGLE_USER=true` be honest: the server refuses
+# that flag beside an address the public internet reaches (config.ts, `singleUserAllowed`), and
+# 127.0.0.1 is not one.
+
+services:
+  flag:
+    ports:
+      - "127.0.0.1:${FLAG_PORT:-3001}:3001"
