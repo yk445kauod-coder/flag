@@ -5,7 +5,10 @@ is spacing and restraint. This file is the contract; `app/src/styles.css` is the
 
 ## The mark
 
-`assets/brand/flag-mark.svg` — an orange plate, a cream flag, a near-black staff and arrow.
+The supplied avatar: an orange plate, a cream flag, a near-black staff and arrow. The app carries it
+as `app/public/favicon.svg` and draws it inline as `components/brand/flag-mark.tsx`; the two hold the
+same four paths; the inline one takes its plate colour from `--flag-orange`, so a deployment's
+orange is the one on screen.
 Never redrawn, never re-coloured, never stretched.
 
 | Use | Size |
@@ -89,7 +92,23 @@ Rules that follow from "one accent":
 - Second person, present tense, no exclamation marks.
 - Name the thing and the outcome: "Deploy it for your organization", not "Enterprise-grade
   solutions".
-- The product is `flag`. Nothing else is named anywhere in the interface.
+- The product is `flag`. Nothing else is named anywhere in the interface but its maker.
+
+## The maker line
+
+`Egytronic` makes flag and appears exactly one way: `by Egytronic`, in
+`components/brand/maker.tsx` (`MakerLine`), mono, uppercase, `0.6875rem`, tracked `0.14em`, in
+`--muted-foreground`. Three placements and no others:
+
+| Where | Why there |
+| --- | --- |
+| Under the sign-in form | The screen that signs the whole product |
+| Under the name in the menu sheet | The one place a person looks for "what is this" |
+| Settings → About, with the product name | Where a version or a support address would live |
+
+It never sits beside the mark as a second logo, never takes the display face, and never appears in
+a chat, a task, an email a Bot writes or a component a Bot generates. A deployment that shows
+another company's product name in these three places is a different product, not a theme.
 
 ## The empty screen
 

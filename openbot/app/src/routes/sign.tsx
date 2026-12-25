@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { MicOrb } from "@/components/duet/mic-orb";
 import { ProviderLogo } from "@/components/auth/provider-logo";
+import { MakerLine } from "@/components/brand/maker";
+import { MicOrb } from "@/components/duet/mic-orb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -266,6 +267,13 @@ function SignScreen() {
               {error}
             </p>
           ) : null}
+        </motion.div>
+        <motion.div
+          className="mt-10"
+          transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
+          variants={{ hidden, shown }}
+        >
+          <MakerLine />
         </motion.div>
       </motion.div>
     </div>

@@ -5,6 +5,7 @@ import {
   type LinkOptions,
 } from "@tanstack/react-router";
 import React from "react";
+import { MakerLine } from "@/components/brand/maker";
 import { DuetIcon, type DuetIconName } from "@/components/duet/icons";
 import { Row, Segmented } from "@/components/duet/kit";
 import {
@@ -130,6 +131,20 @@ function RouteComponent() {
               {index !== HOTKEYS.length - 1 && <Separator />}
             </React.Fragment>
           ))}
+        </PageRows>
+      </PageSection>
+      <PageSection title="About">
+        <PageRows>
+          <Item size="sm">
+            <ItemContent>
+              <ItemTitle>{product}</ItemTitle>
+              <ItemDescription>
+                This install keeps your Bots, settings and conversations on its
+                own machine.
+              </ItemDescription>
+              <MakerLine className="mt-1" />
+            </ItemContent>
+          </Item>
         </PageRows>
       </PageSection>
     </PageShell>

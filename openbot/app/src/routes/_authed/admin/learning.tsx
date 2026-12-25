@@ -194,11 +194,11 @@ export function LearningPage() {
   return (
     <PageShell
       title="Automatic learning"
-      description="Learn from finished conversations, review the skills Intelligence proposes, and give published skills to Bots."
+      description="Learn from finished conversations, review the skills the agent runtime proposes, and give published skills to Bots."
     >
       <PageSection
         title="Participation"
-        description={`Container changes apply to new conversations. Existing ones keep their first container. Containers must already exist in the same Intelligence project. Until you save here, ${appConfig.brand.productName} uses that project's openbot container.`}
+        description={`Container changes apply to new conversations. Existing ones keep their first container. Containers must already exist in the same agent runtime project. Until you save here, ${appConfig.brand.productName} uses that project's default container.`}
       >
         {settingsQuery.isPending && (
           <p role="status">Loading Learning settings…</p>
@@ -332,7 +332,7 @@ export function LearningPage() {
       </PageSection>
       <PageSection
         title="Review and publish"
-        description="Intelligence studies finished conversations and proposes skills. Review and publish them in Intelligence. Bots only use published skills."
+        description="The agent runtime studies finished conversations and proposes skills. Review and publish them here. Bots only use published skills."
       >
         <div className="grid gap-4">
           <label className="grid gap-2 text-sm">
@@ -350,7 +350,9 @@ export function LearningPage() {
               ))}
             </select>
           </label>
-          {overview.isPending && <p role="status">Checking Intelligence…</p>}
+          {overview.isPending && (
+            <p role="status">Checking the agent runtime…</p>
+          )}
           {overview.error && (
             <p role="alert" className="text-destructive">
               {overview.error.message}

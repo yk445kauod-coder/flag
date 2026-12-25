@@ -190,6 +190,13 @@ test("arriving without a step writes the first one into the address, in place", 
   expect(view.history.length).toBe(1);
 });
 
+test("the first screen names the maker under the product", async () => {
+  const view = open("/onboarding?step=welcome");
+
+  await heading(view, "Welcome to flag");
+  expect(view.getByText("by Egytronic")).toBeTruthy();
+});
+
 test("the local install's step says where its data really lives", async () => {
   localEvaluation = true;
   const view = open("/onboarding?step=local");

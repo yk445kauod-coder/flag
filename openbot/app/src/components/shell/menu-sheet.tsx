@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, type LinkOptions, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { BotsNavBadge } from "@/components/bot-profile/attention";
+import { MakerLine } from "@/components/brand/maker";
 import { ChannelGlyph } from "@/components/duet/channel-look";
 import { DuetIcon, type DuetIconName } from "@/components/duet/icons";
 import {
@@ -176,6 +177,7 @@ export function MenuSheet({
           <SheetDescription className="type-sub truncate text-duet-ink-2">
             {user?.name || user?.email}
           </SheetDescription>
+          <MakerLine className="mt-1 text-duet-ink-3" />
         </SheetHeader>
         <nav
           aria-label="Menu"

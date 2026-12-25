@@ -1,7 +1,7 @@
 /**
- * The mark: an orange plate, a cream flag, a near-black staff and arrow. Drawn from
- * `assets/brand/flag-mark.svg` and kept in step with it — the same four paths, with the colours
- * read from the theme tokens so the plate turns up the orange the deployment is actually set to.
+ * The mark: an orange plate, a cream flag, a near-black staff and arrow. The same four paths as
+ * `public/favicon.svg`, which carries the supplied avatar for the tab; the colours here are read
+ * from the theme tokens so the plate turns up the orange the deployment is actually set to.
  *
  * Inline rather than an `<img>`, because the app draws it at the size of a favicon in the rail and
  * at 72px on the first screen of onboarding, and an image tag would need the file twice.

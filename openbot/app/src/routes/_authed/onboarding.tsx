@@ -11,6 +11,7 @@ import { motion, useReducedMotion } from "motion/react";
 import * as React from "react";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import { HarnessMark } from "@/components/agents/harness-mark";
+import { MakerLine } from "@/components/brand/maker";
 import { Composer } from "@/components/channels/composer";
 import { FINISH_MS, MicOrb } from "@/components/duet/mic-orb";
 import { CapabilityDemo } from "@/components/onboarding/capability-demo";
@@ -22,7 +23,6 @@ import {
   OnboardingWizard,
 } from "@/components/onboarding/onboarding-wizard";
 import { SetupChecklist } from "@/components/onboarding/setup-checklist";
-import { buttonVariants } from "@/components/ui/button";
 import { primaryBot } from "@/lib/agents/primary-bot";
 import { type AgentProfile, agentListQueryOptions } from "@/lib/agents/queries";
 import { currentUserQueryOptions, needsOnboarding } from "@/lib/auth/queries";
@@ -32,7 +32,6 @@ import {
   advanceOnboardingMutationOptions,
   completeOnboardingMutationOptions,
 } from "@/lib/onboarding/mutations";
-import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 
 /**
@@ -187,6 +186,7 @@ function WelcomeStep() {
           />
         </div>
       </IllustrationFrame>
+      <MakerLine className="mt-8" />
     </div>
   );
 }
