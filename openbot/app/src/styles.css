@@ -39,9 +39,11 @@
   --flag-card: #fcfaf5;
   --flag-ink: #14110e;
   --flag-ink-2: #57514a;
-  --flag-ink-3: #6f675d;
-  /* The orange as text: #ff5a1f is 2.9:1 on paper, so links and labels use this deeper ember. */
-  --flag-ember: #b83c0b;
+  /* The tertiary grey, darkened to 5.0:1 on the tile: #6f675d measured 4.3:1, under the floor. */
+  --flag-ink-3: #655d54;
+  /* The orange as text: #ff5a1f is 2.9:1 on paper, so links and labels use this deeper ember,
+     darkened until it clears 4.5:1 on the tile (#e9e2d3), the darkest ground it is set on. */
+  --flag-ember: #ab380a;
 
   --background: var(--flag-paper);
   --foreground: var(--flag-ink);
@@ -100,9 +102,9 @@
   --duet-accent-soft: #f6e3d6;
   --duet-on-accent: #fff7ee;
   /* How work stands: ready for review, needs you, working, couldn't finish. Only on status. */
-  --duet-status-done: #1f7a45;
+  --duet-status-done: #1b6b3d;
   --duet-status-done-soft: #e7f2e9;
-  --duet-status-needs: #9a5b12;
+  --duet-status-needs: #8a4f0d;
   --duet-status-needs-soft: #f8ecd9;
   --duet-status-working: #2b5fa8;
   --duet-status-working-soft: #e6edf7;
@@ -125,8 +127,10 @@
   --duet-shadow-float:
     0 0 0 0.5px rgb(40 28 16 / 12%), 0 1px 1.5px rgb(40 28 16 / 7%),
     0 4px 12px -4px rgb(40 28 16 / 14%);
-  --duet-shadow-card: 0 0 0 1px var(--duet-hair), 0 6px 18px -12px rgb(40 28 16 / 20%);
-  --duet-shadow-raised: 0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(40 28 16 / 22%);
+  --duet-shadow-card:
+    0 0 0 1px var(--duet-hair), 0 6px 18px -12px rgb(40 28 16 / 20%);
+  --duet-shadow-raised:
+    0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(40 28 16 / 22%);
   /*
    * Glass: the chrome that floats over a screen (the tab bar, the composer, the header's discs)
    * lets what scrolls under it show through, frosted at about 80% so a message passing under it can
@@ -238,7 +242,8 @@
   --duet-shadow-float:
     0 0 0 0.5px rgb(255 255 255 / 10%), 0 4px 12px -4px rgb(0 0 0 / 50%);
   --duet-shadow-card: 0 0 0 1px var(--duet-hair);
-  --duet-shadow-raised: 0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(0 0 0 / 60%);
+  --duet-shadow-raised:
+    0 0 0 1px var(--duet-hair), 0 10px 26px -14px rgb(0 0 0 / 60%);
   --duet-glass: rgb(27 24 21 / 82%);
   --duet-veil: rgb(18 16 14 / 76%);
   --duet-glass-edge: inset 0 0.5px 0 rgb(255 255 255 / 8%);
@@ -749,24 +754,65 @@ body {
  * are the brand's, not a component's.
  */
 @keyframes flag-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.035); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
 }
 @keyframes flag-ping {
-  0% { transform: scale(1); opacity: 0.55; }
-  70%, 100% { transform: scale(1.22); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
 }
 @keyframes flag-tilt {
-  0%, 100% { transform: rotate(-2.5deg); }
-  50% { transform: rotate(2.5deg); }
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
 }
 @keyframes flag-check {
-  0% { opacity: 0; transform: scale(0.7); }
-  35% { opacity: 1; transform: scale(1.05); }
-  100% { opacity: 0; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  @keyframes flag-breathe { 0%, 100% { transform: none; } }
-  @keyframes flag-ping { 0%, 100% { opacity: 0; } }
-  @keyframes flag-tilt { 0%, 100% { transform: none; } }
+  @keyframes flag-breathe {
+    0%,
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes flag-ping {
+    0%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes flag-tilt {
+    0%,
+    100% {
+      transform: none;
+    }
+  }
 }

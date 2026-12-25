@@ -49,7 +49,7 @@ async function renamedPackage(rename: (text: string) => string) {
   return directory;
 }
 
-/** The ids of a package's Bots that the app built from it would draw as the mic orb. */
+/** The ids of a package's Bots that the app built from it would draw as the tenant's own. */
 async function orbBots(directory: string) {
   const tenantPackage = await loadTenantPackage(directory);
   const { brand } = createApplicationConfiguration(tenantPackage);
@@ -103,34 +103,35 @@ describe("the tenant's own Bot", () => {
   );
 });
 
+/** The mark drawn, and nothing else: flag is an SVG plate, not a canvas orb beside a disc. */
 const drawings = (element: Element) => ({
-  orbs: element.querySelectorAll("canvas").length,
-  discs: element.querySelectorAll("svg").length,
+  marks: element.querySelectorAll('svg[aria-label="flag"]').length,
+  discs: element.querySelectorAll("canvas").length,
 });
 
-/** The orb colours drawn, in order: Ocean is the tenant's own Bot's, the rest another Bot's. */
+/** The plate colours drawn, in order: Ocean is the tenant's own Bot's, the rest another Bot's. */
 const colours = (element: Element) =>
   Array.from(element.querySelectorAll("[data-colour]"), (orb) =>
     orb.getAttribute("data-colour"),
   );
 
 describe("<AbstractAvatar>", () => {
-  test("draws the tenant's own Bot as the mic orb, its glow unclipped", () => {
+  test("draws the tenant's own Bot as the mark on its own plate", () => {
     const view = render(
       <AbstractAvatar id={own} name="flag" seed="anything" size={28} />,
     );
     const avatar = view.getByRole("img", { name: "flag" });
-    expect(drawings(avatar)).toEqual({ orbs: 1, discs: 0 });
+    expect(drawings(avatar)).toEqual({ marks: 1, discs: 0 });
     expect(avatar.className).not.toContain("overflow-hidden");
     expect(avatar.style.width).toBe("28px");
   });
 
-  test("draws every other Bot as the orb in another of its colours, even one seeded like the tenant's", () => {
+  test("draws every other Bot as the mark on another of its plates, even one seeded like the tenant's", () => {
     const view = render(
       <AbstractAvatar id="helper" name="Helper" seed={own} size={28} />,
     );
     const avatar = view.getByRole("img", { name: "Helper" });
-    expect(drawings(avatar)).toEqual({ orbs: 1, discs: 0 });
+    expect(drawings(avatar)).toEqual({ marks: 1, discs: 0 });
     expect(colours(avatar)).toEqual([orbColourFor("helper")]);
     expect(colours(avatar)).not.toContain("ocean");
   });
@@ -144,14 +145,14 @@ describe("<AbstractAvatar>", () => {
 });
 
 describe("<ChannelAvatar>", () => {
-  test("draws a conversation with the tenant's own Bot as the mic orb", () => {
+  test("draws a conversation with the tenant's own Bot as the mark", () => {
     const view = render(<ChannelAvatar participantIds={[own]} />);
-    expect(drawings(view.container)).toEqual({ orbs: 1, discs: 0 });
+    expect(drawings(view.container)).toEqual({ marks: 1, discs: 0 });
   });
 
-  test("draws a conversation with another Bot as the orb in that Bot's colour", () => {
+  test("draws a conversation with another Bot as the mark on that Bot's plate", () => {
     const view = render(<ChannelAvatar participantIds={["helper"]} />);
-    expect(drawings(view.container)).toEqual({ orbs: 1, discs: 0 });
+    expect(drawings(view.container)).toEqual({ marks: 1, discs: 0 });
     expect(colours(view.container)).toEqual([orbColourFor("helper")]);
   });
 
@@ -159,7 +160,7 @@ describe("<ChannelAvatar>", () => {
     const view = render(
       <ChannelAvatar participantIds={["helper", own, "another"]} />,
     );
-    expect(drawings(view.container)).toEqual({ orbs: 3, discs: 0 });
+    expect(drawings(view.container)).toEqual({ marks: 3, discs: 0 });
     expect(colours(view.container)).toEqual([
       orbColourFor("helper"),
       "ocean",

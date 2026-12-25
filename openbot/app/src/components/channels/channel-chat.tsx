@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { FirstDayHero } from "@/components/brand/first-day";
 import { attachmentModality } from "@/components/channels/chat-messages";
 import { toAgentOptions } from "@/components/channels/composer";
 import { ConversationView } from "@/components/channels/conversation-view";
@@ -72,6 +73,7 @@ import { afterMs } from "@/lib/copilot/join-thread";
 import { repairUnansweredToolCalls } from "@/lib/copilot/repair-history";
 import { stoppedReason } from "@/lib/copilot/stopped-turn";
 import { readThreadMessages } from "@/lib/copilot/thread-messages";
+import { appConfig } from "@/lib/generated/application-config";
 import { useSkillCommands } from "@/lib/plugins/skill-commands";
 import {
   askChannelAgent,
@@ -89,7 +91,6 @@ import {
 import { useVoiceCall } from "@/lib/voice/use-voice-call";
 import { queryClient } from "@/query-client";
 import { newId } from "../../lib/new-id";
-import { appConfig } from "@/lib/generated/application-config";
 
 /**
  * How long a stalled thread join is worth waiting for before it is ended.
@@ -1670,7 +1671,15 @@ export function ChannelChat({
             folded={folded}
             serverQueued={task?.queued}
             inShell={inShell}
-            lead={lead ?? (topic ? <Topic>{topic}</Topic> : null)}
+            lead={
+              lead ??
+              (topic ? (
+                <Topic>{topic}</Topic>
+              ) : messages.length === 0 && !restoring && !agent.isRunning ? (
+                // Nothing to read and nothing on its way: say hello rather than draw a void.
+                <FirstDayHero botName={botName} />
+              ) : null)
+            }
             placeholder={task ? `Reply to ${botName}` : `Message ${botName}`}
             queuedNotice={
               following && followQuiet

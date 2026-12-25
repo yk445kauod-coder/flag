@@ -315,7 +315,7 @@ describe("setup rows", () => {
     expect(row(rows, "intelligence")).toMatchObject({
       status: "needs_setup",
       detail:
-        "OpenDuet couldn't reach Intelligence, so conversations and memory may fail. Check again in a moment, or check its address and key.",
+        "OpenDuet couldn't reach its agent runtime, so conversations and memory may fail. Check again in a moment, or check its address and key.",
       fix: {
         kind: "env",
         names: [

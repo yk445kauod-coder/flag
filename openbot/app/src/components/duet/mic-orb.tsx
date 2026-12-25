@@ -54,12 +54,17 @@ export function MicOrb({
   const working = state === "listening" || state === "thinking";
   const finishing = state === "finished" && !reduced;
   const plate =
-    colour === "ocean" ? "var(--flag-orange, #ff5a1f)" : BOT_PLATES[colour] ?? "var(--flag-orange, #ff5a1f)";
+    colour === "ocean"
+      ? "var(--flag-orange, #ff5a1f)"
+      : (BOT_PLATES[colour] ?? "var(--flag-orange, #ff5a1f)");
 
   return (
     <span
       aria-hidden
-      className={cn("pointer-events-none relative inline-block shrink-0", className)}
+      className={cn(
+        "pointer-events-none relative inline-block shrink-0",
+        className,
+      )}
       data-colour={colour}
       data-state={state}
       style={{ width: size, height: size }}
@@ -73,15 +78,24 @@ export function MicOrb({
       <span
         className={cn(
           "absolute inset-0 block",
-          !reduced && state === "idle" && "motion-safe:animate-[flag-breathe_5.5s_ease-in-out_infinite]",
-          !reduced && state === "thinking" && "motion-safe:animate-[flag-tilt_2.4s_ease-in-out_infinite]",
+          !reduced &&
+            state === "idle" &&
+            "motion-safe:animate-[flag-breathe_5.5s_ease-in-out_infinite]",
+          !reduced &&
+            state === "thinking" &&
+            "motion-safe:animate-[flag-tilt_2.4s_ease-in-out_infinite]",
         )}
       >
         <FlagMark size={size} plate={plate} />
       </span>
       {finishing ? (
         <span className="absolute inset-0 grid place-items-center motion-safe:animate-[flag-check_900ms_cubic-bezier(0.23,1,0.32,1)_forwards]">
-          <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} aria-hidden>
+          <svg
+            viewBox="0 0 24 24"
+            width={size * 0.5}
+            height={size * 0.5}
+            aria-hidden
+          >
             <path
               d="m5 12.5 4.5 4.5L19 7.5"
               fill="none"
@@ -103,7 +117,7 @@ export function MicOrb({
  * sit on it at the same contrast the orange does.
  */
 const BOT_PLATES: Partial<Record<OrbColour, string>> = {
-  ember: "#b83c0b",
+  ember: "#ab380a",
   lime: "#4f7042",
   graphite: "#3b3a38",
 };

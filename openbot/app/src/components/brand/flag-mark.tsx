@@ -33,7 +33,10 @@ export function FlagMark({
         strokeWidth="4.5"
         strokeLinecap="round"
       />
-      <path d="M22 15.5h29l-8.2 10.25L51 36H22z" fill="var(--flag-cream, #f3efe4)" />
+      <path
+        d="M22 15.5h29l-8.2 10.25L51 36H22z"
+        fill="var(--flag-cream, #f3efe4)"
+      />
       <path
         d="m29.5 23.5 6.2 4.25-6.2 4.25"
         fill="none"

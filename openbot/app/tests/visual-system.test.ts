@@ -2,12 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { GENERATIVE_UI_DESIGN_SKILL } from "../src/lib/copilot/generative-ui";
 import { SANDBOX_THEME_ASK, SANDBOX_THEME_MESSAGE } from "../src/lib/theme";
-import { cn, TYPE_SCALE_CLASSES } from "../src/lib/utils";
 import {
   DARK_TOKENS,
   LIGHT_TOKENS,
   type ThemeTokens,
 } from "../src/lib/theme-tokens";
+import { cn, TYPE_SCALE_CLASSES } from "../src/lib/utils";
 
 /**
  * The visual system lives in tokens (parity-spec Part 2), so these tests read the stylesheet itself:
@@ -20,7 +20,13 @@ const styles = readFileSync(
   "utf8",
 );
 
-/** The `--duet-*` declarations directly inside the first block that opens with `selector {`. */
+/**
+ * The declarations directly inside the first block that opens with `selector {`.
+ *
+ * Every custom property, not just `--duet-*`: the roles point at flag's own three colours
+ * (`--duet-accent: var(--flag-ember)`), and a resolver that could not follow that hop would report
+ * the accent as missing rather than check what it resolves to.
+ */
 function block(selector: string): Map<string, string> {
   const start = styles.indexOf(`${selector} {`);
   if (start === -1) throw new Error(`no ${selector} block`);
@@ -36,7 +42,7 @@ function block(selector: string): Map<string, string> {
   }
   const body = styles.slice(start, end);
   const tokens = new Map<string, string>();
-  for (const match of body.matchAll(/(--duet-[\w-]+):\s*([^;]+);/g)) {
+  for (const match of body.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
     tokens.set(match[1] as string, (match[2] as string).replace(/\s+/g, " "));
   }
   return tokens;
@@ -76,10 +82,15 @@ function contrast(a: string, b: string): number {
 
 describe("light and dark", () => {
   test("every token the light theme defines has a dark value, glass and veil included", () => {
+    // The roles are what a theme must answer for in both: flag's own three colours and the
+    // typography under them are the same in either theme.
+    const roles = [...light.keys()].filter((name) =>
+      name.startsWith("--duet-"),
+    );
     const aliases = [...light.entries()]
       .filter(([, value]) => value.startsWith("var(--duet-"))
       .map(([name]) => name);
-    const missing = [...light.keys()].filter(
+    const missing = roles.filter(
       (name) =>
         !dark.has(name) &&
         !aliases.includes(name) &&
