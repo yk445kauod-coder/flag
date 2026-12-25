@@ -90,6 +90,10 @@
   darkened to a real 4.5:1 floor; theme-tokens regenerated; avatar tests look for the mark) →
   `c8cc006` (docs/running-for-free.md). App tests 2436/0; server 137 failures are pre-existing
   (need live providers). Dev script now serves app + API on 12000; DB `flag-pg`, model `flag-ollama`.
-  **Chat cannot answer**: INTELLIGENCE_API_KEY → 401 CLERK_TOKEN_INVALID; the runtime must be
-  replaced (threads in Postgres + local turn streaming AG-UI at /api/copilotkit), ~1 week + 1 for
-  memory/tools. Detail in .openhands/memory/2026-12-24.md.
+  **Chat answers** (2026-12-25): a live key replaced the expired one and the outage turned out to be
+  Docker's MTU, not the key — compose now sets `NETWORK_MTU` (1400 here) on the bridge. The runtime
+  stays (owner's decision); see docs/running-for-free.md.
+- 2026-12-25 `040fb5a`: four boot bugs fixed (shim 0600, migrate 57P03, pgpassword outside $DATA,
+  MTU), the stale `examples/openduet` duplicate deleted (it made every bundle bake OpenDuet), and
+  the vendor-logo onboarding slide neutralised. Measured: image 4.07 GB, 7 s to healthy, local
+  turn 2050-prompt @158 tok/s → 19.3 tok/s out. Deploy instructions + traps: deploy/README.md.
