@@ -86,3 +86,10 @@
   vendor upsell banner and products slide deleted, docs/design-system.md. Blanket sed of vendor
   names breaks `useCopilotKit` identifiers; rename prose only. Runtime still depends on
   INTELLIGENCE_API_URL (CopilotKit Intelligence) in 28 server files.
+- 2026-12-24 later: `9946cf5` (first-day hero, empty state, vendor copy out) → `e6f6426` (palette
+  darkened to a real 4.5:1 floor; theme-tokens regenerated; avatar tests look for the mark) →
+  `c8cc006` (docs/running-for-free.md). App tests 2436/0; server 137 failures are pre-existing
+  (need live providers). Dev script now serves app + API on 12000; DB `flag-pg`, model `flag-ollama`.
+  **Chat cannot answer**: INTELLIGENCE_API_KEY → 401 CLERK_TOKEN_INVALID; the runtime must be
+  replaced (threads in Postgres + local turn streaming AG-UI at /api/copilotkit), ~1 week + 1 for
+  memory/tools. Detail in .openhands/memory/2026-12-24.md.

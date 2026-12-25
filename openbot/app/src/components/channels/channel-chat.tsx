@@ -167,9 +167,17 @@ export function channelHistoryNotice({
 }): string | null {
   if (restoring) return null;
 
+  /*
+   * A channel that never held a message has no earlier messages to have lost, so a failed read is
+   * not news: it is the first day, and the hero already says what to do. Only a channel with
+   * something behind it reports a history that could not be read.
+   */
+  const hadHistory = messageCount > 0 || lastMessageAt !== null;
+
   if (
     historyAvailability === "unavailable" &&
-    (historyReadFailed || (messageCount === 0 && lastMessageAt !== null))
+    hadHistory &&
+    (historyReadFailed || messageCount === 0)
   ) {
     return "Couldn't load earlier messages. You can keep using this conversation.";
   }

@@ -149,6 +149,19 @@ describe("channel history notice", () => {
       }),
     ).toBeNull();
   });
+  test("a first-day channel says nothing about history it never had", () => {
+    expect(
+      channelHistoryNotice({
+        restoring: false,
+        messageCount: 0,
+        lastMessageAt: null,
+        historyAvailability: "unavailable",
+        historyReadFailed: true,
+        unreadable: 0,
+      }),
+    ).toBeNull();
+  });
+
   test("a failed history read remains visible over an existing transcript", () => {
     expect(
       channelHistoryNotice({
