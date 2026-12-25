@@ -31,8 +31,21 @@ One accent. There is no second brand colour, no gradient, no glass.
 | `--flag-paper-2` | `#EBE5D7` | A card or an illustration frame lifted off the paper |
 | `--flag-card` | `#FBF8F0` | Inputs, sheets, anything that must read as a surface |
 | `--flag-black` | `#0A0C0B` | Ink: body text, the staff of the mark, the primary button |
-| `--flag-ink-2` | `#4A4741` | Secondary text |
-| `--flag-ink-3` | `#7A756B` | Hints, captions, placeholders |
+| `--flag-ink` | `#14110E` | The ink a screen is actually set in |
+| `--flag-ink-2` | `#57514A` | Secondary text |
+| `--flag-ink-3` | `#655D54` | Hints, captions, placeholders |
+| `--flag-ember` | `#AB380A` | Orange as text: links, the current tab's label, focus rings on paper |
+
+`--flag-ember` exists because `#FF5A1F` as text is 2.9:1 on paper. The plate stays the brand orange;
+anything set *in* orange uses the ember.
+
+## The floor: 4.5:1, in both themes
+
+Every ink clears 4.5:1 against every ground it is set on (`--duet-surface`, `--duet-card`,
+`--duet-tile`) in light and dark, and each status word clears it on its own soft fill.
+`app/tests/visual-system.test.ts` reads this stylesheet and fails on any pair that does not, so a
+colour cannot be lightened for taste. Two values were darkened to reach it: the tertiary grey
+(`#6F675D` → `#655D54`) and the ember (`#B83C0B` → `#AB380A`).
 
 Rules that follow from "one accent":
 
@@ -77,6 +90,18 @@ Rules that follow from "one accent":
 - Name the thing and the outcome: "Deploy it for your organization", not "Enterprise-grade
   solutions".
 - The product is `flag`. Nothing else is named anywhere in the interface.
+
+## The empty screen
+
+Two components carry a screen with nothing in it, and they are the only two:
+
+- `components/brand/empty-state.tsx` — the mark, what will land here, how to make it land, and
+  whatever can be pressed instead of waiting. Tasks, Make and every list use it.
+- `components/brand/first-day.tsx` — the time of day in the display face, one line, and (where the
+  caller can send) three starters. Chat draws it on the first day, and a conversation that opens
+  with no message draws it in place of a blank transcript.
+
+An empty screen is a sentence, not a form. It never shows a spinner where a sentence would do.
 
 ## Where the tokens live
 
