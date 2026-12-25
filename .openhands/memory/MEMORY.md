@@ -82,3 +82,7 @@
   create repos (POST /user/repos and upstream fork both 403). Remote `fork` is set to
   https://github.com/yk445kauod-coder/flag.git; once the user creates the empty repo,
   `git push -u fork main` should work with the git credential helper (github-2).
+- 2026-12-24: design system v1 (commit 35d60d9) — flag tokens + serif display, MicOrb is the mark,
+  vendor upsell banner and products slide deleted, docs/design-system.md. Blanket sed of vendor
+  names breaks `useCopilotKit` identifiers; rename prose only. Runtime still depends on
+  INTELLIGENCE_API_URL (CopilotKit Intelligence) in 28 server files.

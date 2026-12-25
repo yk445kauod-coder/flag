@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ApprovalCard } from "@/components/approvals/approval-card";
+import { EmptyState } from "@/components/brand/empty-state";
 import { ChannelTagOf } from "@/components/duet/channel-tag";
 import { DuetIcon } from "@/components/duet/icons";
 import type { TileTone } from "@/components/duet/kit";
@@ -247,12 +248,10 @@ function EmptyActive({ query }: { query: string }) {
       </p>
     );
   return (
-    <div className="px-1">
-      <p className="type-row font-semibold">Nothing active right now.</p>
-      <p className="type-sub mt-0.5 text-duet-ink-2">
-        Add a task with +, or start one from Up next.
-      </p>
-    </div>
+    <EmptyState title="Nothing active right now.">
+      Add a task with +, or start one from Up next. What a Bot is working on
+      waits here, with whatever it needs from you.
+    </EmptyState>
   );
 }
 

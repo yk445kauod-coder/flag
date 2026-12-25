@@ -122,7 +122,7 @@ const ADMIN: Checklist = {
   rows: [
     READY_ROW({
       id: "intelligence",
-      title: "CopilotKit Intelligence",
+      title: "Agent runtime",
       required: true,
       detail: "Keeps your conversations and what flag remembers.",
     }),

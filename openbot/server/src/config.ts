@@ -1006,7 +1006,7 @@ function runtimeCapabilities(environment: Environment): RuntimeCapabilities {
 
   if (missing.length > 0) {
     throw new Error(
-      `CopilotKit Intelligence is required and is not configured. Missing: ${missing.join(", ")}`,
+      `The agent runtime is required and is not configured. Missing: ${missing.join(", ")}`,
     );
   }
 

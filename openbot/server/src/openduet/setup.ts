@@ -230,7 +230,7 @@ export function setupRows(
   return [
     deployment({
       id: "intelligence",
-      title: "CopilotKit Intelligence",
+      title: "Agent runtime",
       required: true,
       ...intelligenceRow(facts.intelligence, product),
     }),
@@ -379,7 +379,7 @@ function intelligenceRow(fact: IntelligenceFact, product: string) {
   return {
     status: "needs_setup" as const,
     readyDetail,
-    gapDetail: `${product} couldn't reach Intelligence, so conversations and memory may fail. Check again in a moment, or check its address and key.`,
+    gapDetail: `${product} couldn't reach its agent runtime, so conversations and memory may fail. Check again in a moment, or check its address and key.`,
     fix: {
       kind: "env" as const,
       names: INTELLIGENCE_VARIABLES,

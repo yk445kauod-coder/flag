@@ -196,11 +196,12 @@ test("the local install's step says where its data really lives", async () => {
 
   await heading(view, "Where your data lives");
   const page = document.body.textContent ?? "";
-  // Conversations live in Intelligence, which is CopilotKit's cloud unless self-hosted, and every
-  // message reaches the model: neither is "on this computer".
+  // Conversations live in the deployment's agent runtime, and every message reaches the model:
+  // neither is "on this computer". The slide names no vendor, only what this install does.
   expect(page).toContain(
-    "Conversations and memory are kept in CopilotKit Intelligence",
+    "Conversations and memory are kept by this install's agent runtime",
   );
+  expect(page).not.toContain("CopilotKit");
   expect(page).toContain("What you ask goes to your AI model.");
   expect(page).toContain("Set DO_NOT_TRACK=1 to turn them off.");
   expect(page).not.toContain("stored on this computer");

@@ -260,7 +260,7 @@ function SwitchTab({
       aria-controls="tasks-panel"
       aria-selected={on}
       className={cn(
-        "type-big rounded-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-violet/40",
+        "font-display text-[1.75rem] leading-9 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40",
         on ? "text-duet-ink" : "text-duet-ink-3 hover:text-duet-ink-2",
       )}
       id={`tasks-tab-${id}`}

@@ -310,7 +310,8 @@ function RosterStep() {
  *   nothing here reads it. Files and connected accounts are left out on purpose. A file's bytes are
  *   in that database, but what a message carries about it also reaches the thread and the model;
  *   and an app connected through Composio or Arcade is held by that service, not here.
- * - Conversations and memory are in Intelligence, named, with where it runs by default.
+ * - Conversations and memory are in the agent runtime, named as this install's own service: the
+ *   address it points at is the deployment's to choose, and the screen never names a vendor.
  * - Every message goes to the model provider this install was set up with.
  * - The CopilotKit runtime sends usage events to CopilotKit unless `DO_NOT_TRACK=1` or
  *   `COPILOTKIT_TELEMETRY_DISABLED=true` is set (`server/src/telemetry.ts`). Naming the variable is
@@ -327,12 +328,12 @@ function LocalStep() {
       </h1>
       <p className="mt-3 max-w-md text-center text-muted-foreground">
         Your Bots and settings stay in this install's database. Conversations
-        and memory are kept in CopilotKit Intelligence, in CopilotKit's cloud
-        unless you host it yourself. What you ask goes to your AI model.
+        and memory are kept by this install's agent runtime, on a host you
+        choose. What you ask goes to your AI model.
       </p>
       <p className="type-caption mt-3 max-w-md text-center text-duet-ink-3">
-        CopilotKit also receives usage events. Set DO_NOT_TRACK=1 to turn them
-        off.
+        This install reports anonymous usage events. Set DO_NOT_TRACK=1 to turn
+        them off.
       </p>
       <div className="h-8" />
       <CapabilityDemo kind="approval" />
@@ -371,7 +372,6 @@ function AgentsStep() {
     </div>
   );
 }
-
 
 function OrganizationStep() {
   return (

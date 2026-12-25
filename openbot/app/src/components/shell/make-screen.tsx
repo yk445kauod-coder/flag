@@ -18,6 +18,7 @@ import { DURATION, EASE_OUT } from "@/lib/motion";
 import { useReducedMotionPreference } from "@/lib/reduced-motion";
 import { type TaskRecord, taskListQueryOptions } from "@/lib/tasks/queries";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/brand/empty-state";
 import { NewTaskSheet } from "./new-task-sheet";
 import { ScreenScroll, ScreenTitle } from "./screen";
 
@@ -322,13 +323,10 @@ export function MakeScreen() {
           Couldn't load what was made. Reload the page.
         </p>
       ) : pages.data.length === 0 && making.length === 0 ? (
-        <DuetCard className="px-4 py-4">
-          <p className="type-row font-semibold">Nothing made yet.</p>
-          <p className="type-sub mt-0.5 text-duet-ink-2">
-            Tap + to choose what to make. What {name ?? "your Bot"} makes shows
-            up here.
-          </p>
-        </DuetCard>
+        <EmptyState title="Nothing made yet.">
+          Tap + to choose what to make. What {name ?? "your Bot"} makes shows up
+          here.
+        </EmptyState>
       ) : (
         <>
           <MakeFilters current={filter} onPick={setFilter} />

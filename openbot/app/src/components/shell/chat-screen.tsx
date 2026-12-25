@@ -309,12 +309,68 @@ function FirstMessage({
             </p>
           ) : null
         }
+        lead={
+          sent ? null : (
+            <FirstDayHero
+              botName={bot.name}
+              onPick={(text) => {
+                // The person has chosen a line: the greeting must not follow it.
+                typed.current = true;
+                void start(text).catch(() => undefined);
+              }}
+            />
+          )
+        }
         // The composer keeps the draft for another try when this throws.
         onSubmit={(draft) => start(draft.text)}
         pending={starting}
         placeholder={`Message ${bot.name}`}
       />
     </>
+  );
+}
+
+/**
+ * The first day, before anything is said: the time of day in the display face, one line on what the
+ * Bot is for, and three things a person can press instead of thinking of a first sentence. A press
+ * sends that line, which is exactly what typing it and pressing return would do.
+ */
+function FirstDayHero({
+  botName,
+  onPick,
+}: {
+  botName: string;
+  onPick: (text: string) => void;
+}) {
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const starters = [
+    "What's on my calendar today?",
+    "Draft a reply to the last email",
+    "Plan my week",
+  ];
+  return (
+    <div className="flex flex-col items-center gap-3 px-[6vw] pt-[14vh] text-center">
+      <p className="font-display text-[2.25rem] leading-[1.1] text-duet-ink">
+        {greeting}
+      </p>
+      <p className="type-sub max-w-[34ch] text-pretty text-duet-ink-2">
+        {botName} is here. Ask for something, or start with one of these.
+      </p>
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        {starters.map((text) => (
+          <button
+            className="type-sub rounded-full border border-duet-hair bg-duet-card px-3.5 py-2 text-duet-ink-2 transition-colors hover:text-duet-ink"
+            key={text}
+            onClick={() => onPick(text)}
+            type="button"
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

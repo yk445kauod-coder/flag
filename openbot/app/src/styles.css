@@ -326,6 +326,11 @@ body {
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* flag's own three, so a screen can name the brand colour and nothing else. */
+  --color-flag-orange: var(--flag-orange);
+  --color-flag-cream: var(--flag-cream);
+  --color-flag-black: var(--flag-black);
+  --color-flag-ember: var(--flag-ember);
   --color-duet-surface: var(--duet-surface);
   --color-duet-card: var(--duet-card);
   --color-duet-bubble: var(--duet-bubble);
