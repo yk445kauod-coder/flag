@@ -109,6 +109,33 @@ maintenance for as long as it lives. The seam stays where it is (`server/src/cop
   flag.
 - This file records what is free, what is licensed, and why the licensed part stays.
 
+## What the free runtime plan grants, read from the key
+
+Asking the runtime's own SDK (`getRuntimeEntitlements()`) with this install's project key, rather
+than reading a pricing page:
+
+```json
+{"status":"ready","entitlement":{"active":true,"source":"managedOrgSubscription",
+ "features":{"memory":false,"learning":false,"self_learning":true,"managed_channels":true,
+             "managed_channels.slack":true,"managed_channels.teams":true,"analytics":true},
+ "limits":{"threads.max_count":200,"threads.retention_hours":72,
+           "interactions.max_monthly":1000,"multimodal_storage_gb":1,
+           "managed_channels.max_channels":0,"managed_channels.max_lifetime_turns":500},
+ "planCode":"free"}}
+```
+
+Three things follow, and the first one matters more than the rest:
+
+- **Memory is off on the free plan.** `features.memory: false` is the licensed feature the runtime
+  gates, and it is what makes a Bot remember what it learned last week. Conversations still run;
+  recall is empty. A Bot that resets every thread is a demo, not a coworker — so if the product is
+  going to feel like the one in the design, memory is the line item to buy, not the model.
+- **The ceiling is a thousand turns a month**, two hundred threads, seventy-two hours of retention.
+  For one person trying it, generous. For a team, the first week.
+- **`self_learning` is on while `learning` is off**, and `managed_channels: true` beside
+  `managed_channels.max_channels: 0`. The two pairs contradict each other; treat the numeric limit
+  as the truth and the booleans as marketing, and check by connecting a channel before promising it.
+
 ## Verified in the image, on four cores (25 December 2026)
 
 The numbers above were measured against Ollama on a host. The same stack was then built as the
