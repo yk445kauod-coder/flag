@@ -103,3 +103,13 @@
   cannot resolve, so relative `foo.md` links must be rewritten to `/docs/...` first
   (`resolveGuideLinks`). Path traversal at `/docs/..%2f` is 404. Doc prose now says Flag,
   "Intelligence" is "Flag Cloud" everywhere user-facing.
+- 2026-12-24 link to the live app: it binds `127.0.0.1:3001` (compose.tunnel.yaml) and
+  `OPENBOT_SINGLE_USER=true`. Putting the work-host preview origin into `TRUSTED_ORIGINS`
+  makes the server *refuse to boot* (config.ts `singleUserAllowed`): single-user may not be
+  combined with a public name/IP, and it aborts the container. Only loopback or RFC1918
+  passes. So the sandbox preview URL can show pages but every state-changing POST is
+  refused; a genuinely public link needs OAuth (GOOGLE_/MICROSOFT_/OKTA_OAUTH_* +
+  BETTER_AUTH_SECRET + BETTER_AUTH_URL) or the Oracle free VM. Reverse-proxying with a
+  rewritten Origin would bypass the guard — don't without explicit consent.
+- A tiny python TCP forwarder (`/tmp/fwd.py 12000 3001`) exposes the app on the work host;
+  no socat in this image.
