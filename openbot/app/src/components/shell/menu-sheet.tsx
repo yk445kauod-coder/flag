@@ -37,14 +37,47 @@ type Page = {
 
 /**
  * The pages Flag's sidebar used to list, other than Settings. A person sets their Bots up here
- * and comes back rarely, so these wait under Manage, closed until somebody opens it.
+ * and comes back rarely, so these wait under Manage, closed until somebody opens it. What the
+ * person's own account holds — memory, skills, connected apps — is not setup and is not folded:
+ * it sits above Settings as `ACCOUNT_PAGES`.
  */
 const MANAGE_PAGES: Page[] = [
   { label: "Bots", to: "/bots", icon: "bolt", badge: <BotsNavBadge /> },
-  { label: "Connections", to: "/connections", icon: "plug" },
-  { label: "Capabilities", to: "/capabilities", icon: "box" },
   { label: "Routines", to: "/routines", icon: "repeat" },
   { label: "Approval rules", to: "/settings/approvals", icon: "shieldCheck" },
+];
+
+/**
+ * The three things the person's account holds, each saying it is in use, as the rail reads in the
+ * app this one follows: memory the Bots learn into, skills they can be given, and the apps
+ * connected for them.
+ */
+const ACCOUNT_PAGES: readonly Page[] = [
+  { label: "Memory", to: "/capabilities/memory", icon: "box" },
+  { label: "Skills", to: "/capabilities/skills", icon: "sparkle" },
+  { label: "Connectors", to: "/connections", icon: "plug" },
+];
+
+/** What the effort places are called, and the line under each: work, not setup. */
+const WORK_PAGES: readonly (Page & { line: string })[] = [
+  {
+    label: "Meeting prep",
+    to: "/meeting-prep",
+    icon: "calendar",
+    line: "Briefs for each meeting",
+  },
+  {
+    label: "Sessions",
+    to: "/sessions",
+    icon: "tasks",
+    line: "Work running right now",
+  },
+  {
+    label: "Computers",
+    to: "/computers",
+    icon: "computer",
+    line: "Where your Bots work",
+  },
 ];
 
 /** Whether Manage was left open, kept in this browser between visits. */
@@ -327,6 +360,23 @@ export function MenuSheet({
               </>
             ) : null}
           </div>
+          {/* Work, not setup: the places the day is read from, each with the line that says so. */}
+          <div className="mt-2 flex shrink-0 flex-col border-duet-hair border-t pt-2">
+            {WORK_PAGES.map((page) => (
+              <Link
+                activeProps={{ className: "bg-duet-tile" }}
+                className={TALL_ROW}
+                key={page.label}
+                onClick={close}
+                to={page.to}
+              >
+                <span className="grid size-6 shrink-0 place-items-center text-duet-ink-2">
+                  <DuetIcon name={page.icon} size={22} />
+                </span>
+                <RowText line={page.line} name={page.label} />
+              </Link>
+            ))}
+          </div>
           <div className="mt-2 flex shrink-0 flex-col border-duet-hair border-t pt-2">
             <h2>
               <button
@@ -384,6 +434,29 @@ export function MenuSheet({
               <RowIcon name="settings" />
               Settings
             </Link>
+            {/* What this person's account holds. Not folded: these are read, not set up. */}
+            <p
+              aria-hidden
+              className="type-label mt-2 px-3 pb-1 font-medium text-duet-ink-2"
+            >
+              Your account
+            </p>
+            {ACCOUNT_PAGES.map((page) => (
+              <Link
+                activeProps={{ className: "bg-duet-tile" }}
+                aria-label={`${page.label}, in use`}
+                className={ROW}
+                key={page.label}
+                onClick={close}
+                to={page.to}
+              >
+                <RowIcon name={page.icon} />
+                <span className="min-w-0 flex-1 truncate">{page.label}</span>
+                <span className="type-caption shrink-0 text-duet-ink-2">
+                  In use
+                </span>
+              </Link>
+            ))}
             {capabilities?.localEvaluation === false ? (
               <button
                 className={ROW}

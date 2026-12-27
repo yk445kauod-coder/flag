@@ -21,12 +21,15 @@ import { Route as AuthedAppActivityRouteImport } from './routes/_authed/_app/act
 import { Route as AuthedAppApprovalsRouteImport } from './routes/_authed/_app/approvals'
 import { Route as AuthedAppBotRouteImport } from './routes/_authed/_app/bot'
 import { Route as AuthedAppCapabilitiesRouteImport } from './routes/_authed/_app/capabilities'
+import { Route as AuthedAppComputersRouteImport } from './routes/_authed/_app/computers'
 import { Route as AuthedAppInboxRouteImport } from './routes/_authed/_app/inbox'
 import { Route as AuthedAppMakeRouteImport } from './routes/_authed/_app/make'
+import { Route as AuthedAppMeetingPrepRouteImport } from './routes/_authed/_app/meeting-prep'
 import { Route as AuthedAppMemoryRouteImport } from './routes/_authed/_app/memory'
 import { Route as AuthedAppReachabilityRouteImport } from './routes/_authed/_app/reachability'
 import { Route as AuthedAppResponsibilitiesRouteImport } from './routes/_authed/_app/responsibilities'
 import { Route as AuthedAppRoutinesRouteImport } from './routes/_authed/_app/routines'
+import { Route as AuthedAppSessionsRouteImport } from './routes/_authed/_app/sessions'
 import { Route as AuthedAppSkillsRouteImport } from './routes/_authed/_app/skills'
 import { Route as AuthedAppStartRouteImport } from './routes/_authed/_app/start'
 import { Route as AuthedAppTasksRouteImport } from './routes/_authed/_app/tasks'
@@ -147,6 +150,11 @@ const AuthedAppCapabilitiesRoute = AuthedAppCapabilitiesRouteImport.update({
   path: '/capabilities',
   getParentRoute: () => AuthedAppRoute,
 } as any)
+const AuthedAppComputersRoute = AuthedAppComputersRouteImport.update({
+  id: '/computers',
+  path: '/computers',
+  getParentRoute: () => AuthedAppRoute,
+} as any)
 const AuthedAppInboxRoute = AuthedAppInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -155,6 +163,11 @@ const AuthedAppInboxRoute = AuthedAppInboxRouteImport.update({
 const AuthedAppMakeRoute = AuthedAppMakeRouteImport.update({
   id: '/make',
   path: '/make',
+  getParentRoute: () => AuthedAppRoute,
+} as any)
+const AuthedAppMeetingPrepRoute = AuthedAppMeetingPrepRouteImport.update({
+  id: '/meeting-prep',
+  path: '/meeting-prep',
   getParentRoute: () => AuthedAppRoute,
 } as any)
 const AuthedAppMemoryRoute = AuthedAppMemoryRouteImport.update({
@@ -176,6 +189,11 @@ const AuthedAppResponsibilitiesRoute =
 const AuthedAppRoutinesRoute = AuthedAppRoutinesRouteImport.update({
   id: '/routines',
   path: '/routines',
+  getParentRoute: () => AuthedAppRoute,
+} as any)
+const AuthedAppSessionsRoute = AuthedAppSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
   getParentRoute: () => AuthedAppRoute,
 } as any)
 const AuthedAppSkillsRoute = AuthedAppSkillsRouteImport.update({
@@ -523,12 +541,15 @@ export interface FileRoutesByFullPath {
   '/approvals': typeof AuthedAppApprovalsRoute
   '/bot': typeof AuthedAppBotRoute
   '/capabilities': typeof AuthedAppCapabilitiesRouteWithChildren
+  '/computers': typeof AuthedAppComputersRoute
   '/inbox': typeof AuthedAppInboxRoute
   '/make': typeof AuthedAppMakeRouteWithChildren
+  '/meeting-prep': typeof AuthedAppMeetingPrepRoute
   '/memory': typeof AuthedAppMemoryRoute
   '/reachability': typeof AuthedAppReachabilityRoute
   '/responsibilities': typeof AuthedAppResponsibilitiesRoute
   '/routines': typeof AuthedAppRoutinesRoute
+  '/sessions': typeof AuthedAppSessionsRoute
   '/skills': typeof AuthedAppSkillsRoute
   '/start': typeof AuthedAppStartRoute
   '/tasks': typeof AuthedAppTasksRouteWithChildren
@@ -599,12 +620,15 @@ export interface FileRoutesByTo {
   '/activity': typeof AuthedAppActivityRoute
   '/approvals': typeof AuthedAppApprovalsRoute
   '/bot': typeof AuthedAppBotRoute
+  '/computers': typeof AuthedAppComputersRoute
   '/inbox': typeof AuthedAppInboxRoute
   '/make': typeof AuthedAppMakeRouteWithChildren
+  '/meeting-prep': typeof AuthedAppMeetingPrepRoute
   '/memory': typeof AuthedAppMemoryRoute
   '/reachability': typeof AuthedAppReachabilityRoute
   '/responsibilities': typeof AuthedAppResponsibilitiesRoute
   '/routines': typeof AuthedAppRoutinesRoute
+  '/sessions': typeof AuthedAppSessionsRoute
   '/skills': typeof AuthedAppSkillsRoute
   '/start': typeof AuthedAppStartRoute
   '/tasks': typeof AuthedAppTasksRouteWithChildren
@@ -680,12 +704,15 @@ export interface FileRoutesById {
   '/_authed/_app/approvals': typeof AuthedAppApprovalsRoute
   '/_authed/_app/bot': typeof AuthedAppBotRoute
   '/_authed/_app/capabilities': typeof AuthedAppCapabilitiesRouteWithChildren
+  '/_authed/_app/computers': typeof AuthedAppComputersRoute
   '/_authed/_app/inbox': typeof AuthedAppInboxRoute
   '/_authed/_app/make': typeof AuthedAppMakeRouteWithChildren
+  '/_authed/_app/meeting-prep': typeof AuthedAppMeetingPrepRoute
   '/_authed/_app/memory': typeof AuthedAppMemoryRoute
   '/_authed/_app/reachability': typeof AuthedAppReachabilityRoute
   '/_authed/_app/responsibilities': typeof AuthedAppResponsibilitiesRoute
   '/_authed/_app/routines': typeof AuthedAppRoutinesRoute
+  '/_authed/_app/sessions': typeof AuthedAppSessionsRoute
   '/_authed/_app/skills': typeof AuthedAppSkillsRoute
   '/_authed/_app/start': typeof AuthedAppStartRoute
   '/_authed/_app/tasks': typeof AuthedAppTasksRouteWithChildren
@@ -762,12 +789,15 @@ export interface FileRouteTypes {
     | '/approvals'
     | '/bot'
     | '/capabilities'
+    | '/computers'
     | '/inbox'
     | '/make'
+    | '/meeting-prep'
     | '/memory'
     | '/reachability'
     | '/responsibilities'
     | '/routines'
+    | '/sessions'
     | '/skills'
     | '/start'
     | '/tasks'
@@ -838,12 +868,15 @@ export interface FileRouteTypes {
     | '/activity'
     | '/approvals'
     | '/bot'
+    | '/computers'
     | '/inbox'
     | '/make'
+    | '/meeting-prep'
     | '/memory'
     | '/reachability'
     | '/responsibilities'
     | '/routines'
+    | '/sessions'
     | '/skills'
     | '/start'
     | '/tasks'
@@ -918,12 +951,15 @@ export interface FileRouteTypes {
     | '/_authed/_app/approvals'
     | '/_authed/_app/bot'
     | '/_authed/_app/capabilities'
+    | '/_authed/_app/computers'
     | '/_authed/_app/inbox'
     | '/_authed/_app/make'
+    | '/_authed/_app/meeting-prep'
     | '/_authed/_app/memory'
     | '/_authed/_app/reachability'
     | '/_authed/_app/responsibilities'
     | '/_authed/_app/routines'
+    | '/_authed/_app/sessions'
     | '/_authed/_app/skills'
     | '/_authed/_app/start'
     | '/_authed/_app/tasks'
@@ -1080,6 +1116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppCapabilitiesRouteImport
       parentRoute: typeof AuthedAppRoute
     }
+    '/_authed/_app/computers': {
+      id: '/_authed/_app/computers'
+      path: '/computers'
+      fullPath: '/computers'
+      preLoaderRoute: typeof AuthedAppComputersRouteImport
+      parentRoute: typeof AuthedAppRoute
+    }
     '/_authed/_app/inbox': {
       id: '/_authed/_app/inbox'
       path: '/inbox'
@@ -1092,6 +1135,13 @@ declare module '@tanstack/react-router' {
       path: '/make'
       fullPath: '/make'
       preLoaderRoute: typeof AuthedAppMakeRouteImport
+      parentRoute: typeof AuthedAppRoute
+    }
+    '/_authed/_app/meeting-prep': {
+      id: '/_authed/_app/meeting-prep'
+      path: '/meeting-prep'
+      fullPath: '/meeting-prep'
+      preLoaderRoute: typeof AuthedAppMeetingPrepRouteImport
       parentRoute: typeof AuthedAppRoute
     }
     '/_authed/_app/memory': {
@@ -1120,6 +1170,13 @@ declare module '@tanstack/react-router' {
       path: '/routines'
       fullPath: '/routines'
       preLoaderRoute: typeof AuthedAppRoutinesRouteImport
+      parentRoute: typeof AuthedAppRoute
+    }
+    '/_authed/_app/sessions': {
+      id: '/_authed/_app/sessions'
+      path: '/sessions'
+      fullPath: '/sessions'
+      preLoaderRoute: typeof AuthedAppSessionsRouteImport
       parentRoute: typeof AuthedAppRoute
     }
     '/_authed/_app/skills': {
@@ -1683,12 +1740,15 @@ interface AuthedAppRouteChildren {
   AuthedAppApprovalsRoute: typeof AuthedAppApprovalsRoute
   AuthedAppBotRoute: typeof AuthedAppBotRoute
   AuthedAppCapabilitiesRoute: typeof AuthedAppCapabilitiesRouteWithChildren
+  AuthedAppComputersRoute: typeof AuthedAppComputersRoute
   AuthedAppInboxRoute: typeof AuthedAppInboxRoute
   AuthedAppMakeRoute: typeof AuthedAppMakeRouteWithChildren
+  AuthedAppMeetingPrepRoute: typeof AuthedAppMeetingPrepRoute
   AuthedAppMemoryRoute: typeof AuthedAppMemoryRoute
   AuthedAppReachabilityRoute: typeof AuthedAppReachabilityRoute
   AuthedAppResponsibilitiesRoute: typeof AuthedAppResponsibilitiesRoute
   AuthedAppRoutinesRoute: typeof AuthedAppRoutinesRoute
+  AuthedAppSessionsRoute: typeof AuthedAppSessionsRoute
   AuthedAppSkillsRoute: typeof AuthedAppSkillsRoute
   AuthedAppStartRoute: typeof AuthedAppStartRoute
   AuthedAppTasksRoute: typeof AuthedAppTasksRouteWithChildren
@@ -1721,12 +1781,15 @@ const AuthedAppRouteChildren: AuthedAppRouteChildren = {
   AuthedAppApprovalsRoute: AuthedAppApprovalsRoute,
   AuthedAppBotRoute: AuthedAppBotRoute,
   AuthedAppCapabilitiesRoute: AuthedAppCapabilitiesRouteWithChildren,
+  AuthedAppComputersRoute: AuthedAppComputersRoute,
   AuthedAppInboxRoute: AuthedAppInboxRoute,
   AuthedAppMakeRoute: AuthedAppMakeRouteWithChildren,
+  AuthedAppMeetingPrepRoute: AuthedAppMeetingPrepRoute,
   AuthedAppMemoryRoute: AuthedAppMemoryRoute,
   AuthedAppReachabilityRoute: AuthedAppReachabilityRoute,
   AuthedAppResponsibilitiesRoute: AuthedAppResponsibilitiesRoute,
   AuthedAppRoutinesRoute: AuthedAppRoutinesRoute,
+  AuthedAppSessionsRoute: AuthedAppSessionsRoute,
   AuthedAppSkillsRoute: AuthedAppSkillsRoute,
   AuthedAppStartRoute: AuthedAppStartRoute,
   AuthedAppTasksRoute: AuthedAppTasksRouteWithChildren,

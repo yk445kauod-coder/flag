@@ -60,7 +60,8 @@ export type DuetIconName =
   | "sparkle"
   | "layout"
   | "deck"
-  | "dashboard";
+  | "dashboard"
+  | "computer";
 
 const PATHS: Record<DuetIconName, ReactNode> = {
   menu: <path d="M4 7h16M4 12h16M4 17h10" />,
@@ -295,6 +296,13 @@ const PATHS: Record<DuetIconName, ReactNode> = {
     <>
       <path d="M2.5 3.5h19" />
       <path d="M20.5 3.5v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-10M12 15.5V19M8 21l4-2 4 2" />
+    </>
+  ),
+  // A computer: the screen its work runs on.
+  computer: (
+    <>
+      <rect x="3" y="4" width="18" height="12.5" rx="2" />
+      <path d="M2 20h20" />
     </>
   ),
   // A dashboard: tiles of different heights.

@@ -65,7 +65,7 @@ function serving() {
       return Response.json({
         preferences: {
           messageListEmphasis: "thread",
-            },
+        },
       });
     return Response.json({});
   }) as unknown as typeof fetch;
@@ -140,12 +140,16 @@ test("the tab bar draws Chat, Tasks and Make, the current one marked", async () 
     "Chat",
     "Tasks",
     "Make",
+    "",
   ]);
+  // The last is Computers: a disc of its own, not a fourth tab, so it is named and not a word.
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
     "/",
     "/tasks",
     "/make",
+    "/computers",
   ]);
+  expect(links[3]?.getAttribute("aria-label")).toBe("Computers");
   // Make's glyph is the spark, not Pages' sheet of paper.
   expect(links[2]?.querySelector("svg path")?.getAttribute("d")).toMatch(
     /^M10\.6 3\.6/,
@@ -423,7 +427,7 @@ function archivedToggle(dialog: HTMLElement) {
   return within(dialog).getByRole("button", { name: /^Archived/ });
 }
 
-test("the drawer reads Everything, the channels, New channel, Archived folded, then Manage and Settings", async () => {
+test("the drawer reads Everything, the channels, New channel, Archived folded, the work places, then Manage and the account", async () => {
   serving();
   const view = draw(
     <MenuSheet onNewChannel={() => {}} onOpenChange={() => {}} open />,
@@ -437,8 +441,14 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
     `Glazes${glazes.purpose}`,
     "New channel",
     "Archived",
+    "Meeting prepBriefs for each meeting",
+    "SessionsWork running right now",
+    "ComputersWhere your Bots work",
     "Manage",
     "Settings",
+    "Memory, in use",
+    "Skills, in use",
+    "Connectors, in use",
     "Sign out",
   ]);
   // Everything is Chat, the one thread.
@@ -762,8 +772,14 @@ test("with no channels yet the drawer is Everything and New channel, and no Arch
   expect(menuRows(dialog)).toEqual([
     `Everything${EVERYTHING_LINE}`,
     "New channel",
+    "Meeting prepBriefs for each meeting",
+    "SessionsWork running right now",
+    "ComputersWhere your Bots work",
     "Manage",
     "Settings",
+    "Memory, in use",
+    "Skills, in use",
+    "Connectors, in use",
   ]);
 });
 
@@ -811,8 +827,6 @@ test("the menu has one heading level", async () => {
 
 const MANAGE = [
   ["Bots", "/bots"],
-  ["Connections", "/connections"],
-  ["Capabilities", "/capabilities"],
   ["Routines", "/routines"],
   ["Approval rules", "/settings/approvals"],
   ["Admin", "/admin"],

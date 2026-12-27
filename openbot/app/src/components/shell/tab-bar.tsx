@@ -45,6 +45,10 @@ export function tabForPath(pathname: string): ShellTab | null {
  * capsule. Tasks carries the number of things waiting on the person, counted the way its Needs input
  * group lists them (`needsInputCount`), so the badge and the screen never disagree.
  *
+ * At the right end, outside the three tabs, a disc opens Computers: where the Bots work is one press
+ * away from anywhere, and it is not a fourth place of the same kind, so it is not a tab and carries no
+ * capsule.
+ *
  * The capsule slides from the tab left to the one chosen (one element, moved by transform), so the
  * eye follows the change instead of finding the capsule gone from one place and drawn in another.
  * The badge springs in when something starts waiting and shrinks away when nothing does, and its
@@ -109,6 +113,13 @@ export function TabBar({ current }: { current: ShellTab }) {
           </Link>
         );
       })}
+      <Link
+        aria-label="Computers"
+        className="grid w-11 shrink-0 place-items-center rounded-[27px] text-duet-ink-2 transition-colors hover:text-duet-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-duet-accent/40"
+        to="/computers"
+      >
+        <DuetIcon name="computer" size={20} stroke={1.9} />
+      </Link>
     </nav>
   );
 }

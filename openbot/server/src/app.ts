@@ -115,6 +115,7 @@ import {
   type DuetChannelStore,
 } from "./openduet/channels";
 import { createPageRoutes, type PageStore } from "./openduet/pages";
+import { createCalendarRoutes } from "./openduet/calendar";
 import { createSetupRoutes, type SetupSources } from "./openduet/setup";
 import type { TaskReportReader } from "./openduet/task-report";
 import {
@@ -1691,6 +1692,12 @@ export function createApp(
     app.route(
       "/api/openduet/pages",
       createPageRoutes(coworker.openduet.pages, requireUser),
+    );
+  // Meeting prep reads the calendar a Bot was granted, as the person signed in.
+  if (pluginStore && coworker?.openduet)
+    app.route(
+      "/api/openduet/calendar",
+      createCalendarRoutes(pluginStore, requireUser),
     );
   /*
    * Signed in, unlike `/api/capabilities`, which anybody can read. The checklist names what this
