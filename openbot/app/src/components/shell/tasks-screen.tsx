@@ -14,7 +14,7 @@ import { UpNextView } from "./tasks-up-next";
 export type TasksView = "active" | "up_next";
 
 /** Which list was open last, kept in this browser between visits. */
-export const TASKS_VIEW_STORAGE_KEY = "openduet.tasks-view";
+export const TASKS_VIEW_STORAGE_KEY = "flag.tasks-view";
 
 /** The list left open last time. A key never written, or storage this browser refuses, is Active. */
 function rememberedView(): TasksView {
@@ -37,7 +37,7 @@ function rememberView(view: TasksView): void {
 
 /**
  * The Tasks tab, as two lists under one switch. Active holds what is under way and what needs the
- * person, grouped by what each thing needs. Up next holds what nobody has started: OpenDuet's
+ * person, grouped by what each thing needs. Up next holds what nobody has started: Flag's
  * suggestions and the tasks the person asked to add. The switch stays at the top while the list
  * scrolls, with sort and search beside it, and the + at the foot adds a task.
  */

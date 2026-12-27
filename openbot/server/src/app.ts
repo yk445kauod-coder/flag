@@ -140,7 +140,6 @@ import type { RoutineRunner } from "./routines/runner";
 import type { IntentRouter } from "./routing/classify";
 import { createRoutingRoutes } from "./routing/routes";
 import { createCoworkerRoutingService } from "./routing/service";
-import type { SelfHostBanner } from "./self-host-banner";
 import { createTeamBotRoutes } from "./team-bots/routes";
 import type { TeamBots } from "./team-bots/team-bots";
 import type { PackageStatusReader } from "./tenant-package";
@@ -451,7 +450,7 @@ export function createApp(
     /** Pause, reset, Activity and attention for a person's own Bots. See agents/lifecycle.ts. */
     lifecycle?: BotLifecycleServices;
     /**
-     * What OpenDuet made for the person, and the tasks it is working on: the Pages tab and the viewer,
+     * What Flag made for the person, and the tasks it is working on: the Pages tab and the viewer,
      * and Chat's task cards, the task page and Tasks. See openduet/pages.ts and openduet/task-store.ts.
      * And the setup checklist onboarding ends on, read from this server's own configuration and
      * state. See openduet/setup.ts. Absent, the checklist route is not mounted.
@@ -467,12 +466,6 @@ export function createApp(
       channels?: DuetChannelStore;
     };
   },
-  /**
-   * Whether to offer help self-hosting, which also hides it from a deployment that pays for
-   * Intelligence. Absent falls back to the operator's switch alone, so a test or a build without the
-   * resolver still answers from `config.selfHostBanner` rather than asking the network.
-   */
-  selfHostBanner?: SelfHostBanner,
   /** A person's own linked accounts. Absent answers 503 on /api/identity. */
   identity?: IdentityStore,
   /** The GitHub sign-in callback, built by the caller; mounted behind requireUser ahead of /api/identity. */
@@ -516,14 +509,9 @@ export function createApp(
        * both halves, so off means off.
        */
       generativeUi: config.generativeUi,
-      // Whether to offer help self-hosting OpenBot. A fork running it for its own people turns it off,
-      // and a deployment that pays for Intelligence never sees it. See self-host-banner.ts.
-      selfHostBanner: selfHostBanner
-        ? await selfHostBanner.shown()
-        : config.selfHostBanner,
       /*
-       * Whether this is somebody trying OpenBot on their own machine, not an organization's
-       * deployment. Onboarding reads it to explain where OpenBot can run, which only the person
+       * Whether this is somebody trying Flag on their own machine, not an organization's
+       * deployment. Onboarding reads it to explain where Flag can run, which only the person
        * evaluating it needs and an organization's employees should never be pitched.
        *
        * Single-user mode, not a new switch: it is already true only with no identity provider and
@@ -1394,7 +1382,7 @@ export function createApp(
     });
   }
   // The CopilotKit runtime, behind the same session guard as every other API route. Mounted last so
-  // its own routing under /api/copilotkit cannot shadow an OpenBot route declared above.
+  // its own routing under /api/copilotkit cannot shadow an Flag route declared above.
   if (copilotHandler) {
     // Mounted at the ROOT with the handler carrying its own basePath. Mounting it at
     // "/api/copilotkit" as well double-prefixes it: Hono strips the prefix before the handler sees
@@ -2029,6 +2017,43 @@ export function createApp(
    */
   if (config.appDistDir) {
     const root = config.appDistDir;
+    /*
+     * The guides this build ships, from the `docs/` tree the image copies in beside the app.
+     *
+     * One path, two answers, because a reader and a page want different things from the same file.
+     * `/docs/<path>` is what every link points at: the app shell, which resolves the guide and draws
+     * it in the product's own type and margins (`app/src/routes/docs.$.tsx`). `/docs/<path>?raw` is
+     * the markup itself, which is what that page fetches and what somebody with `curl` gets.
+     *
+     * The query is the split rather than an `/api/` prefix because everything under `/api` sits
+     * behind the session gate, and the first screen of setup links to a guide before anybody has
+     * signed in. It is also why `serveStatic` cannot answer this: it would hand back the `.md` file
+     * itself, an `application/octet-stream` download, and the app route would never run.
+     *
+     * The path is resolved against `docs/` and refused if it climbs out, so a crafted request cannot
+     * read the rest of the image.
+     */
+    app.get("/docs/*", async (context) => {
+      // Undefined, not falsy: `?raw` with no value is the query this page sends.
+      if (context.req.query("raw") === undefined) {
+        return new Response(Bun.file(`${root}/index.html`), {
+          headers: { "content-type": "text/html; charset=utf-8" },
+        });
+      }
+      const wanted = decodeURIComponent(context.req.path.slice("/docs/".length));
+      if (!wanted || wanted.includes("..") || wanted.startsWith("/")) {
+        return context.notFound();
+      }
+      const guide = Bun.file(`${root}/docs/${wanted}`);
+      if (!(await guide.exists())) return context.notFound();
+      return new Response(guide, {
+        headers: {
+          "content-type": wanted.endsWith(".md")
+            ? "text/markdown; charset=utf-8"
+            : "text/plain; charset=utf-8",
+        },
+      });
+    });
     app.use("/*", serveStatic({ root }));
     /*
      * A single-page app owns its routing, so a path with no file behind it is not missing: it is a

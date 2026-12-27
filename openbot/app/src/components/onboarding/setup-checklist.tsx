@@ -188,7 +188,7 @@ function withNotifications(rows: SetupRow[], notifications: SetupRow) {
 }
 
 /**
- * The one row the browser decides: whether OpenDuet can tell this person something needs them.
+ * The one row the browser decides: whether Flag can tell this person something needs them.
  *
  * Ready when this browser allows notifications, or when a phone of theirs is registered for push
  * (`GET /api/delivery`). Otherwise its fix is the Get notified step's button again. Blocked and

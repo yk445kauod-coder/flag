@@ -980,7 +980,7 @@ export function ChannelChat({
    * `agent.isRunning` looks like both and is neither. It reports the run on the wire, and a turn
    * that touches the browser is several runs in a row: the Bot asks for a click, the run ENDS so
    * the browser can answer it, and another run starts carrying the answer. The agent reports itself
-   * idle in every one of those gaps — the truth about the wire and a lie about the turn. OpenBot
+   * idle in every one of those gaps — the truth about the wire and a lie about the turn. Flag
    * registers every computer tool as a frontend tool, so the gaps open on ordinary work rather than
    * on some edge case, and anything keyed on the turn ending fires in the middle of one instead.
    *
@@ -1136,7 +1136,7 @@ export function ChannelChat({
     /*
      * AN APPROVAL'S WAIT IS NOT THIS RUN'S TO ANSWER. A turn that asked before acting ended on an
      * interrupt, and the SDK refuses every later run until one answers it with `resume`, before any
-     * request is made. OpenBot never answers it that way: the person decides in the approval card
+     * request is made. Flag never answers it that way: the person decides in the approval card
      * or on Tasks, and the server carries out the action and continues the conversation itself. So
      * those waits are dropped here, and what the person typed is sent. See `isAnsweredByInbox`.
      *

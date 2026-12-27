@@ -14,7 +14,7 @@ import type { RunChannel } from "./channels";
  *
  * A channel's purpose has to reach the Bot on every turn there, and `start_task` and `add_tasks` have
  * to know which channel asked, so the task wears its colour. Neither is something a tool is handed:
- * OpenDuet's tools are made once per request (`createOpenDuetTools`), before any run, and a tool's
+ * Flag's tools are made once per request (`createFlagTools`), before any run, and a tool's
  * `execute` takes only its arguments. What does know is the AG-UI run input, whose `threadId` is the
  * conversation's.
  *
@@ -55,7 +55,7 @@ export function runChannelGuidance(channel: RunChannel): string | null {
 }
 
 /** The description of the context entry, so a run that already carries one is not told twice. */
-export const RUN_CHANNEL_CONTEXT = "OpenDuet channel";
+export const RUN_CHANNEL_CONTEXT = "Flag channel";
 
 /**
  * The run's input with the channel's guidance on it, and any earlier copy gone.
@@ -138,7 +138,7 @@ export class RunChannelMiddleware extends Middleware {
 
 /**
  * The resolver every surface builds Bots through, with the middleware on each Bot it hands out. One
- * line where the server assembles the resolver (index.ts), so OpenBot's own wiring stays as it is.
+ * line where the server assembles the resolver (index.ts), so Flag's own wiring stays as it is.
  */
 export function withRunChannels(
   resolver: ActorAgentResolver,

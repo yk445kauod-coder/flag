@@ -29,7 +29,7 @@ export type UpNextCard = {
   detail: string;
   sourceApp: string | null;
   sourceLink: string | null;
-  /** The OpenDuet channel it was asked for in; absent or null for Everything. */
+  /** The Flag channel it was asked for in; absent or null for Everything. */
   fromChannelId?: string | null;
 };
 
@@ -129,10 +129,10 @@ export function createTaskIntake(deps: {
 }
 
 /**
- * OpenDuet's tools, assembled once and handed per run to the Bot that runs it.
+ * Flag's tools, assembled once and handed per run to the Bot that runs it.
  *
  * Kept here rather than in index.ts so the server's assembly gains one line, not a block: index.ts is
- * OpenBot's, and every line OpenDuet adds to it is a line an OpenBot update can collide with.
+ * Flag's, and every line Flag adds to it is a line an Flag update can collide with.
  */
 export function createOpenDuetTools(deps: {
   database: Database;

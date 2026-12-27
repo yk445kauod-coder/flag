@@ -46,7 +46,6 @@ describe("runtime capabilities", () => {
       // interface, so it has to be here and not only in the runtime.
       generativeUi: true,
       // Default-on: a fresh clone is somebody evaluating the template.
-      selfHostBanner: true,
       // Off: this deployment has an identity provider, so it is not somebody's local trial.
       localEvaluation: false,
       transcription: false,
@@ -74,7 +73,6 @@ describe("runtime capabilities", () => {
       "mode",
       "durableHistory",
       "generativeUi",
-      "selfHostBanner",
       "localEvaluation",
       "transcription",
       "voice",
@@ -107,19 +105,7 @@ describe("runtime capabilities", () => {
     expect((await response.json()).generativeUi).toBe(false);
   });
 
-  // A fork running OpenBot for its own people turns the banner off, and the browser has to hear it.
-  test("reports the self-host banner as off when the deployment opts out", async () => {
-    const disabled = createApp(
-      loadConfig(testEnvironment({ OPENBOT_SELF_HOST_BANNER: "false" })),
-    );
-
-    const response = await disabled.request(
-      "http://openbot.local/api/capabilities",
-    );
-
-    expect(response.status).toBe(200);
-    expect((await response.json()).selfHostBanner).toBe(false);
-  });
+  // A fork running Flag for its own people turns the banner off, and the browser has to hear it.
 });
 
 describe("authentication availability", () => {

@@ -154,7 +154,7 @@ function ownAddress(origin: URL, request: Request, own: AppOrigins) {
 const FOREIGN_PAGE: Refusal = {
   status: 403,
   error:
-    "This request came from a page that is not this deployment's, so it was refused. Open OpenBot at its own address and try again.",
+    "This request came from a page that is not this deployment's, so it was refused. Open Flag at its own address and try again.",
 };
 const NOT_JSON: Refusal = {
   status: 415,

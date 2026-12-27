@@ -931,7 +931,7 @@ async function failedTaskSheet(responses: Parameters<typeof serving>[0]) {
 }
 
 test.each([
-  "flag is already running this again.",
+  "Flag is already running this again.",
   "Only a task that couldn't finish can be tried again.",
 ])(
   "a retry conflict queues the reply without a resend notice: %s",
@@ -1020,7 +1020,7 @@ test.each([
 test("a rejected reply fallback shows its own error and keeps the draft", async () => {
   const sheet = await failedTaskSheet({
     againFailure: {
-      error: "flag is already running this again.",
+      error: "Flag is already running this again.",
       status: 409,
     },
     replyFailure: {
@@ -1066,7 +1066,7 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
   async (replyError) => {
     const sheet = await failedTaskSheet({
       againFailure: {
-        error: "flag is already running this again.",
+        error: "Flag is already running this again.",
         status: 409,
       },
       replyFailure: replyError ? { error: replyError, status: 503 } : undefined,
@@ -1075,7 +1075,7 @@ test.each([undefined, "Couldn't save this reply. Try again."])(
       within(sheet).getByRole("button", { name: "Try this task again" }),
     );
     expect((await within(sheet).findByRole("alert")).textContent).toBe(
-      "flag is still finishing something. Send this again when it's done.",
+      "Flag is still finishing something. Send this again when it's done.",
     );
     expect(posted).toEqual(["/api/openduet/tasks/rosa/again"]);
     expect(replyBodies).toEqual([]);

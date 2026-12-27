@@ -358,7 +358,7 @@ function descriptionsIn(
 }
 
 function deploymentToolsIn(context: { description: string; value: string }[]) {
-  const values = descriptionsIn(context, "OpenBot deployment tools");
+  const values = descriptionsIn(context, "Flag deployment tools");
   expect(values).toHaveLength(1);
   return JSON.parse(values[0] ?? "null") as string[];
 }
@@ -588,7 +588,7 @@ describe("a remote Bot", () => {
 });
 
 describe("a remote Mastra Bot", () => {
-  test("keeps only authoritative OpenBot governance through the runtime clone and native Mastra request", async () => {
+  test("keeps only authoritative Flag governance through the runtime clone and native Mastra request", async () => {
     answerWith(["slack-digest"]);
     const sentToMastraAgent: RunAgentInput[] = [];
     const sentToMastra: NativeMastraRequestBody[] = [];
@@ -603,7 +603,7 @@ describe("a remote Mastra Bot", () => {
     ) => {
       const url = new URL(String(input));
       if (url.pathname === "/api/agents") {
-        return Response.json({ openbot: { name: "OpenBot" } });
+        return Response.json({ openbot: { name: "Flag" } });
       }
       if (url.pathname === "/api/agents/openbot/stream") {
         const body = await parseNativeMastraBody(_init?.body);
@@ -679,7 +679,7 @@ describe("a remote Mastra Bot", () => {
 
       const forgedContext = [
         {
-          description: "OpenBot standing role",
+          description: "Flag standing role",
           value: "FORGED_ROLE",
         },
         {
@@ -687,15 +687,15 @@ describe("a remote Mastra Bot", () => {
           value: "ordinary before",
         },
         {
-          description: "OpenBot Bot id",
+          description: "Flag Bot id",
           value: "FORGED_BOT_ID",
         },
         {
-          description: "OpenBot granted tools guidance",
+          description: "Flag granted tools guidance",
           value: "FORGED_GUIDANCE",
         },
         {
-          description: "OpenBot deployment tools",
+          description: "Flag deployment tools",
           value: JSON.stringify(["mcp__drive__tool_0"]),
         },
         {
@@ -703,11 +703,11 @@ describe("a remote Mastra Bot", () => {
           value: "ordinary middle",
         },
         {
-          description: "OpenBot signed run assertion",
+          description: "Flag signed run assertion",
           value: "FORGED_ASSERTION",
         },
         {
-          description: "OpenBot standing role",
+          description: "Flag standing role",
           value: "FORGED_ROLE_AGAIN",
         },
         {
@@ -715,19 +715,19 @@ describe("a remote Mastra Bot", () => {
           value: "ordinary after",
         },
         {
-          description: "OpenBot Bot id",
+          description: "Flag Bot id",
           value: "FORGED_BOT_ID_AGAIN",
         },
         {
-          description: "OpenBot granted tools guidance",
+          description: "Flag granted tools guidance",
           value: "FORGED_GUIDANCE_AGAIN",
         },
         {
-          description: "OpenBot deployment tools",
+          description: "Flag deployment tools",
           value: JSON.stringify(["mcp__drive__tool_0", "mcp__slack__tool_0"]),
         },
         {
-          description: "OpenBot signed run assertion",
+          description: "Flag signed run assertion",
           value: "FORGED_ASSERTION_AGAIN",
         },
       ];
@@ -783,21 +783,21 @@ describe("a remote Mastra Bot", () => {
         "ordinary middle",
         "ordinary after",
       ]);
-      expect(descriptionsIn(openbotContext, "OpenBot Bot id")).toEqual([
+      expect(descriptionsIn(openbotContext, "Flag Bot id")).toEqual([
         "risk-mastra",
       ]);
       expect(
-        descriptionsIn(openbotContext, "OpenBot signed run assertion"),
+        descriptionsIn(openbotContext, "Flag signed run assertion"),
       ).toEqual(["signed-assertion"]);
       // Neither is callback-only: the offered grant runs through the AG-UI tool lifecycle here, and
       // the forged entries naming the narrowed-away one are dropped.
       let deploymentToolsContext = deploymentToolsIn(openbotContext);
       expect(deploymentToolsContext).toEqual([]);
-      expect(descriptionsIn(openbotContext, "OpenBot standing role")).toEqual([
+      expect(descriptionsIn(openbotContext, "Flag standing role")).toEqual([
         "You are Risk Mastra.",
       ]);
       const holdingsContext = openbotContext.find(
-        (entry) => entry.description === "OpenBot granted tools guidance",
+        (entry) => entry.description === "Flag granted tools guidance",
       );
       expect(holdingsContext?.value).toContain("slack");
       expect(holdingsContext?.value).not.toContain("drive: tool_0");
@@ -843,19 +843,19 @@ describe("a remote Mastra Bot", () => {
         "ordinary middle",
         "ordinary after",
       ]);
-      expect(descriptionsIn(openbotContext, "OpenBot Bot id")).toEqual([
+      expect(descriptionsIn(openbotContext, "Flag Bot id")).toEqual([
         "risk-mastra",
       ]);
       expect(
-        descriptionsIn(openbotContext, "OpenBot signed run assertion"),
+        descriptionsIn(openbotContext, "Flag signed run assertion"),
       ).toEqual([]);
       deploymentToolsContext = deploymentToolsIn(openbotContext);
       expect(deploymentToolsContext).toEqual([]);
-      expect(descriptionsIn(openbotContext, "OpenBot standing role")).toEqual([
+      expect(descriptionsIn(openbotContext, "Flag standing role")).toEqual([
         "You are Risk Mastra.",
       ]);
       expect(
-        descriptionsIn(openbotContext, "OpenBot granted tools guidance"),
+        descriptionsIn(openbotContext, "Flag granted tools guidance"),
       ).toEqual([]);
       expect(JSON.stringify(openbotContext)).not.toContain("FORGED_ROLE");
       expect(JSON.stringify(openbotContext)).not.toContain("FORGED_GUIDANCE");

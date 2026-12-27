@@ -53,7 +53,7 @@ services:
     # default however its image is named. IMAGE_PULL_POLICY=missing makes it pull instead.
     #
     # Not a guarantee that nothing is built: a pull that fails falls back to building, silently,
-    # which is right for a developer and wrong for an installed OpenBot, where there is no
+    # which is right for a developer and wrong for an installed Flag, where there is no
     # toolchain and the honest answer is that the image could not be fetched. Anything shipping
     # these images to a machine that cannot build them overrides the `build` section away rather
     # than relying on this variable.

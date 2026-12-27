@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Whether this browser may show OpenDuet's notifications: the browser's own answer, never a guess.
+ * Whether this browser may show Flag's notifications: the browser's own answer, never a guess.
  *
  * WHAT A NOTIFICATION IS HERE. The web app raises one when a Bot starts needing the person
  * (`AttentionNotifier` in `bot-profile/attention.tsx`), from the page itself. So it shows while
- * OpenDuet is open in a tab, and not once the tab is closed: there is no web push, and push to a
- * phone needs a mobile app OpenDuet does not ship. Onboarding's Get notified step and the setup
+ * Flag is open in a tab, and not once the tab is closed: there is no web push, and push to a
+ * phone needs a mobile app Flag does not ship. Onboarding's Get notified step and the setup
  * checklist both say so rather than promise more.
  *
  * ONE ANSWER FOR THE WHOLE PAGE. The step and the checklist row both draw it, and a press on either

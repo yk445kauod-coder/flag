@@ -52,7 +52,7 @@ const variants = {
  * The steps, moved through one at a time inside {@link OnboardingFrame}.
  *
  * WHERE SOMEBODY IS, BY ID. The list grows after it first draws: the three local-evaluation steps
- * join once the server says this is somebody trying OpenDuet alone, and that answer can arrive while
+ * join once the server says this is somebody trying Flag alone, and that answer can arrive while
  * they are on step two. Held as an index, their place would slide by three; held as an id, the step
  * they are on stays the step they are on, and only the dashes around it change.
  *

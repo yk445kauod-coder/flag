@@ -66,7 +66,7 @@ Type **Web application**. Under **Authorised redirect URIs**, add this deploymen
 ```
 
 Locally that is `http://localhost:3001/api/plugins/oauth/callback`: port 3001, the API, not 3010, the
-app. It has to match character for character, and OpenBot shows the exact string to paste under the
+app. It has to match character for character, and Flag shows the exact string to paste under the
 **Connection** section of the plugin page.
 
 Use a client of its own, not the one Google Drive uses. Google revokes a grant per client, so two
@@ -74,7 +74,7 @@ connectors sharing one client means disconnecting either ends both.
 
 Keep the client ID and client secret for the next step.
 
-### 4. Enable the connector in OpenBot
+### 4. Enable the connector in Flag
 
 At `/admin/plugins/google-workspace`:
 
@@ -83,7 +83,7 @@ At `/admin/plugins/google-workspace`:
    `KEY_ENCRYPTION_KEY` and never read back out to the browser.
 3. Press **Refresh tools**, which records the four tools below.
 
-No personal account is needed to get this far: the tool list is OpenBot's own code rather than an
+No personal account is needed to get this far: the tool list is Flag's own code rather than an
 answer from a remote server. To check it actually works, use **Your account** on the same page, which
 connects _your_ Google account like anybody else's.
 
@@ -128,14 +128,14 @@ What the connector itself enforces, whatever was approved:
 ## What each person does
 
 At `/connections`, Gmail and Google Calendar appears once an administrator has enabled it. Open it and
-press **Connect**. That leaves OpenBot for Google's consent screen and returns to the same page, which
+press **Connect**. That leaves Flag for Google's consent screen and returns to the same page, which
 then reads **Connected** with the scopes Google actually granted.
 
 Google's consent screen lets a person untick individual permissions. Each one left unticked breaks the
 tools that need it, with a message saying the access granted does not cover the request; reconnecting
 and allowing all three fixes it.
 
-Nothing is cached. OpenBot stores the refresh token and mints a short-lived access token for each call,
+Nothing is cached. Flag stores the refresh token and mints a short-lived access token for each call,
 so revoking access at Google takes effect on the next call.
 
 ### Disconnecting
@@ -165,7 +165,7 @@ review and a 15:00 studio visit among others.
    ```
 
    The fake sends you back only to a loopback address (`localhost`, `127.0.0.1` or `[::1]`). If
-   OpenBot runs at another address, name its origin, for example
+   Flag runs at another address, name its origin, for example
    `--redirect-origin https://openbot.example.test`. Separate more than one with commas.
 
 2. Point the connector at it in `openbot/.env`, then restart the API:
@@ -211,7 +211,7 @@ filed in, as Gmail does.
 
 ## Troubleshooting
 
-Every message below is what OpenBot actually shows. Each starts with Google's own sentence, and then says
+Every message below is what Flag actually shows. Each starts with Google's own sentence, and then says
 whose move it is.
 
 **Look at the audit trail first.** Every call leaves one row, written after the attempt:
@@ -274,7 +274,7 @@ The Bot was asked to read as somebody with no connection stored. Connect at
 
 ### The connection worked and stopped about an hour later
 
-That is an access token with no refresh token behind it, which OpenBot refuses to store. Google returns
+That is an access token with no refresh token behind it, which Flag refuses to store. Google returns
 no refresh token when it believes the person already consented, which is why the authorization URL sends
 both `access_type=offline` and `prompt=consent`.
 

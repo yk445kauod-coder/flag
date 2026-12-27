@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
   applySidebarOpen,
+  LEGACY_SIDEBAR_STORAGE_KEY,
   parseStoredSidebarOpen,
   SIDEBAR_STORAGE_KEY,
+  storedSidebarOpen,
 } from "../src/lib/sidebar";
 
 describe("sidebar preference", () => {
@@ -52,5 +54,26 @@ describe("sidebar preference", () => {
       });
       expect(parseStoredSidebarOpen(stored)).toBe(open);
     }
+  });
+});
+
+describe("sidebar preference after the rename", () => {
+  test("a key written before the rename still restores the state", () => {
+    const stored = new Map([[LEGACY_SIDEBAR_STORAGE_KEY, "collapsed"]]);
+
+    expect(storedSidebarOpen((key) => stored.get(key) ?? null)).toBe(false);
+  });
+
+  test("this build's key wins over the legacy one", () => {
+    const stored = new Map([
+      [LEGACY_SIDEBAR_STORAGE_KEY, "collapsed"],
+      [SIDEBAR_STORAGE_KEY, "expanded"],
+    ]);
+
+    expect(storedSidebarOpen((key) => stored.get(key) ?? null)).toBe(true);
+  });
+
+  test("nothing stored opens the sidebar", () => {
+    expect(storedSidebarOpen(() => null)).toBe(true);
   });
 });

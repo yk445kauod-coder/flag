@@ -383,18 +383,19 @@ export function createMemoryIngestion(options: {
         await formedFor(botId),
       );
     },
-    async contextFor(ownerUserId: string, botId: string) {
+    async contextFor(ownerUserId: string, botId: string, query = "") {
       return quoteMemoryContext(
         await store.retrieve(
           ownerUserId,
           await eligibleSources(ownerUserId, botId),
-          "",
+          // The turn's own words, so vector recall can rank against what is being asked.
+          query.slice(0, 200),
           await formedFor(botId),
         ),
       );
     },
     /**
-     * The memory source OpenBot would switch on by itself for each app this person connected that the
+     * The memory source Flag would switch on by itself for each app this person connected that the
      * Bot can read: one per app, and only for apps reached in the person's own account.
      *
      * An app the deployment shares, or one that needs no account, is not "an app the person

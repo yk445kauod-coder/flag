@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
  * ordinary headless AG-UI turn through the same turn runner routines use, so governance, audit and
  * Automatic Learning apply unchanged. The restriction is the initiator (see `restriction.ts`), which
  * the turn runner's `buildAgentFor` narrows on; this module adds two tools of its own and nothing
- * that can write outside OpenBot.
+ * that can write outside Flag.
  *
  * A RUN IS A CHECK-IN. It reads only what is new since the last successful one, and most end with
  * nothing recorded and nothing said. When one records something new, the Bot writes first: one more
@@ -149,7 +149,7 @@ export type TaskThreads = {
     suggestionId: string | null;
     sourceApp: string | null;
     sourceLink: string | null;
-    /** The OpenDuet channel it was asked for in; absent or null for Everything. */
+    /** The Flag channel it was asked for in; absent or null for Everything. */
     fromChannelId?: string | null;
     thumbnail?: string | null;
   }): Promise<OpenedTask>;
@@ -176,7 +176,7 @@ export type AskedTask = {
   why?: string | undefined;
   source?: string | undefined;
   link?: string | undefined;
-  /** The OpenDuet channel `start_task` ran in, or null or absent for Everything. */
+  /** The Flag channel `start_task` ran in, or null or absent for Everything. */
   fromChannelId?: string | null | undefined;
 };
 
@@ -1168,7 +1168,7 @@ export function createProactiveEngine(deps: ProactiveEngineDeps) {
        */
       if (queued !== "queued")
         throw new ProactiveRefusedError(
-          "OpenDuet is already running this again.",
+          "Flag is already running this again.",
         );
       startSoon();
     },

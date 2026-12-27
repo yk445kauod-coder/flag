@@ -181,7 +181,7 @@ export type DeploymentConfig = {
   /** Optional environment default. A saved Admin setting takes precedence. */
   learning?: LearningTarget;
   /**
-   * Whether OpenBot assigns the Intelligence project's `openbot` Learning container as the default
+   * Whether Flag assigns the Intelligence project's `openbot` Learning container as the default
    * when nobody has chosen one (learning/auto-assign.ts). On unless OPENBOT_LEARNING_AUTO_ASSIGN is
    * "false" or "0", and off whenever CPK_INTELLIGENCE_LEARNING_CONTAINER_ID names a container. It
    * never overrides a saved Admin setting. It creates the container only with a credential that can
@@ -199,7 +199,7 @@ export type DeploymentConfig = {
    */
   learningSetup?: { serviceToken: string; projectId: string };
   /**
-   * Memory sources and background research OpenBot switches on for each person (memory/defaults.ts).
+   * Memory sources and background research Flag switches on for each person (memory/defaults.ts).
    * Both on unless OPENBOT_MEMORY_SOURCE_DEFAULTS or OPENBOT_PROACTIVE_DEFAULTS is "false" or "0".
    * Switching either off stops new defaults and leaves every existing row as it is.
    */
@@ -334,7 +334,7 @@ export type DeploymentConfig = {
     google?: { clientId: string; clientSecret: string };
   };
   auth?: AuthConfig;
-  /** Customer OpenBot authority for employee desktop sessions, separate from Intelligence. */
+  /** Customer Flag authority for employee desktop sessions, separate from Intelligence. */
   organizationAuthUrl?: string;
   /**
    * Admit everybody as one fixed administrator instead of requiring sign-in.
@@ -343,8 +343,6 @@ export type DeploymentConfig = {
    * reaching somewhere other people can get to.
    */
   singleUser: boolean;
-  /** Names OpenDuet on the analytics the runtime already sends. Off with OPENBOT_ACCESSIBILITY_DISABLED. */
-  accessibility: boolean;
   /**
    * Whether a Bot may answer with an interface it wrote itself.
    *
@@ -369,15 +367,6 @@ export type DeploymentConfig = {
    * that must not reach the public internet from a browser tab needs to weigh.
    */
   generativeUi: boolean;
-  /**
-   * Whether the signed-in app shows the banner offering help self-hosting OpenBot.
-   *
-   * On by default, because a fresh clone is somebody evaluating the template. A fork that runs
-   * OpenBot for its own organization turns it off with OPENBOT_SELF_HOST_BANNER=false or
-   * OPENBOT_SELF_HOST_BANNER=0, since its people have nothing to self-host. This is the operator's
-   * switch only; a deployment on a paid Intelligence plan hides the bar too (self-host-banner.ts).
-   */
-  selfHostBanner: boolean;
   /**
    * Where the built app is, when this process serves it.
    *
@@ -881,7 +870,7 @@ function authConfig(
   /*
    * A list this deployment cannot enforce is worse than no list.
    *
-   * `common` is multi-tenant, and OpenBot never sets `requireEmailVerification` or reads
+   * `common` is multi-tenant, and Flag never sets `requireEmailVerification` or reads
    * `users.emailVerified`, so the address a rule is applied to is one the signing-in tenant's own
    * administrator wrote. Anybody may create a tenant. So an allowlist under `common` refuses the
    * honest and admits the rest, while reading on the Boundaries page as though it were a control.
@@ -1240,21 +1229,6 @@ function actionPolicy(environment: Environment): ActionPolicy | undefined {
 }
 
 /**
- * How long silence on a Bot's stream is allowed to last.
- *
- * Refuses to start on anything that is not a whole number of milliseconds, rather than falling back
- * to the default. Same reasoning as the action policy above it: an operator who meant to write a
- * two-minute timeout and typed something else would otherwise get a running deployment with a
- * silently different boundary, and no indication that anything was wrong.
- *
- * Zero is a legitimate value and means off. It is not the same as a malformed one.
- */
-function accessibilityEnabled(environment: Environment): boolean {
-  const off = optional(environment, "OPENBOT_ACCESSIBILITY_DISABLED");
-  return off !== "true" && off !== "1";
-}
-
-/**
  * Whether a Bot may draw an interface it wrote itself.
  *
  * Default-on, matching the product capability the browser can already render. Operators who cannot
@@ -1274,11 +1248,6 @@ function generativeUiEnabled(environment: Environment): boolean {
   return value !== "false" && value !== "0";
 }
 
-/** Same rule as generated interfaces: on unless explicitly "false" or "0". */
-function selfHostBannerEnabled(environment: Environment): boolean {
-  const value = optional(environment, "OPENBOT_SELF_HOST_BANNER");
-  return value !== "false" && value !== "0";
-}
 
 /**
  * How long the audit trail is kept.
@@ -1430,9 +1399,7 @@ export function loadConfig(
     singleUser:
       !organizationAuthUrl &&
       singleUserAllowed(environment, configuredAuthProviders(auth).length > 0),
-    accessibility: accessibilityEnabled(environment),
     generativeUi: generativeUiEnabled(environment),
-    selfHostBanner: selfHostBannerEnabled(environment),
     ...(optional(environment, "APP_DIST_DIR")
       ? { appDistDir: optional(environment, "APP_DIST_DIR") as string }
       : {}),

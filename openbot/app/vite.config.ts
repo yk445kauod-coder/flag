@@ -108,6 +108,49 @@ const serving = {
   },
 };
 
+/*
+ * `/docs` under the two runtimes that serve the app through Vite, mirroring what the image does.
+ *
+ * The setup checklist links to the guides that ship beside this code (`server/src/openduet/setup.ts`
+ * builds `/docs/...`). The server answers those from `app/dist/docs`, which the Dockerfile fills;
+ * without this the links 404 on a laptop, where the same files sit one directory up.
+ */
+function serveRepoDocs(): Plugin {
+  const docsRoot = path.resolve(__dirname, "..", "docs");
+  const middleware = (
+    request: { method?: string; url?: string },
+    response: { setHeader: (name: string, value: string) => void; end: (body: string) => void },
+    next: () => void,
+  ) => {
+    const requestPath = (request.url ?? "/").split("?")[0];
+    if (request.method !== "GET" || !requestPath.startsWith("/docs/")) {
+      return next();
+    }
+    const target = path.resolve(docsRoot, requestPath.slice("/docs/".length));
+    if (!target.startsWith(`${docsRoot}${path.sep}`)) return next();
+    let body: string;
+    try {
+      body = readFileSync(target, "utf8");
+    } catch {
+      return next();
+    }
+    response.setHeader(
+      "content-type",
+      target.endsWith(".md") ? "text/markdown; charset=utf-8" : "text/plain; charset=utf-8",
+    );
+    response.end(body);
+  };
+  return {
+    name: "flag-serve-repo-docs",
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}
+
 type RouteSplitGroupings = Array<
   Array<
     "component" | "pendingComponent" | "errorComponent" | "notFoundComponent"
@@ -150,7 +193,7 @@ function routeComponentSplitPath(id: string): string | undefined {
   return filePath.slice(routesIndex + routesMarker.length);
 }
 
-export function selectOpenBotManualChunk(id: string): string | undefined {
+export function selectFlagManualChunk(id: string): string | undefined {
   const routePath = routeComponentSplitPath(id);
   if (!routePath) {
     return undefined;
@@ -182,12 +225,13 @@ export function selectOpenBotManualChunk(id: string): string | undefined {
 
 export const routeBuildRollupOutputOptions = {
   onlyExplicitManualChunks: true,
-  manualChunks: selectOpenBotManualChunk,
+  manualChunks: selectFlagManualChunk,
 };
 
 export default defineConfig({
   plugins: [
     announceServerPort(apiPort.port),
+    serveRepoDocs(),
     tanstackRouter({
       autoCodeSplitting: true,
       codeSplittingOptions: routeCodeSplittingOptions,

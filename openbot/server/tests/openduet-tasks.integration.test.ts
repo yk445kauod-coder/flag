@@ -56,7 +56,7 @@ beforeAll(async () => {
     { id: other, email: `${other}@example.test` },
   ]);
   await database.insert(agents).values([
-    { id: bot, name: "OpenDuet", type: "built_in", configuration: {} },
+    { id: bot, name: "Flag", type: "built_in", configuration: {} },
     { id: researched, name: "Researcher", type: "built_in", configuration: {} },
   ]);
 });

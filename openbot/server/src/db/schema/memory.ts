@@ -10,6 +10,7 @@ import {
 import type { MemoryRecord, MemorySource } from "../../memory/types";
 import { agents, users } from "./core";
 import { jsonb } from "./json";
+import { vectorColumn } from "./vector";
 
 export const memorySources = pgTable(
   "memory_sources",
@@ -59,6 +60,13 @@ export const personalMemories = pgTable(
     externalId: text("external_id"),
     importDigest: text("import_digest"),
     content: text("content").notNull(),
+    /**
+     * The content's embedding, and which model made it. Recall ranks by the vector when the
+     * deployment has configured an embedding model, and falls back to recency and substring order
+     * when it has not — so both columns stay null on a deployment that never turns the feature on.
+     */
+    embedding: vectorColumn("embedding"),
+    embeddingModel: text("embedding_model"),
     provenance: text("provenance").notNull(),
     enabled: boolean("enabled").notNull().default(true),
     reviewState: text("review_state")
@@ -107,6 +115,11 @@ export const personalMemories = pgTable(
     index("personal_memories_formed_idx").on(
       table.ownerUserId,
       table.formedByAgentId,
+    ),
+    // Recall filters on the owner and the model together: vectors from two models are not comparable.
+    index("personal_memories_embedding_idx").on(
+      table.ownerUserId,
+      table.embeddingModel,
     ),
     uniqueIndex("personal_memories_import_idx").on(
       table.sourceId,

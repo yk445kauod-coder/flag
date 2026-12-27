@@ -1,7 +1,7 @@
 /**
- * The mic orb, OpenDuet's presence, drawn on a 2D canvas exactly as the launch film draws it: a
+ * The mic orb, Flag's presence, drawn on a 2D canvas exactly as the launch film draws it: a
  * glass sphere of drifting colour, two eye-lights that look, blink and smile, and a lined grille on
- * each side like a microphone's. Only the Ocean colours are here; they are OpenDuet's. One thing
+ * each side like a microphone's. Only the Ocean colours are here; they are Flag's. One thing
  * the film does not have: a finish, the check and the burst of rays the orb plays when something the
  * person allowed is done.
  *
@@ -164,9 +164,9 @@ const INK: Rgb = [20, 16, 33];
  * base. `violet` is also the deep tone the grilles are made of, and `mag` the light their slots glow
  * with; `shade` tints the sphere's rim, as an rgb triple.
  *
- * Ocean is OpenDuet's own. The other three are the orb's other colours, the same four the launch
+ * Ocean is Flag's own. The other three are the orb's other colours, the same four the launch
  * film's title draws (launch-film/film/src/duet/micorb.ts), and are what every other Bot wears, so a
- * roster reads as one family of Duets rather than OpenDuet beside unrelated discs.
+ * roster reads as one family of Duets rather than Flag beside unrelated discs.
  */
 const PALETTES = {
   ocean: {
@@ -203,7 +203,7 @@ const PALETTES = {
   },
 } as const;
 
-/** One of the orb's colours. Ocean is OpenDuet's own. */
+/** One of the orb's colours. Ocean is Flag's own. */
 export type OrbColour = keyof typeof PALETTES;
 type Tone = "pink" | "blue" | "violet" | "mag" | "bg";
 

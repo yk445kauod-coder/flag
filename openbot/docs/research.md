@@ -7,7 +7,7 @@ numbers measured on the development machine (December 2026) rather than copied f
 
 The owner then made two decisions that bound the answers:
 
-1. **The runtime stays.** CopilotKit is not replaced. `copilotkit.runAgent`, the provider, the
+1. **The runtime stays.** The AG-UI runtime is not replaced. `runAgent`, the provider, the
    renderers and `server/src/copilot.ts` keep working as they are.
 2. **Egytronic must appear.** It is the maker, and a product that hides its maker reads as nobody's.
 
@@ -74,7 +74,7 @@ can be revisited in a branch.
 | --- | --- | --- |
 | Local model | `OPENAI_BASE_URL=http://127.0.0.1:11434/v1` | replies cost nothing |
 | Free-quota hosted model | same two variables pointing at Groq, Cerebras, Google AI Studio, Mistral, or an OpenRouter `:free` slug | a small free allowance per day; limits change, so check the provider's page before relying on one |
-| No telemetry | `DO_NOT_TRACK=1` or `COPILOTKIT_TELEMETRY_DISABLED=true` | usage events stay on the machine |
+| No telemetry | on by default: the runtime is opted out before it starts | usage events stay on the machine |
 | Data locality | Postgres + volumes | Bots, settings, tasks, files, users, approvals, audit trail |
 
 ## 3. Design research: the Anthropic language, in principles
@@ -122,7 +122,7 @@ back to anyone who will answer for it.
 
 - **The key.** Free in three layers, licensed in one. When the install must be free forever, the
   local-runtime branch in `docs/running-for-free.md` is the path; it is not taken.
-- **CopilotKit's own advice.** The app follows it closely (`copilotkit.runAgent` swallows failed
+- **The runtime's own advice.** The app follows it closely (`runAgent` swallows failed
   runs; the app watches for the run that never started), and that behaviour is why the chat can say
   "it did not send" instead of hanging.
 - **Model quality.** `qwen3:0.6b` answers, and at 522 MB it answers anywhere; being a reasoning

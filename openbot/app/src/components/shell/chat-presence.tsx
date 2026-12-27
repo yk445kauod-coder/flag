@@ -30,7 +30,7 @@ import { STEP_PHRASES, stepPhrase } from "@/lib/plugins/tool-name";
 
 /**
  * What Chat is doing, for the header's orb to show, as the film's phone header does: it thinks
- * while OpenDuet works, listens while the person types, and lands a finished answer. And, on any
+ * while Flag works, listens while the person types, and lands a finished answer. And, on any
  * screen, when something the person allowed the Bot to do is done, it plays a check.
  *
  * The shell owns the header and Chat sits inside it, so this is a context the shell provides and

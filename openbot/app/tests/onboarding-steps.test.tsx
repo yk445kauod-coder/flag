@@ -43,7 +43,7 @@ afterAll(async () => {
 
 const BOT = {
   id: "openduet",
-  name: "flag",
+  name: "Flag",
   title: "Your proactive assistant",
   roleDescription: "",
   avatarSeed: "openduet",
@@ -242,10 +242,10 @@ test("a state that could not be read says so, and never claims Connected", async
 
 /** Get notified between two plain steps, in the real frame. */
 function NotifyOnboarding() {
-  const notify = useNotifyStep("flag");
+  const notify = useNotifyStep("Flag");
   return (
     <OnboardingWizard
-      finishLabel="Start using flag"
+      finishLabel="Start using Flag"
       initialStepId="notify"
       onFinish={() => {}}
       steps={[
@@ -261,16 +261,16 @@ test("Get notified previews the notification the app really sends", () => {
   const view = render(<NotifyOnboarding />);
 
   expect(view.getByRole("heading", { name: "Get notified" })).toBeTruthy();
-  const preview = notificationPreview("flag");
+  const preview = notificationPreview("Flag");
   expect(preview).toEqual({
-    title: "flag needs you",
+    title: "Flag needs you",
     body: "1 question, 1 approval",
   });
   expect(view.getByText(preview.title)).toBeTruthy();
   expect(view.getByText(preview.body)).toBeTruthy();
   expect(
     view.getByText(
-      "Notifications show while flag is open in a browser tab.",
+      "Notifications show while Flag is open in a browser tab.",
     ),
   ).toBeTruthy();
 });

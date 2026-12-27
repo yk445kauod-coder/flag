@@ -25,7 +25,7 @@ export function orbColourFor(id: string): OrbColour {
  * A Bot's face: the mic orb, still, its glow left unclipped. The tenant's own Bot wears Ocean; every
  * other Bot wears one of the orb's other colours, picked from its id, so a roster reads as one
  * family of Duets. It used to be an abstract gradient disc, which on the onboarding roster sat beside
- * OpenDuet's orb as something from another product.
+ * Flag's orb as something from another product.
  */
 export function AbstractAvatar({
   id,

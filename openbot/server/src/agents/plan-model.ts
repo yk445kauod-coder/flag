@@ -403,7 +403,7 @@ export class PlanModel implements PlanLanguageModel {
                   case "RUN_ERROR": {
                     const error = new Error(event.message);
                     if (event.code === "OPENBOT_MODEL_AUTH_REQUIRED") {
-                      error.name = "OpenBotModelAuthenticationError";
+                      error.name = "FlagModelAuthenticationError";
                       recordDesktopConnectionFailure({
                         connection: "model",
                         code: "provider_authentication_failed",

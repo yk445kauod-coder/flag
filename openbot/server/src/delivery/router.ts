@@ -477,7 +477,7 @@ export function createDeliveryRouter(deps: {
         result = await deps.providers.push.send({
           token: device.token,
           // Named for the Bot that wrote it, so the line under it says what is ready and who has it.
-          title: (await deps.store.botIdentity(row.agentId))?.name ?? "OpenBot",
+          title: (await deps.store.botIdentity(row.agentId))?.name ?? "Flag",
           body: row.text,
           channelId: row.channelId,
           kind: row.kind,

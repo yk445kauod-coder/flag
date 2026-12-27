@@ -24,7 +24,7 @@ import {
   verifications,
 } from "../src/db/schema";
 
-describe("OpenBot database schema", () => {
+describe("Flag database schema", () => {
   test("defines the core runtime records", () => {
     expect(
       [
@@ -207,7 +207,10 @@ describe("OpenBot database schema", () => {
         .columns.filter((column) => column.getSQLType().startsWith("vector"))
         .map((column) => `${getTableName(table)}.${column.name}`),
     );
-    expect(vectorColumns).toEqual([]);
+    // One exception, and it is not a copy of anybody's corpus: a memory the person or their Bot
+    // wrote is the person's own text, and the vector is of that text, kept so recall can rank by
+    // meaning instead of recency. Nothing is read from a vendor into it.
+    expect(vectorColumns).toEqual(["personal_memories.embedding"]);
   });
 
   test("includes Better Auth's verified Google identity records", () => {

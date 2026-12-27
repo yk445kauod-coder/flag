@@ -3,13 +3,13 @@
  *
  * Mastra brings its own HTTP server, so unlike the Python harnesses this one is not a FastAPI app
  * with a route bolted on: it is a plain Mastra server, and that is the whole point. Mastra already
- * serves its agents over its own API, and OpenBot dials that API through `@ag-ui/mastra`, the bridge
+ * serves its agents over its own API, and Flag dials that API through `@ag-ui/mastra`, the bridge
  * Mastra and AG-UI maintain between them. See `remoteTransport` in server/src/copilot.ts.
  *
  * SO THERE IS NO AG-UI ROUTE HERE, deliberately. An earlier version mounted `registerCopilotKit`
  * from `@ag-ui/mastra/copilotkit`, which serves the CopilotKit Runtime protocol rather than AG-UI:
  * a different wire format that answers a run with a complaint about a missing `method` field. The
- * translation belongs on OpenBot's side, in one place, where every remote Bot is governed the same
+ * translation belongs on Flag's side, in one place, where every remote Bot is governed the same
  * way — not in each harness.
  */
 import { Agent } from "@mastra/core/agent";
@@ -84,19 +84,19 @@ export const openbotBaseInstructions =
   "Answer the question you are asked, briefly and correctly.";
 
 const OPENBOT_CONTEXT_DESCRIPTIONS = [
-  "OpenBot standing role",
-  "OpenBot granted tools guidance",
-  "OpenBot learned skills",
+  "Flag standing role",
+  "Flag granted tools guidance",
+  "Flag learned skills",
 ] as const;
 
-type OpenBotInstructionArgs = {
+type FlagInstructionArgs = {
   requestContext?: {
     get(key: string): unknown;
   };
 };
 
 function agUiContextEntries(
-  requestContext?: OpenBotInstructionArgs["requestContext"],
+  requestContext?: FlagInstructionArgs["requestContext"],
 ) {
   const agUi = requestContext?.get("ag-ui");
   if (
@@ -110,9 +110,9 @@ function agUiContextEntries(
   return agUi.context;
 }
 
-export function buildOpenBotInstructions({
+export function buildFlagInstructions({
   requestContext,
-}: OpenBotInstructionArgs = {}) {
+}: FlagInstructionArgs = {}) {
   const contextEntries = agUiContextEntries(requestContext);
   const openbotInstructions = OPENBOT_CONTEXT_DESCRIPTIONS.flatMap(
     (description) =>
@@ -137,11 +137,11 @@ export function buildOpenBotInstructions({
 const openbot = new Agent({
   id: "openbot",
   name: "openbot",
-  instructions: buildOpenBotInstructions,
+  instructions: buildFlagInstructions,
   model: await buildModel(),
 });
 
-/** The one header OpenBot's server sends, compared without leaking length through timing. */
+/** The one header Flag's server sends, compared without leaking length through timing. */
 function carriesTheServerToken(request: Request): boolean {
   const expected = (process.env.MANAGED_AGENT_TOKEN ?? "").trim();
   const offered = (request.headers.get("x-openbot-agent-token") ?? "").trim();

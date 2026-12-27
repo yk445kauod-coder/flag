@@ -36,7 +36,7 @@ type Page = {
 };
 
 /**
- * The pages OpenBot's sidebar used to list, other than Settings. A person sets their Bots up here
+ * The pages Flag's sidebar used to list, other than Settings. A person sets their Bots up here
  * and comes back rarely, so these wait under Manage, closed until somebody opens it.
  */
 const MANAGE_PAGES: Page[] = [
@@ -50,7 +50,7 @@ const MANAGE_PAGES: Page[] = [
 /** Whether Manage was left open, kept in this browser between visits. */
 export const MANAGE_STORAGE_KEY = "openbot.menu-manage";
 /** Whether Archived was left open, kept the same way. */
-export const ARCHIVED_STORAGE_KEY = "openduet.menu-archived";
+export const ARCHIVED_STORAGE_KEY = "flag.menu-archived";
 
 /** Everything's line under its name. */
 export const EVERYTHING_LINE = "All chat context across every channel";

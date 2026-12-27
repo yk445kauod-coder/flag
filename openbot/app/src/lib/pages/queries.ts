@@ -4,7 +4,7 @@ import { z } from "zod";
 import { client } from "@/lib/client";
 
 /*
- * What OpenDuet made for the person: pages to read and decks to present, saved by the server's
+ * What Flag made for the person: pages to read and decks to present, saved by the server's
  * `make_page` tool (server/src/openduet/pages.ts). The server checked every block before saving it;
  * the schemas here only make sure the app draws the shapes it knows, and leaves out anything else.
  */

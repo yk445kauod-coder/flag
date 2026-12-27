@@ -14,7 +14,7 @@ import { join } from "node:path";
  * `stop.sh` REMOVES THIS DEPLOYMENT'S BOT COMPUTERS AND NOBODY ELSE'S.
  *
  * It used to remove every container on the Docker host labelled `openbot.supervisor=true`, which is
- * every computer any OpenBot supervisor there made, so stopping one install took the signed-in
+ * every computer any Flag supervisor there made, so stopping one install took the signed-in
  * browsers of every other. Each computer also carries its deployment's `COMPUTER_NAMESPACE` in
  * `openbot.namespace`, and one made before that label existed counts as the default, `openbot`,
  * exactly as the supervisor reads it.

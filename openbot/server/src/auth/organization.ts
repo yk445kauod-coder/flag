@@ -9,7 +9,7 @@ const HANDOFF_PATH = "/api/auth/organization/session";
 const COOKIE_AGE = 7 * 24 * 60 * 60;
 class AuthorityUnavailable extends Error {}
 
-/** Explicit customer OpenBot authority, never inferred from an Intelligence endpoint. */
+/** Explicit customer Flag authority, never inferred from an Intelligence endpoint. */
 export function organizationAuthority(value: string): string {
   const url = new URL(value);
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -22,7 +22,7 @@ export function organizationAuthority(value: string): string {
     url.pathname !== "/"
   ) {
     throw new Error(
-      "Organization sign-in requires an HTTPS OpenBot origin (HTTP is allowed only on loopback).",
+      "Organization sign-in requires an HTTPS Flag origin (HTTP is allowed only on loopback).",
     );
   }
   return url.origin;
@@ -270,7 +270,7 @@ export function createOrganizationAuth(options: {
           );
         }
         return json(
-          { error: "Use the OpenBot organization sign-in screen." },
+          { error: "Use the Flag organization sign-in screen." },
           404,
         );
       } catch (error) {

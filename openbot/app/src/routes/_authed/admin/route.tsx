@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authed/admin")({
 
 /**
  * Admin is a page in the app's own shell (parity-spec 2.9), as Settings is: the back disc and the
- * title pill over it, the sections as rows on its index page. It used to be OpenBot's admin sidebar,
+ * title pill over it, the sections as rows on its index page. It used to be Flag's admin sidebar,
  * whose only way out on a phone was a 30px "Show sidebar".
  */
 function RouteComponent() {

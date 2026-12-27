@@ -249,7 +249,7 @@ export function createLearningAutoAssign(options: {
 
   const instructions =
     options.instructions ??
-    `Run bun scripts/setup-learning.ts, or create a container with ID "${containerId}" in Intelligence; OpenBot assigns it within ${Math.round((options.retryMs ?? RETRY_MS) / 60_000)} minutes.`;
+    `Run bun scripts/setup-learning.ts, or create a container with ID "${containerId}" in Flag Cloud; Flag assigns it within ${Math.round((options.retryMs ?? RETRY_MS) / 60_000)} minutes.`;
   /** Whether this process already tried `create`: once at boot, again only when Admin asks. */
   let createTried = false;
   let createError: string | undefined;
@@ -298,21 +298,21 @@ export function createLearningAutoAssign(options: {
       found = await options.probe(containerId);
     if (found === "absent") {
       once("absent", {
-        message: `This Intelligence project has no "${containerId}" Learning container, so Automatic Learning collects nothing yet. ${instructions}`,
+        message: `This Flag Cloud project has no "${containerId}" Learning container, so Automatic Learning collects nothing yet. ${instructions}`,
       });
       return absent();
     }
     if (found === "not_entitled") {
       once("not_entitled", {
         message:
-          "This Intelligence project's plan does not include Learning, so no container was assigned.",
+          "This Flag Cloud project's plan does not include Learning, so no container was assigned.",
       });
       return { state: "not_entitled" };
     }
     if (found === "unavailable") {
       once("unavailable", {
         message:
-          "Intelligence could not be asked about the Learning container. OpenBot tries again.",
+          "Flag Cloud could not be asked about the Learning container. Flag tries again.",
       });
       return { state: "unavailable" };
     }
@@ -348,7 +348,7 @@ export function createLearningAutoAssign(options: {
         once("error", {
           errorType: error instanceof Error ? error.name : typeof error,
           message:
-            "Automatic Learning container assignment failed. OpenBot tries again.",
+            "Automatic Learning container assignment failed. Flag tries again.",
         });
         return { state: "unavailable" } as LearningAutoAssignState;
       })

@@ -11,7 +11,7 @@ cp .env.example .env
 bun install
 ```
 
-Provision CopilotKit Intelligence after `.env` exists:
+Provision Intelligence after `.env` exists:
 
 ```sh
 npx --yes copilotkit@latest login
@@ -27,7 +27,7 @@ to the deployment's HTTPS API origin and run only `bun scripts/setup-learning.ts
 Chrome or Edge first: the helper opens an isolated browser window for the deployment's usual
 sign-in, lets you choose an accessible project, and creates or reuses `openbot` before minting
 its runtime key. Local development may use a loopback HTTP origin. Existing key-only setups
-use authenticated Intelligence administration to create a container and assign it in OpenBot Admin.
+use authenticated Intelligence administration to create a container and assign it in Flag Admin.
 There is no managed licence step. Then add `OPENAI_API_KEY`.
 
 Start the stack:
@@ -60,7 +60,7 @@ sign-in, because whoever reaches them is the administrator; to open them to your
 host name other than `localhost`, rather than at an IP address, the app loads but every change it
 asks for is refused until that origin is in `TRUSTED_ORIGINS`.
 
-`start.sh` hands every selected Docker service to `docker compose up -d` on every run, so one whose configuration changed is recreated and an unchanged one is left as it is. It leaves an API server or app that already answers as OpenBot alone, restarts the API server when it refuses the worker's secret or has no routines route, and reports when a port is held by another process.
+`start.sh` hands every selected Docker service to `docker compose up -d` on every run, so one whose configuration changed is recreated and an unchanged one is left as it is. It leaves an API server or app that already answers as Flag alone, restarts the API server when it refuses the worker's secret or has no routines route, and reports when a port is held by another process.
 
 **Nothing here sweeps staged attachments.** A file dropped into the composer is stored before the
 message is sent, and the only thing that reclaims the ones never sent is

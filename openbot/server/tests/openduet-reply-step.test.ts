@@ -97,7 +97,7 @@ async function turn(
     [
       {
         id: "openduet",
-        name: "OpenDuet",
+        name: "Flag",
         type: "built_in",
         systemPrompt: "Be brief.",
       },

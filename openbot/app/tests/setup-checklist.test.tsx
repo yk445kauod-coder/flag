@@ -135,7 +135,7 @@ const ADMIN: Checklist = {
       fix: {
         kind: "env",
         names: ["OPENAI_API_KEY"],
-        docsUrl: "https://github.com/CopilotKit/flag#quick-start",
+        docsUrl: "/docs/README.md",
         page: { label: "Credentials", path: "/admin/credentials" },
       },
     }),
@@ -156,8 +156,7 @@ const ADMIN: Checklist = {
       fix: {
         kind: "env",
         names: ["OPENTAG_SHARED_SECRET", "OPENTAG_URL"],
-        docsUrl:
-          "https://github.com/CopilotKit/flag/blob/main/openbot/docs/configuration.md",
+        docsUrl: "/docs/configuration.md",
       },
     }),
   ],
@@ -239,9 +238,8 @@ test("an admin is shown the variable to set, the page, and the guide", async () 
   const model = rowOf(view, "model");
   expect(model.getByText("OPENAI_API_KEY")).not.toBeNull();
   const guide = model.getByRole("link", { name: "Setup guide" });
-  expect(guide.getAttribute("href")).toBe(
-    "https://github.com/CopilotKit/flag#quick-start",
-  );
+  // The guide the deployment serves itself, not somebody's repository address.
+  expect(guide.getAttribute("href")).toBe("/docs/README.md");
   expect(guide.getAttribute("target")).toBe("_blank");
 
   fireEvent.click(model.getByRole("link", { name: "Credentials" }));

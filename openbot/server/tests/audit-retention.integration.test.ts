@@ -95,8 +95,21 @@ describe("keeping the audit trail to a retention policy", () => {
 
     const { deleted } = await sweepAuditTrail(databaseUrl, 90);
 
-    expect(deleted).toBe(2);
-    expect(await remaining()).toBe(2);
+    /*
+     * What survives is this test's own assertion. How many rows the sweep removed is not: the window
+     * is a property of the table, not of these four rows, and this database outlives one file — a
+     * run that shares it leaves older rows behind, and the sweep is right to take them too. The
+     * floor says the two expired rows above were among what it took.
+     */
+    expect(deleted).toBeGreaterThanOrEqual(2);
+    const survivors = await database
+      .select({ targetId: auditEvents.targetId })
+      .from(auditEvents)
+      .where(eq(auditEvents.targetType, MARKER));
+    expect(survivors.map((row) => row.targetId).sort()).toEqual([
+      `${MARKER}-3`,
+      `${MARKER}-4`,
+    ]);
   });
 
   test("keeps everything when no policy is set", async () => {

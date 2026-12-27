@@ -1,11 +1,11 @@
 # Windows desktop signing
 
-Builds use the root OpenBot release number plus `-internal.g<commit>`. The workflow verifies
+Builds use the root Flag release number plus `-internal.g<commit>`. The workflow verifies
 that both the packaged app and installer embed that version, and includes `build-version.json`
 with the binaries. See [desktop build versions](releasing.md#desktop-build-versions).
 
-The [Desktop Windows signing workflow](https://github.com/CopilotKit/openbot/blob/main/.github/workflows/desktop-signing.yml)
-builds OpenBot and its NSIS installer with the existing DigiCert certificate in
+The [Desktop Windows signing workflow](https://github.com/yk445kauod-coder/flag/blob/main/.github/workflows/desktop-signing.yml)
+builds Flag and its NSIS installer with the existing DigiCert certificate in
 Azure Key Vault. It retains verified binaries and signature evidence as Actions
 artifacts for 14 days. It does not create or publish a release.
 
@@ -63,7 +63,7 @@ az ad app federated-credential create \
 ```
 
 Check existing credentials first; do not duplicate or replace another repository's
-credential. The subject in the checked-in JSON is OpenBot's verified immutable
+credential. The subject in the checked-in JSON is Flag's verified immutable
 subject, including owner and repository IDs, scoped to this environment. An
 `Insufficient privileges` response requires an authorized app owner/administrator
 to run the command; GitHub environment approval does not grant Entra permissions.

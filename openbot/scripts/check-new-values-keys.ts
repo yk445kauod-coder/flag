@@ -26,7 +26,7 @@ if (!valuesFile) {
 }
 /*
  * Where this directory sits in the repository, so the chart is named by its repository path. In
- * OpenDuet the whole of OpenBot lives under openbot/, and `git show <ref>:charts/...` would look at
+ * OpenDuet the whole of Flag lives under openbot/, and `git show <ref>:charts/...` would look at
  * the repository root instead.
  */
 const PREFIX = (await run(["git", "rev-parse", "--show-prefix"])).trim();

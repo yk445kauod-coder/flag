@@ -4,7 +4,7 @@
  *
  * WHY: the vendor key never leaves the server and the browser never talks to
  * Arcade (spec D25). The grant-status route exists precisely so a browser asks
- * OpenBot rather than the vendor. A direct dial from `app/` would either need
+ * Flag rather than the vendor. A direct dial from `app/` would either need
  * the deployment's key in the bundle or would leak which identities have flows
  * outstanding.
  *

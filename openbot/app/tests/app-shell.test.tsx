@@ -32,7 +32,7 @@ import { settleReactWork } from "./settle-react-work";
 
 /**
  * The film's shell: the tab bar at the foot of Chat, Tasks and Make, and the drawer that opens on
- * Everything, then the person's channels, New channel and Archived, with every page OpenBot's
+ * Everything, then the person's channels, New channel and Archived, with every page Flag's
  * sidebar listed under Manage and Settings.
  */
 
@@ -65,8 +65,7 @@ function serving() {
       return Response.json({
         preferences: {
           messageListEmphasis: "thread",
-          selfHostBannerDismissed: false,
-        },
+            },
       });
     return Response.json({});
   }) as unknown as typeof fetch;
@@ -385,7 +384,6 @@ function seedMenu(
     });
     client.setQueryData(deploymentKeys.capabilities(), {
       generativeUi: true,
-      selfHostBanner: true,
       localEvaluation,
     });
     client.setQueryData(agentKeys.list(), [

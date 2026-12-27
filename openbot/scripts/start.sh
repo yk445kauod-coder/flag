@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Start the local OpenDuet stack (OpenBot underneath) and verify each service answers as OpenBot.
+# Start the local Flag stack and verify each service answers as Flag.
 # Safe to rerun: matching services are left running, and unrelated port holders are reported.
 
 # Before anything else, and before the `set` line below, which is itself bash-only: this file is
@@ -13,7 +13,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
-# The repository this directory sits in, where OpenDuet's README is. Only used to say where to read.
+# The repository this directory sits in, where Flag's README is. Only used to say where to read.
 REPO_ROOT="$(dirname "$ROOT")"
 LOGS="$ROOT/.logs"
 mkdir -p "$LOGS"
@@ -165,7 +165,7 @@ green() { printf '\033[32m%s\033[0m\n' "$1"; }
 red()   { printf '\033[31m%s\033[0m\n' "$1"; }
 info()  { printf '\033[2m%s\033[0m\n' "$1"; }
 
-# Does whatever holds this port answer as OpenBot, rather than merely answer?
+# Does whatever holds this port answer as Flag, rather than merely answer?
 #
 # `curl -f` proves something is listening and returned 2xx. That is not the same claim, and the gap
 # between them is not academic: any single-page app serves its own index.html for every path it does
@@ -190,7 +190,7 @@ identifies_as_openbot() {
     # available. Not the title: a fork that renames the product changes the title with it.
     app)
       curl -fsS --max-time 3 "http://localhost:$port/" 2>/dev/null \
-        | grep -qiE '<meta name="openbot" content="app"|<title>[^<]*OpenBot'
+        | grep -qiE '<meta name="flag" content="app"|<title>[^<]*Flag'
       ;;
     # Compose services on dedicated loopback ports, answering a route named for this stack.
     *)
@@ -207,21 +207,21 @@ require_free_or_ours() {
     info "  $name: already up on $port ($who)"
     return 0
   fi
-  red "  $name: port $port is held by something that is not OpenBot: $who"
+  red "  $name: port $port is held by something that is not Flag: $who"
   # `tr`, not `${name^^}`, which is bash 4. macOS ships bash 3.2, where that expansion is a "bad
   # substitution" and the run ended on it instead of on this hint.
   red "  Re-run with $(printf '%s' "$name" | tr '[:lower:]' '[:upper:]')_PORT=<free port>, or stop that process yourself."
   exit 1
 }
 
-# As wait_for, but satisfied only by OpenBot answering, not by anything answering.
+# As wait_for, but satisfied only by Flag answering, not by anything answering.
 wait_for_openbot() {
   local port="$1" name="$2" tries="${3:-40}"
   for _ in $(seq 1 "$tries"); do
     identifies_as_openbot "$port" "$name" && { green "  $name ready"; return 0; }
     sleep 1
   done
-  red "  $name never answered as OpenBot on port $port"
+  red "  $name never answered as Flag on port $port"
   red "  Either it failed to start, or that port belongs to another process."
   red "  Log: $LOGS/${name}.log"
   exit 1
@@ -283,7 +283,7 @@ fi
 TENANT_DIR="$(setting TENANT_PACKAGE_DIR ../examples/flag)"
 case "$TENANT_DIR" in /*) ;; *) TENANT_DIR="$ROOT/server/$TENANT_DIR" ;; esac
 PRODUCT_NAME="$(sed -n 's/^[[:space:]]*product_name:[[:space:]]*//p' "$TENANT_DIR/brand.yaml" 2>/dev/null | head -1 || true)"
-PRODUCT_NAME="${PRODUCT_NAME:-OpenBot}"
+PRODUCT_NAME="${PRODUCT_NAME:-Flag}"
 echo
 echo "$PRODUCT_NAME"
 echo "$PRODUCT_NAME" | sed 's/./=/g'
@@ -402,7 +402,7 @@ if [ "$SECRETS_ROTATED" = "true" ] || [ "$COMPUTER_TOKEN_CHANGED" = "true" ]; th
   sleep 1
 fi
 #
-# A server that answers as OpenBot can still be one no worker can hand a routine to. The worker
+# A server that answers as Flag can still be one no worker can hand a routine to. The worker
 # below is started unconditionally with this run's WORKER_SHARED_SECRET, and every dispatch it makes
 # is one POST to this server's /internal/routines/run — a door that a server started from an older
 # checkout does not have (404), and that a server started before this secret existed in its

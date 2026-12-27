@@ -260,7 +260,7 @@ export async function setupSelfHostedLearning(options: {
     ) {
       container = await request(containers, "POST", {
         id: "openbot",
-        name: "OpenBot",
+        name: "Flag",
       });
       if (
         container.status === 409 &&
@@ -288,7 +288,7 @@ export async function setupSelfHostedLearning(options: {
       };
     }
     const key = await request(`/api/projects/${projectId}/api-keys`, "POST", {
-      name: "OpenBot",
+      name: "Flag",
     });
     if (
       key.status !== 201 ||

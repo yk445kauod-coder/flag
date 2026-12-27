@@ -255,7 +255,7 @@ export type ComposerProps = {
    * that can sum this; a caller with no queue leaves it out and nothing changes.
    */
   queuedAttachmentCount?: number;
-  /** What the empty box says. "Message OpenDuet" in the app shell; "Ask anything" elsewhere. */
+  /** What the empty box says. "Message Flag" in the app shell; "Ask anything" elsewhere. */
   placeholder?: string;
   /**
    * Called with the draft's plain text whenever it changes: typing, dictation, a send clearing the

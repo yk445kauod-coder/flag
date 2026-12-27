@@ -568,7 +568,7 @@ export function ComputerView({
           >
             <div className="flex items-center gap-3">
               <Tile icon="lock" tone="violet" />
-              <label className="min-w-0" htmlFor="openbot-secret">
+              <label className="min-w-0" htmlFor="flag-secret">
                 <span className="type-row block font-semibold">
                   {secretHost ?? "The page"} needs {control.secretWanted}
                 </span>
@@ -579,7 +579,7 @@ export function ComputerView({
             </div>
             <div className="mt-3 flex h-12 items-center gap-2 rounded-2xl px-4 shadow-[inset_0_0_0_2px_var(--duet-violet)]">
               <input
-                id="openbot-secret"
+                id="flag-secret"
                 type="password"
                 value={secret}
                 onChange={(event) => setSecret(event.target.value)}

@@ -34,7 +34,7 @@ import { DEFAULT_MAX_ATTEMPTS } from "../work/queue";
 import type { TaskReportReader } from "./task-report";
 
 /*
- * The person's tasks: work OpenDuet does in the background, each in a conversation of its own, so
+ * The person's tasks: work Flag does in the background, each in a conversation of its own, so
  * Chat stays one thread. Chat shows a card that opens the task; the task page is its conversation,
  * where the person can reply to steer it; Tasks lists them.
  *
@@ -90,7 +90,7 @@ export type TaskRecord = {
   suggestionId: string | null;
   sourceApp: string | null;
   sourceLink: string | null;
-  /** The OpenDuet channel it was asked for in, or null for Everything. */
+  /** The Flag channel it was asked for in, or null for Everything. */
   fromChannelId: string | null;
   status: TaskStatus;
   /**
@@ -946,12 +946,12 @@ class TaskRefusedError extends Error {
 /** The + sheet's ask, with its title worked out when the person gave none. */
 async function readAsk(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json"))
-    throw new TaskRefusedError("Say what OpenDuet should do.");
+    throw new TaskRefusedError("Say what Flag should do.");
   const parsed = askSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success)
     throw new TaskRefusedError(
       parsed.error.issues.some((issue) => issue.path[0] === "instruction")
-        ? `Say what OpenDuet should do, in at most ${MAX_ASK} characters.`
+        ? `Say what Flag should do, in at most ${MAX_ASK} characters.`
         : "Choose one of your Bots.",
     );
   const { botId, instruction } = parsed.data;

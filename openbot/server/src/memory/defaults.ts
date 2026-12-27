@@ -35,7 +35,7 @@ import { memorySources } from "../db/schema/memory";
 import { proactiveSettings } from "../db/schema/proactive";
 import type { MemoryIngestion } from "./ingestion";
 
-/** How often background research runs when OpenBot switched it on, in minutes. */
+/** How often background research runs when Flag switched it on, in minutes. */
 export const DEFAULT_RESEARCH_INTERVAL_MINUTES = 240;
 /** The shortest gap between two adoption passes for one person and Bot in this process. */
 const MIN_INTERVAL_MS = 5 * 60_000;

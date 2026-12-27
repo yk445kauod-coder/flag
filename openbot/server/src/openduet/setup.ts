@@ -7,7 +7,7 @@ import type { ModelCheckOutcome } from "../model-availability-check";
 import type { BrokerProvider } from "../plugins/access";
 import type { AppAccessState, Unavailable } from "../plugins/app-access";
 import { GOOGLE_WORKSPACE } from "../plugins/catalogue";
-import type { RuntimeEntitlementResponse } from "../self-host-banner";
+import type { RuntimeEntitlementResponse } from "../intelligence-entitlement-check";
 
 /**
  * The setup checklist: one row for each thing this deployment depends on, and what it says about it.
@@ -30,15 +30,21 @@ import type { RuntimeEntitlementResponse } from "../self-host-banner";
  * at the provider, are the ones the server already makes at boot; "Check again" repeats them, at
  * most once every {@link RECHECK_INTERVAL_MS}.
  *
- * WHO READS IT DECIDES WHAT IT SAYS. An admin, and somebody trying OpenDuet alone on their own
+ * WHO READS IT DECIDES WHAT IT SAYS. An admin, and somebody trying Flag alone on their own
  * machine, is told how to fix each gap: the page to open, or the variable to set. Everybody else is
  * told whether it works and that their admin sets it up, and the response they receive carries no
  * variable name at all, so a member's browser never holds the deployment's configuration vocabulary.
  */
 
-/** The guides a fix links to. The repository is where the docs ship from. */
-const DOCS = "https://github.com/CopilotKit/OpenDuet/blob/main/openbot/docs";
-const QUICK_START = "https://github.com/CopilotKit/OpenDuet#quick-start";
+/**
+ * The guides a fix links to, served by this server from the `docs/` tree the image ships.
+ *
+ * A deployment that never reaches the internet still reaches its own instructions, the pages are
+ * the ones this build was tested with, and the person clicking is not sent to an address that
+ * belongs to somebody else.
+ */
+const DOCS = "/docs";
+const QUICK_START = `${DOCS}/README.md`;
 
 /** How long a "Check again" is answered from the last one, so a held button is not a flood. */
 export const RECHECK_INTERVAL_MS = 10_000;

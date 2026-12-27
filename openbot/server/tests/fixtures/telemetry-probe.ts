@@ -14,17 +14,14 @@ globalThis.fetch = (async (url: string | URL, options?: RequestInit) => {
 }) as typeof fetch;
 
 // The same order as the server: telemetry.ts before anything that imports the runtime.
-const { runtimeTelemetryProperties } = await import("../../src/telemetry");
+await import("../../src/telemetry");
 const { CopilotRuntime, createCopilotRuntimeHandler } = await import(
   "@copilotkit/runtime/v2"
 );
 
-const runtime = new CopilotRuntime({
-  agents: {},
-  telemetryProperties: runtimeTelemetryProperties(
-    process.env.PROBE_ACCESSIBILITY !== "off",
-  ),
-} as ConstructorParameters<typeof CopilotRuntime>[0]);
+const runtime = new CopilotRuntime({ agents: {} } as ConstructorParameters<
+  typeof CopilotRuntime
+>[0]);
 createCopilotRuntimeHandler({ runtime });
 // The instance event is sent after a resolved promise, not synchronously.
 await new Promise((resolve) => setTimeout(resolve, 100));

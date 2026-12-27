@@ -915,46 +915,13 @@ describe("deployment configuration", () => {
   });
 });
 
-describe("accessibility", () => {
-  test("is on when nothing is set", () => {
-    expect(loadConfig(baseEnvironment).accessibility).toBe(true);
-  });
-
-  test.each(["true", "1"])(
-    "is off on OPENBOT_ACCESSIBILITY_DISABLED=%p",
-    (value) => {
-      expect(
-        loadConfig({
-          ...baseEnvironment,
-          OPENBOT_ACCESSIBILITY_DISABLED: value,
-        }).accessibility,
-      ).toBe(false);
-    },
-  );
-
-  // Anything else is not a way of saying off. A deployment that typed something
-  // else has not opted out, and silently treating it as opt-out would be a
-  // setting that appears to work and does not.
-  test.each(["false", "no", "", "yes"])(
-    "stays on for OPENBOT_ACCESSIBILITY_DISABLED=%p",
-    (value) => {
-      expect(
-        loadConfig({
-          ...baseEnvironment,
-          OPENBOT_ACCESSIBILITY_DISABLED: value,
-        }).accessibility,
-      ).toBe(true);
-    },
-  );
-});
-
 /**
  * Whether a Bot may answer with an interface it wrote itself.
  *
- * Same shape as accessibility above, and tested to the same bar for the same reason: the off switch
- * has a second reader. It is projected on /api/capabilities so the browser stops offering the tool
- * too, so a value that silently failed to mean "off" would leave Bots generating interfaces nothing
- * renders rather than merely leaving a capability on.
+ * Tested to the same bar as every other switch here: the off switch has a second reader. It is
+ * projected on /api/capabilities so the browser stops offering the tool too, so a value that
+ * silently failed to mean "off" would leave Bots generating interfaces nothing renders rather than
+ * merely leaving a capability on.
  */
 describe("generated interfaces", () => {
   test("are on when nothing is set", () => {
@@ -995,32 +962,6 @@ describe("generated interfaces", () => {
       }).generativeUi,
     ).toBe(true);
   });
-});
-
-describe("the self-host banner", () => {
-  test("is on when nothing is set", () => {
-    expect(loadConfig(baseEnvironment).selfHostBanner).toBe(true);
-  });
-
-  test.each(["false", "0"])(
-    "is off for OPENBOT_SELF_HOST_BANNER=%p",
-    (value) => {
-      expect(
-        loadConfig({ ...baseEnvironment, OPENBOT_SELF_HOST_BANNER: value })
-          .selfHostBanner,
-      ).toBe(false);
-    },
-  );
-
-  test.each(["true", "1", "", "no"])(
-    "stays on for OPENBOT_SELF_HOST_BANNER=%p",
-    (value) => {
-      expect(
-        loadConfig({ ...baseEnvironment, OPENBOT_SELF_HOST_BANNER: value })
-          .selfHostBanner,
-      ).toBe(true);
-    },
-  );
 });
 
 describe("automatic Learning container assignment", () => {

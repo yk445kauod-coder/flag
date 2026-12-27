@@ -87,13 +87,13 @@ export type ChannelSummary = AgentChannel & {
   /** When the caller last had this channel open, or null for never. The caller's, only. */
   lastReadAt: Date | null;
   /**
-   * The OpenDuet task this conversation belongs to, or null for an ordinary one. A task works in a
+   * The Flag task this conversation belongs to, or null for an ordinary one. A task works in a
    * conversation of its own (openduet/task-store.ts); the app keeps those out of Chat and the menu
    * and lists them under Tasks instead.
    */
   taskId: string | null;
   /**
-   * Whether this conversation is one of the person's OpenDuet channels, with a look of its own
+   * Whether this conversation is one of the person's Flag channels, with a look of its own
    * (openduet/channels.ts). Chat and `direct` leave those out, as they leave out a task's: a channel
    * the person talked in last must not become their conversation with the Bot.
    */
@@ -105,7 +105,7 @@ const TASK_OF_CHANNEL = sql<
   string | null
 >`(select ${openduetTasks.id} from ${openduetTasks} where ${openduetTasks.channelId} = ${channels.id})`;
 
-/** Whether a channel has an OpenDuet look, which makes it a channel rather than Chat. */
+/** Whether a channel has an Flag look, which makes it a channel rather than Chat. */
 const IS_OPENDUET_CHANNEL = sql<boolean>`exists (select 1 from ${openduetChannels} where ${openduetChannels.channelId} = ${channels.id})`;
 
 /** What a client that ran an agent reports back about the message it just saw. */
@@ -536,7 +536,7 @@ export function createChannelStore(
                  * would turn into whichever task ran last.
                  */
                 sql`${TASK_OF_CHANNEL} is null`,
-                // Nor one of the person's OpenDuet channels, for the same reason: a channel is a
+                // Nor one of the person's Flag channels, for the same reason: a channel is a
                 // workstream of its own, and the answer to a hop belongs in their one thread.
                 sql`not ${IS_OPENDUET_CHANNEL}`,
               ),

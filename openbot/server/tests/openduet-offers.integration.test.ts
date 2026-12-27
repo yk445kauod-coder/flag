@@ -53,7 +53,7 @@ beforeAll(async () => {
   ]);
   await database
     .insert(agents)
-    .values({ id: bot, name: "OpenDuet", type: "built_in", configuration: {} });
+    .values({ id: bot, name: "Flag", type: "built_in", configuration: {} });
   for (const [person, title] of [
     [owner, "Send Priya replacement mugs today"],
     [other, "Pay the studio rent"],

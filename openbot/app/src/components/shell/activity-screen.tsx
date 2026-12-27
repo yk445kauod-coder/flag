@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * The rows Tasks draws for the product's own Bot's work: what is under Working and Resolved on
- * Active, and Coming up on Up next, read from the ledgers OpenBot already keeps. This was the
+ * Active, and Coming up on Up next, read from the ledgers Flag already keeps. This was the
  * Activity tab; its "Handled for you" list is part of Resolved now, and the tab is Pages.
  */
 
@@ -116,7 +116,7 @@ export function upcomingRow(item: ActivityItem): ActivityRow {
 
 /**
  * What the product's own Bot finished for the person, newest first: its routines, follow-ups and
- * delegated work from the ledgers OpenBot keeps. Tasks lists them under Resolved. The actions the
+ * delegated work from the ledgers Flag keeps. Tasks lists them under Resolved. The actions the
  * person answered are not among them: a receipt is not finished work, and the conversation shows
  * the action that ran.
  */

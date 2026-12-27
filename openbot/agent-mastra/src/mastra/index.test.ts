@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildOpenBotInstructions, openbotBaseInstructions } from "./index";
+import { buildFlagInstructions, openbotBaseInstructions } from "./index";
 
 type ModelCase = {
   name: string;
@@ -170,21 +170,21 @@ async function providerStartup(botProvider: string) {
   return { exitCode, stderr };
 }
 
-describe("OpenBot Mastra receiver instructions", () => {
+describe("Flag Mastra receiver instructions", () => {
   test("delivers the learned catalog after the standing role and tool guidance", () => {
     expect(
-      buildOpenBotInstructions({
+      buildFlagInstructions({
         requestContext: requestContextWith([
           {
-            description: "OpenBot learned skills",
+            description: "Flag learned skills",
             value: "Published skill: refunds",
           },
           {
-            description: "OpenBot signed run assertion",
+            description: "Flag signed run assertion",
             value: "secret-assertion",
           },
           {
-            description: "OpenBot standing role",
+            description: "Flag standing role",
             value: "Follow company policy.",
           },
         ]),
@@ -197,19 +197,19 @@ describe("OpenBot Mastra receiver instructions", () => {
       ].join("\n\n"),
     );
   });
-  test("adds model-visible OpenBot role context in receiver order", () => {
-    const instructions = buildOpenBotInstructions({
+  test("adds model-visible Flag role context in receiver order", () => {
+    const instructions = buildFlagInstructions({
       requestContext: requestContextWith([
         {
-          description: "OpenBot granted tools guidance",
+          description: "Flag granted tools guidance",
           value: "Use only the granted Slack tool.",
         },
         {
-          description: "OpenBot standing role",
+          description: "Flag standing role",
           value: "Use MODEL_BOUNDARY_MANAGED_ROLE in the answer.",
         },
         {
-          description: "OpenBot Bot id",
+          description: "Flag Bot id",
           value: "packaged-mastra-managed",
         },
       ]),
@@ -225,16 +225,16 @@ describe("OpenBot Mastra receiver instructions", () => {
   });
 
   test("keeps ordinary Mastra calls on the base receiver instruction", () => {
-    expect(buildOpenBotInstructions()).toBe(openbotBaseInstructions);
+    expect(buildFlagInstructions()).toBe(openbotBaseInstructions);
     expect(
-      buildOpenBotInstructions({
+      buildFlagInstructions({
         requestContext: requestContextWith("not ag-ui context entries"),
       }),
     ).toBe(openbotBaseInstructions);
   });
 });
 
-describe("OpenBot Mastra model configuration", () => {
+describe("Flag Mastra model configuration", () => {
   const modelCases: ModelCase[] = [
     { name: "absent", expected: "gpt-4o-mini" },
     { name: "empty", value: "", expected: "gpt-4o-mini" },
@@ -257,7 +257,7 @@ describe("OpenBot Mastra model configuration", () => {
  * A provider this Bot cannot answer for is refused before it can fall into the OpenAI branch and
  * quietly answer with somebody else's model.
  */
-describe("OpenBot Mastra provider configuration", () => {
+describe("Flag Mastra provider configuration", () => {
   test("refuses a provider it loads no module for", async () => {
     const { exitCode, stderr } = await providerStartup("google");
 
@@ -273,7 +273,7 @@ describe("OpenBot Mastra provider configuration", () => {
   });
 });
 
-describe("OpenBot Mastra listen port configuration", () => {
+describe("Flag Mastra listen port configuration", () => {
   const validPortCases: PortCase[] = [
     { name: "absent", expected: 4213 },
     { name: "empty", value: "", expected: 4213 },
@@ -318,7 +318,7 @@ describe("OpenBot Mastra listen port configuration", () => {
   }
 });
 
-describe("OpenBot Mastra provider requests", () => {
+describe("Flag Mastra provider requests", () => {
   const choices: {
     provider: string;
     base: string;

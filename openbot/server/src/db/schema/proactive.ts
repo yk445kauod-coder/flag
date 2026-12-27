@@ -18,7 +18,7 @@ import { agents, channels, users } from "./core";
 /**
  * Background research by one of a person's Bots.
  *
- * On by default: OpenBot writes the row when a person first talks to the Bot in a conversation with
+ * On by default: Flag writes the row when a person first talks to the Bot in a conversation with
  * it alone (memory/defaults.ts), and never again once they turn it off (`enabled = false`) or remove
  * it (`default_opt_outs`). Bounded by `interval_minutes` (fifteen minutes to a day) so a Bot never
  * reads a person's apps more often than they chose. The run lands in its own thread, not
@@ -93,7 +93,7 @@ export const proactiveSuggestions = pgTable(
     sourceRef: text("source_ref"),
     sourceLink: text("source_link"),
     /**
-     * The OpenDuet channel the person asked for this card in, through `add_tasks`, or null. Carried
+     * The Flag channel the person asked for this card in, through `add_tasks`, or null. Carried
      * until Start makes it a task, which takes it as its own `from_channel_id`, so the task wears
      * the channel's colour too. Research's own cards are never asked for in a channel.
      */

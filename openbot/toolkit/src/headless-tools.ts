@@ -13,7 +13,7 @@ import { Observable, type Subscription } from "rxjs";
 import { withApprovalContext } from "./continuation";
 import type { AuditInitiator } from "./initiator";
 
-/** Client tools supplied by OpenBot when the caller has no browser. */
+/** Client tools supplied by Flag when the caller has no browser. */
 export type HeadlessTool = {
   definition: Tool;
   /**

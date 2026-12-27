@@ -35,7 +35,7 @@ export type LearningOverview = {
 };
 
 /**
- * The container OpenBot assigns on its own when nobody has chosen one.
+ * The container Flag assigns on its own when nobody has chosen one.
  *
  * The same ID `scripts/setup-learning.ts` creates, so a project set up by that helper, by hand in
  * Intelligence, or by `copilotkit learning containers create --id openbot` is found the same way.

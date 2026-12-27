@@ -1322,7 +1322,7 @@ if (import.meta.main) {
   console.log(
     [
       `Fake Google on ${fake.url}, signed in as ${FAKE_ACCOUNT}.`,
-      `Point OpenBot at it with OPENDUET_FAKE_GOOGLE_URL=${fake.url} in openbot/.env.`,
+      `Point Flag at it with OPENDUET_FAKE_GOOGLE_URL=${fake.url} in openbot/.env.`,
       `See what was sent: curl ${fake.url}/__fake/sent`,
       `Deliver new mail: curl -X POST ${fake.url}/__fake/deliver -H 'content-type: application/json' -d '{"from":"…","subject":"…","body":"…"}'`,
       `Start over: curl -X POST ${fake.url}/__fake/reset`,

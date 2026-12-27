@@ -36,13 +36,13 @@ function automaticMessage(
     automatic.state === "assigned" &&
     settings.defaultTarget?.containerId === automatic.containerId
   )
-    return `${appConfig.brand.productName} assigned this Intelligence project's "${automatic.containerId}" container automatically. You can change it here.`;
+    return `${appConfig.brand.productName} assigned this Flag Cloud project's "${automatic.containerId}" container automatically. You can change it here.`;
   if (automatic.state === "absent")
-    return `This Intelligence project has no "${automatic.containerId}" Learning container yet. Nothing is collected.`;
+    return `This Flag Cloud project has no "${automatic.containerId}" Learning container yet. Nothing is collected.`;
   if (automatic.state === "not_entitled")
-    return "This Intelligence project's plan doesn't include Learning. No container was assigned.";
+    return "This Flag Cloud project's plan doesn't include Learning. No container was assigned.";
   if (automatic.state === "unavailable")
-    return `Couldn't reach Intelligence to find this project's Learning container. ${appConfig.brand.productName} will try again.`;
+    return `Couldn't reach Flag Cloud to find this project's Learning container. ${appConfig.brand.productName} will try again.`;
   return undefined;
 }
 
@@ -410,7 +410,7 @@ export function LearningPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Manage Learning in Intelligence
+                  Manage Learning in Flag Cloud
                 </a>
                 {snapshot.links.candidates && (
                   <a
@@ -481,11 +481,11 @@ export function LearningPage() {
             Refresh status
           </Button>
           <p className="text-muted-foreground text-sm">
-            Managing Learning needs your Intelligence account and project
+            Managing Learning needs your Flag Cloud account and project
             access. {appConfig.brand.productName} keeps project credentials on
             the server. Turning Learning off here keeps settings and
-            conversation assignments. Schedules and publishing stay in
-            Intelligence.
+            conversation assignments. Schedules and publishing stay in Flag
+            Cloud.
           </p>
         </div>
       </PageSection>

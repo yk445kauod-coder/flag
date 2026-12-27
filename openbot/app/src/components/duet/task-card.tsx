@@ -13,7 +13,7 @@ import { CardRow, DuetCard, OutcomePill, type PillTone } from "./kit";
 import { SafeSvg } from "./page-rich-block";
 
 /*
- * A task OpenDuet is working on, as one compact row: what it is, where it stands, and a chevron that
+ * A task Flag is working on, as one compact row: what it is, where it stands, and a chevron that
  * opens it. It sits under the Bot's "On it" in Chat; Tasks draws its own rows (tasks-active.tsx).
  * The caller supplies the link.
  *

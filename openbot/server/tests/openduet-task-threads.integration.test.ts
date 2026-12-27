@@ -313,7 +313,7 @@ beforeAll(async () => {
   ]);
   bot = (
     await profileStore.create(owner, {
-      name: "OpenDuet",
+      name: "Flag",
       title: "Your proactive assistant",
       roleDescription: "Works for one person.",
       visibility: "private",
@@ -2080,7 +2080,7 @@ describe("a task whose turn fails", () => {
         }),
     });
     await expect(engine.again(owner.id, task.id)).rejects.toThrow(
-      "OpenDuet is already running this again.",
+      "Flag is already running this again.",
     );
     const turns = await database
       .select()
@@ -2346,7 +2346,7 @@ describe("the + on Tasks", () => {
     const empty = await post("/", { botId: bot, instruction: "   " });
     expect(empty.status).toBe(400);
     expect(((await empty.json()) as { error: string }).error).toContain(
-      "Say what OpenDuet should do",
+      "Say what Flag should do",
     );
     const noBot = await post("/up-next", { instruction: "Do a thing" });
     expect(noBot.status).toBe(400);

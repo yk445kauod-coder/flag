@@ -133,7 +133,7 @@ export function ConversationView({
   inShell?: boolean;
   /** Saved decisions let the activity pill stop naming a refused call before its result arrives. */
   approvals?: readonly ApprovalRequest[];
-  /** The composer's empty-state text, e.g. "Message OpenDuet". */
+  /** The composer's empty-state text, e.g. "Message Flag". */
   placeholder?: string;
   /** Drawn above the first message; see `ChatTranscript`. */
   lead?: ReactNode;

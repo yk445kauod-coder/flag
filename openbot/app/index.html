@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>flag</title>
+    <title>Flag</title>
     <meta
       name="description"
-      content="flag — your own AI coworkers, on your own machine. Made by Egytronic."
+      content="Flag — your own AI coworkers, on your own machine. Made by Egytronic."
     />
     <meta name="theme-color" content="#f4f0e7" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- What scripts/start.sh looks for to tell this app from anything else on the port; the title is the product's name and changes with it. -->
-    <meta name="openbot" content="app" />
+    <meta name="flag" content="app" />
     <!-- Sets the theme before the first paint. Must stay inline and classic: `defer` or `type="module"` runs too late. -->
     <!-- The rule in src/lib/theme.ts (parseThemePreference, then resolveTheme): the person's choice, else the phone's setting. -->
     <script>
@@ -19,8 +19,11 @@
         let choice = null;
         // localStorage throws in some privacy modes; the phone's setting still applies.
         try {
-          choice = window.localStorage.getItem("openduet-theme");
-          if (choice === null && window.localStorage.getItem("openbot-theme") === "dark") choice = "dark";
+          choice = window.localStorage.getItem("flag-theme");
+          // Earlier builds wrote "light" on every load, so only "dark" there was a real choice.
+          for (const key of ["openduet-theme", "openbot-theme"]) {
+            if (choice === null && window.localStorage.getItem(key) === "dark") choice = "dark";
+          }
         } catch {}
         const dark =
           choice === "dark" ||

@@ -58,7 +58,7 @@ const seeds: Seed[] = readFileSync(
 let fake: FakeGoogle;
 let connection: { url: string; token: string };
 
-/** Consent and redeem the code with PKCE, as OpenBot's connection flow does. */
+/** Consent and redeem the code with PKCE, as Flag's connection flow does. */
 async function signIn(base: string): Promise<{
   access_token: string;
   refresh_token: string;
@@ -254,11 +254,11 @@ describe("the fake's own OAuth", () => {
 });
 
 /*
- * The override and the fake together, through OpenBot's own OAuth code: the consent URL it builds,
+ * The override and the fake together, through Flag's own OAuth code: the consent URL it builds,
  * the code redemption and the refresh it does on every call. If the override moved the API host and
- * not the token endpoint, or the fake answered a shape OpenBot does not read, this is where it shows.
+ * not the token endpoint, or the fake answered a shape Flag does not read, this is where it shows.
  */
-describe("OpenBot's own connection flow, pointed at the fake by the override", () => {
+describe("Flag's own connection flow, pointed at the fake by the override", () => {
   test("consents, redeems, refreshes and calls, all at the fake", async () => {
     const workspace = catalogueFor(
       { OPENDUET_FAKE_GOOGLE_URL: fake.url, NODE_ENV: "development" },
@@ -297,7 +297,7 @@ describe("OpenBot's own connection flow, pointed at the fake by the override", (
       redirectUri,
       verifier,
     });
-    if (!grant) throw new Error("the fake refused OpenBot's code redemption");
+    if (!grant) throw new Error("the fake refused Flag's code redemption");
     expect(grant.scope.split(" ").sort()).toEqual(
       [...workspace.auth.scopes].sort(),
     );

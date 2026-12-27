@@ -48,7 +48,7 @@ export function mountDesktopConnectionFailure<T extends Env>(
  */
 export function isModelAuthenticationError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
-  if (error.name === "OpenBotModelAuthenticationError") return true;
+  if (error.name === "FlagModelAuthenticationError") return true;
   if (
     error.name === "AI_APICallError" &&
     "statusCode" in error &&

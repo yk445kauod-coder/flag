@@ -188,11 +188,11 @@ function MemoryRow({
     enabled?: boolean;
     reviewState?: "confirmed";
   }) => save.mutate({ id: memory.id, input });
-  // Intelligence keeps only the words of a memory it holds for this person, so it can be edited or
+  // A memory held by the hosted agent platform keeps only its words, so it can be edited or
   // forgotten here but not paused or reviewed.
   const heldByIntelligence = memory.formedBy === "intelligence";
   const status = heldByIntelligence
-    ? "Kept in Intelligence"
+    ? "Kept in Flag Cloud"
     : !memory.enabled
       ? "Turned off"
       : memory.formedBy === "bot"

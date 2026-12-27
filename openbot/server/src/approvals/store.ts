@@ -22,7 +22,7 @@ import {
 
 const TEAM = "team";
 /*
- * OpenDuet starts with auto-review on: a reviewer checks each action that changes something and asks
+ * Flag starts with auto-review on: a reviewer checks each action that changes something and asks
  * the person before the consequential ones (a message out, a payment, a signature, a deletion),
  * which is the promise the product makes. "Ask before every change" stays off, because on a Bot's
  * own computer every click and keystroke is a change, and a person asked about all of them stops

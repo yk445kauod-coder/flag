@@ -76,7 +76,7 @@ describe("serving port configuration", () => {
       expect(result.stdout).toContain(
         'PORT_PROBE:{"port":3010,"target":"http://127.0.0.1:3001/api/port-check"}',
       );
-      expect(result.stdout).toContain("OpenBot app on http://127.0.0.1:3010");
+      expect(result.stdout).toContain("Flag app on http://127.0.0.1:3010");
     },
   );
 
@@ -107,7 +107,7 @@ describe("serving port configuration", () => {
           `${name} must be a whole number from 1 to 65535`,
         );
         expect(result.stdout).not.toContain("PORT_PROBE:");
-        expect(result.stdout).not.toContain("OpenBot app on");
+        expect(result.stdout).not.toContain("Flag app on");
       },
     );
   }
@@ -172,7 +172,7 @@ describe("serving addresses", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('HOST_PROBE:["127.0.0.1","::1"]');
     expect(result.stdout).toContain(
-      "OpenBot app on http://127.0.0.1:3010 and http://[::1]:3010",
+      "Flag app on http://127.0.0.1:3010 and http://[::1]:3010",
     );
   });
 
@@ -180,7 +180,7 @@ describe("serving addresses", () => {
     const result = await probeServingHosts({ OPENBOT_HOST: "0.0.0.0" });
     expect(result.stdout).toContain('HOST_PROBE:["*"]');
     expect(result.stdout).toContain(
-      "OpenBot app on every interface on port 3010",
+      "Flag app on every interface on port 3010",
     );
   });
 });
@@ -190,7 +190,7 @@ describe("serving addresses", () => {
  *
  * The failure that made this necessary: `vite preview` under `bun --bun` dies on the first proxied
  * call with `TypeError: socket.destroySoon is not a function`, so the app served its page, exited,
- * and the shell's window went on saying "OpenBot is running" with nothing listening.
+ * and the shell's window went on saying "Flag is running" with nothing listening.
  */
 describe("what answers a request", () => {
   test("the server answers its own prefix, and nothing near it", () => {

@@ -276,7 +276,7 @@ describe("channel activity", () => {
         lastReadAt: null,
         // An ordinary conversation, not an OpenDuet task's own.
         taskId: null,
-        // Nor one of the person's OpenDuet channels.
+        // Nor one of the person's Flag channels.
         openduetChannel: false,
       },
     ]);

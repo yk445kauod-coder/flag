@@ -106,7 +106,7 @@ const store = createPluginStore({
     ),
 });
 
-/** Consent and redeem a code with PKCE, as OpenBot's connect flow does, for a real refresh token. */
+/** Consent and redeem a code with PKCE, as Flag's connect flow does, for a real refresh token. */
 async function signIn(): Promise<string> {
   const verifier = randomBytes(32).toString("base64url");
   const consent = new URL(`${fake.url}/o/oauth2/v2/auth`);

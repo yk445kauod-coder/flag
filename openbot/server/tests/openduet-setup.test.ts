@@ -31,7 +31,7 @@ import { testEnvironment } from "./support/environment";
  * sets it up, and no response ever carries a secret, whoever asks.
  */
 
-const PRODUCT = "OpenDuet";
+const PRODUCT = "Flag";
 
 const READY: SetupFacts = {
   intelligence: { state: "ready" },
@@ -123,11 +123,11 @@ describe("setup rows", () => {
 
     const model = row(rows, "model");
     expect(model.ready).toBe(false);
-    expect(model.detail).toBe("Without a model key, OpenDuet can't answer.");
+    expect(model.detail).toBe("Without a model key, Flag can't answer.");
     expect(model.fix).toEqual({
       kind: "env",
       names: ["OPENAI_API_KEY"],
-      docsUrl: "https://github.com/CopilotKit/OpenDuet#quick-start",
+      docsUrl: "/docs/README.md",
       page: { label: "Credentials", path: "/admin/credentials" },
     });
 
@@ -212,7 +212,7 @@ describe("setup rows", () => {
     expect(row(connectable, "gmail")).toMatchObject({
       scope: "person",
       ready: false,
-      detail: "Without it, OpenDuet can't read your mail or calendar.",
+      detail: "Without it, Flag can't read your mail or calendar.",
       fix: { kind: "connect", serverId: "google-workspace" },
     });
 
@@ -239,7 +239,7 @@ describe("setup rows", () => {
     );
     expect(row(key, "model").status).toBe("needs_setup");
     expect(row(key, "model").detail).toBe(
-      "OpenAI refused the model key, so OpenDuet can't answer.",
+      "OpenAI refused the model key, so Flag can't answer.",
     );
 
     const model = setupRows(
@@ -247,7 +247,7 @@ describe("setup rows", () => {
       { productName: PRODUCT, audience: "admin" },
     );
     expect(row(model, "model").detail).toBe(
-      "The model key can't use gpt-5.6-terra, so OpenDuet can't answer.",
+      "The model key can't use gpt-5.6-terra, so Flag can't answer.",
     );
   });
 
@@ -269,7 +269,7 @@ describe("setup rows", () => {
     );
     expect(row(custom, "model")).toMatchObject({
       status: "not_checked",
-      detail: "Key set. It uses a custom endpoint, which OpenDuet can't check.",
+      detail: "Key set. It uses a custom endpoint, which Flag can't check.",
     });
 
     const member = setupRows(
@@ -315,7 +315,7 @@ describe("setup rows", () => {
     expect(row(rows, "intelligence")).toMatchObject({
       status: "needs_setup",
       detail:
-        "OpenDuet couldn't reach its agent runtime, so conversations and memory may fail. Check again in a moment, or check its address and key.",
+        "Flag couldn't reach its agent runtime, so conversations and memory may fail. Check again in a moment, or check its address and key.",
       fix: {
         kind: "env",
         names: [
@@ -366,7 +366,7 @@ describe("setup rows", () => {
       { productName: PRODUCT, audience: "admin" },
     );
     expect(row(admin, "gmail")).toMatchObject({
-      detail: "OpenDuet hasn't been given Gmail and Calendar yet.",
+      detail: "Flag hasn't been given Gmail and Calendar yet.",
       fix: {
         kind: "page",
         path: "/admin/plugins/google-workspace/bots/openduet",
@@ -379,7 +379,7 @@ describe("setup rows", () => {
     );
     expect(row(member, "gmail")).toMatchObject({
       detail:
-        "OpenDuet hasn't been given Gmail and Calendar yet. Your admin has to give it.",
+        "Flag hasn't been given Gmail and Calendar yet. Your admin has to give it.",
       fix: null,
     });
   });
@@ -818,7 +818,7 @@ describe("GET /api/openduet/setup", () => {
     expect(app.counts.checks).toBe(1);
     expect(row(after.checklist.rows, "model")).toMatchObject({
       status: "needs_setup",
-      detail: "OpenAI refused the model key, so OpenDuet can't answer.",
+      detail: "OpenAI refused the model key, so Flag can't answer.",
     });
 
     // A second press inside the interval is answered from the first, with no second call out.
@@ -888,7 +888,7 @@ describe("GET /api/openduet/setup", () => {
     );
     expect(row(checklist.rows, "model")).toMatchObject({
       ready: false,
-      detail: "OpenAI refused the model key, so OpenDuet can't answer.",
+      detail: "OpenAI refused the model key, so Flag can't answer.",
     });
   });
 

@@ -36,7 +36,7 @@ import {
 
 export const MANAGED_API = "https://api.intelligence.copilotkit.ai";
 const CONTAINER_ID = "openbot";
-const CONTAINER_NAME = "OpenBot";
+const CONTAINER_NAME = "Flag";
 const SERVICE_TOKEN_HEADER = "x-copilotkit-ei-service-token";
 
 export type CliResult = { exitCode: number; stdout: string };
@@ -73,7 +73,7 @@ export function json(text: string): Record<string, unknown> {
     if (object(value)) return value;
   } catch {}
   throw new Error(
-    "CopilotKit returned an invalid setup response. No Learning assignment was saved.",
+    "The agent runtime returned an invalid setup response. No Learning assignment was saved.",
   );
 }
 
@@ -83,7 +83,7 @@ export function intelligenceApiOrigin(value: string): string {
   try {
     url = new URL(value);
   } catch {
-    throw new Error("Enter the Intelligence API origin as a complete URL.");
+    throw new Error("Enter the Flag Cloud API origin as a complete URL.");
   }
   if (
     url.username ||
@@ -98,7 +98,7 @@ export function intelligenceApiOrigin(value: string): string {
       ))
   ) {
     throw new Error(
-      "Use an HTTPS Intelligence API origin, or HTTP on localhost for local development. Paths and embedded credentials are not supported.",
+      "Use an HTTPS Flag Cloud API origin, or HTTP on localhost for local development. Paths and embedded credentials are not supported.",
     );
   }
   return url.origin;
@@ -200,7 +200,7 @@ export function verifiedContainer(
     String(value.container.projectId) !== projectId
   ) {
     throw new Error(
-      "The openbot container could not be verified in the selected project. Check Learning access in Intelligence, then run this helper again.",
+      "The openbot container could not be verified in the selected project. Check Learning access in Flag Cloud, then run this helper again.",
     );
   }
 }
@@ -217,7 +217,7 @@ export function containerMissing(found: Record<string, unknown>) {
 }
 
 export const CREATE_IN_INTELLIGENCE =
-  'or create a Learning container with ID "openbot" in that project in Intelligence. OpenBot assigns it as the default on its next start.';
+  'or create a Learning container with ID "openbot" in that project in Flag Cloud. Flag assigns it as the default on its next start.';
 
 /**
  * Exactly what an operator runs when nothing here could create the container. One sentence set,
@@ -225,10 +225,10 @@ export const CREATE_IN_INTELLIGENCE =
  */
 export function learningSetupInstructions(apiUrl: string): string {
   const create =
-    'Or create a Learning container with ID "openbot" in this project in Intelligence. OpenBot assigns it within ten minutes either way.';
+    'Or create a Learning container with ID "openbot" in this project in Flag Cloud. Flag assigns it within ten minutes either way.';
   return apiUrl === MANAGED_API
-    ? `Sign in once with npx --yes copilotkit@latest login, then run bun scripts/setup-learning.ts from the OpenBot checkout (bun run start does this too). On Kubernetes, put that login in a Secret and name it in config.learning.setup.cliLoginSecret; the chart's setup Job creates the container. ${create}`
-    : `Run bun scripts/setup-learning.ts from the OpenBot checkout and sign in to Intelligence in the browser it opens. On a CopilotKit local evaluation install, set INTELLIGENCE_SERVICE_TOKEN and INTELLIGENCE_PROJECT_ID instead and OpenBot creates it by itself. ${create}`;
+    ? `Sign in once with npx --yes copilotkit@latest login, then run bun scripts/setup-learning.ts from the Flag checkout (bun run start does this too). On Kubernetes, put that login in a Secret and name it in config.learning.setup.cliLoginSecret; the chart's setup Job creates the container. ${create}`
+    : `Run bun scripts/setup-learning.ts from the Flag checkout and sign in to Flag Cloud in the browser it opens. On a local evaluation install of the runtime, set INTELLIGENCE_SERVICE_TOKEN and INTELLIGENCE_PROJECT_ID instead and Flag creates it by itself. ${create}`;
 }
 
 /** Create the container with a service token. Intelligence admits one only on local evaluation. */
@@ -261,7 +261,7 @@ async function createWithServiceToken(input: {
     )
       return "created";
     throw new Error(
-      "Intelligence answered the service token's container request with something other than the openbot container. Nothing was assigned.",
+      "Flag Cloud answered the service token's container request with something other than the openbot container. Nothing was assigned.",
     );
   }
   if (
@@ -273,10 +273,10 @@ async function createWithServiceToken(input: {
     return "present";
   if (response.status === 401 || response.status === 403)
     throw new Error(
-      "Intelligence refused the service token for Learning. Service tokens create Learning containers only on a CopilotKit local evaluation install; anywhere else, sign in instead (bun scripts/setup-learning.ts).",
+      "Flag Cloud refused the service token for Learning. Service tokens create Learning containers only on a local evaluation install; anywhere else, sign in instead (bun scripts/setup-learning.ts).",
     );
   throw new Error(
-    `Intelligence could not create the openbot Learning container with the service token (HTTP ${response.status}). Nothing was assigned.`,
+    `Flag Cloud could not create the openbot Learning container with the service token (HTTP ${response.status}). Nothing was assigned.`,
   );
 }
 
@@ -423,12 +423,12 @@ export async function ensureLearningContainer(input: {
   if (found === "present") return "present";
   if (found === "not_entitled") {
     throw new Error(
-      "This Intelligence project's plan does not include Learning. Nothing was created.",
+      "This Flag Cloud project's plan does not include Learning. Nothing was created.",
     );
   }
   if (found === "unavailable") {
     throw new Error(
-      "Intelligence could not be asked about the openbot Learning container with the configured runtime key. Check INTELLIGENCE_API_URL and INTELLIGENCE_API_KEY, then run this helper again.",
+      "Flag Cloud could not be asked about the openbot Learning container with the configured runtime key. Check INTELLIGENCE_API_URL and INTELLIGENCE_API_KEY, then run this helper again.",
     );
   }
   let reused = false;
@@ -475,7 +475,7 @@ export async function ensureLearningContainer(input: {
           : undefined;
       if (!confirmed) {
         throw new Error(
-          `The CopilotKit CLI's selected project could not be confirmed as the one this runtime key belongs to, so nothing was created. Select the key's project in the CLI, ${CREATE_IN_INTELLIGENCE}`,
+          `The CLI's selected project could not be confirmed as the one this runtime key belongs to, so nothing was created. Select the key's project in the CLI, ${CREATE_IN_INTELLIGENCE}`,
         );
       }
       reused = await getOrCreate(run, input.directory, projectId);
@@ -491,7 +491,7 @@ export async function ensureLearningContainer(input: {
         if (!listing) {
           if (input.nonInteractive) return "skipped";
           throw new Error(
-            `This runtime key's Intelligence project has no openbot Learning container, and no CopilotKit CLI login is here to create one with. Sign in with npx --yes copilotkit@latest login and run this helper again, ${CREATE_IN_INTELLIGENCE}`,
+            `The Flag Cloud project this runtime key belongs to has no openbot Learning container, and no CLI login is here to create one with. Sign in with npx --yes copilotkit@latest login and run this helper again, ${CREATE_IN_INTELLIGENCE}`,
           );
         }
         const project = owner
@@ -499,7 +499,7 @@ export async function ensureLearningContainer(input: {
           : undefined;
         if (!project) {
           throw new Error(
-            `None of the projects this CopilotKit CLI login can see could be confirmed as the one this runtime key belongs to, so nothing was created. Sign in to the key's organization with npx --yes copilotkit@latest login, ${CREATE_IN_INTELLIGENCE}`,
+            `None of the projects this CLI login can see could be confirmed as the one this runtime key belongs to, so nothing was created. Sign in to the key's organization with npx --yes copilotkit@latest login, ${CREATE_IN_INTELLIGENCE}`,
           );
         }
         await mkdir(join(scratch, ".copilotkit"));
@@ -522,7 +522,7 @@ export async function ensureLearningContainer(input: {
     throw new Error(
       reused
         ? "The openbot container exists in the project that was used, but this runtime key cannot see it, so the key belongs to another project. Nothing was assigned."
-        : "Created an openbot container, but this runtime key still cannot see it, so it is in another project. Nothing was assigned; remove that container in Intelligence if it is not wanted.",
+        : "Created an openbot container, but this runtime key still cannot see it, so it is in another project. Nothing was assigned; remove that container in Flag Cloud if it is not wanted.",
     );
   }
   return reused ? "present" : "created";
@@ -558,7 +558,7 @@ async function jobMain() {
   console.log(
     result === "skipped"
       ? `Automatic Learning: no credential here could create the openbot container. ${learningSetupInstructions(apiUrl)}`
-      : `Automatic Learning: the openbot container is ${result === "created" ? "created" : "present"}; OpenBot assigns it as the default unless Admin → Automatic Learning has a saved setting.`,
+      : `Automatic Learning: the openbot container is ${result === "created" ? "created" : "present"}; Flag assigns it as the default unless Admin → Automatic Learning has a saved setting.`,
   );
 }
 

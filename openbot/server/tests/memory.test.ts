@@ -8,7 +8,7 @@ import {
 } from "../src/memory/ingestion";
 import { createMemoryRoutes } from "../src/memory/routes";
 import type { MemoryStore } from "../src/memory/store";
-import { memoryTools } from "../src/memory/tools";
+import { latestPersonText, memoryTools } from "../src/memory/tools";
 import {
   parseMemoryInput,
   parseMemoryPatch,
@@ -161,4 +161,24 @@ test("a source sync a connector's policy refuses answers 400 with the reason, no
   });
   expect(response.status).toBe(400);
   expect(await response.json()).toEqual({ error: "Tool refused by policy." });
+});
+
+test("recall is asked the turn's own question, not an empty string", () => {
+  const messages = [
+    { id: "1", role: "system", content: "You are Flag." },
+    { id: "2", role: "user", content: "what did I say about the marathon" },
+    { id: "3", role: "assistant", content: "You said Sundays." },
+    { id: "4", role: "user", content: "and about coffee?" },
+  ] as unknown as Parameters<typeof latestPersonText>[0];
+  expect(latestPersonText(messages)).toBe("and about coffee?");
+
+  const parts = [
+    { id: "1", role: "user", content: [{ type: "text", text: "espresso" }] },
+  ] as unknown as Parameters<typeof latestPersonText>[0];
+  expect(latestPersonText(parts)).toBe("espresso");
+
+  const none = [
+    { id: "1", role: "assistant", content: "hello" },
+  ] as unknown as Parameters<typeof latestPersonText>[0];
+  expect(latestPersonText(none)).toBe("");
 });

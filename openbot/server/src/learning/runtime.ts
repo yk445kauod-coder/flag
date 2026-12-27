@@ -15,7 +15,7 @@ import type {
 import type { LearningSettingsStore } from "./settings";
 
 // This published internal export is pinned to runtime 1.73.1. Keep its use here: the SDK owns
-// archive verification, refresh, revocation and stale-cache policy for every OpenBot framework.
+// archive verification, refresh, revocation and stale-cache policy for every Flag framework.
 export type LearnedSkillInvocation = {
   readonly catalog: string;
   readonly tools: readonly Tool[];

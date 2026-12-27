@@ -25,7 +25,35 @@ const observedMemoryToolSchema = formedMemorySchema.extend({
   observedAt: z.string().datetime({ offset: true }).optional(),
 });
 
-export type LoadPersonalMemory = (botId: string) => Promise<string>;
+/**
+ * What the middleware needs from the store before a run: the context to prepend for this Bot, for
+ * this question. The question matters — recall that ignores it returns the newest memories, which on
+ * a busy week is the same three facts over and over.
+ */
+export type LoadPersonalMemory = (botId: string, query: string) => Promise<string>;
+
+/** The last thing the person said, which is what recall is about. */
+export function latestPersonText(messages: RunAgentInput["messages"]): string {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.role !== "user") continue;
+    const content: unknown = message.content;
+    const text =
+      typeof content === "string"
+        ? content
+        : Array.isArray(content)
+          ? content
+              .map((part: unknown) =>
+                part && typeof part === "object" && "text" in part
+                  ? String((part as { text: unknown }).text)
+                  : "",
+              )
+              .join(" ")
+          : "";
+    return text.slice(0, 2000);
+  }
+  return "";
+}
 export class PersonalMemoryMiddleware extends Middleware {
   constructor(
     private readonly botId: string,
@@ -34,7 +62,9 @@ export class PersonalMemoryMiddleware extends Middleware {
     super();
   }
   run(input: RunAgentInput, next: AbstractAgent): Observable<BaseEvent> {
-    return defer(() => from(this.load(this.botId))).pipe(
+    return defer(() =>
+      from(this.load(this.botId, latestPersonText(input.messages))),
+    ).pipe(
       switchMap((content) =>
         this.runNext(
           {
@@ -55,10 +85,10 @@ export class PersonalMemoryMiddleware extends Middleware {
             ],
             context: [
               ...input.context.filter(
-                (entry) => entry.description !== "OpenBot personal memory",
+                (entry) => entry.description !== "Flag personal memory",
               ),
               ...(content
-                ? [{ description: "OpenBot personal memory", value: content }]
+                ? [{ description: "Flag personal memory", value: content }]
                 : []),
             ],
           },

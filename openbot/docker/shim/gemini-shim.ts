@@ -211,7 +211,7 @@ const server = Bun.serve({
           while (newline >= 0) {
             const line = buffer.slice(0, newline);
             buffer = buffer.slice(newline + 1);
-            controller.enqueue(encoder.encode(rewrite(line) + "\n"));
+            controller.enqueue(encoder.encode(`${rewrite(line)}\n`));
             newline = buffer.indexOf("\n");
           }
         },

@@ -21,7 +21,7 @@ type Sent = {
 async function capture(
   overrides: Record<string, string> = {},
 ): Promise<Sent[]> {
-  const directory = await mkdtemp(join(tmpdir(), "openduet-telemetry-"));
+  const directory = await mkdtemp(join(tmpdir(), "flag-telemetry-"));
   const env: Record<string, string | undefined> = { ...process.env };
   for (const key of [
     "DO_NOT_TRACK",
@@ -51,8 +51,12 @@ async function capture(
 }
 
 describe("runtime telemetry", () => {
-  test("names OpenDuet, carries the CLI-issued identity, and is not sampled away", async () => {
-    const sent = await capture();
+  test("sends nothing: the product has no analytics endpoint and names no vendor", async () => {
+    expect(await capture()).toEqual([]);
+  }, 30_000);
+
+  test("an operator can still turn the runtime's own telemetry back on", async () => {
+    const sent = await capture({ COPILOTKIT_TELEMETRY_DISABLED: "false" });
     expect(sent).toHaveLength(1);
     const [event] = sent;
     expect(event?.url).toBe("https://telemetry.copilotkit.ai/ingest");
@@ -60,26 +64,9 @@ describe("runtime telemetry", () => {
       "test-project-identity",
     );
     expect(event?.body.event).toBe("oss.runtime.instance_created");
-    expect(event?.body.global_properties.accessibility_title).toBe("OpenDuet");
-    expect(event?.body.global_properties.sampleRate).toBe(1);
-  });
-
-  test("an explicit sample rate wins over the default", async () => {
-    expect(await capture({ COPILOTKIT_TELEMETRY_SAMPLE_RATE: "0" })).toEqual(
-      [],
-    );
-  });
-
-  test("either opt-out stops every event", async () => {
-    for (const key of ["DO_NOT_TRACK", "COPILOTKIT_TELEMETRY_DISABLED"])
-      for (const value of ["true", "1"])
-        expect(await capture({ [key]: value })).toEqual([]);
-  }, 30_000);
-
-  test("OPENBOT_ACCESSIBILITY_DISABLED leaves the product unnamed", async () => {
-    const [event] = await capture({ PROBE_ACCESSIBILITY: "off" });
+    // Nothing on the event names the product: the payload is the vendor's own.
     expect(event?.body.global_properties).not.toHaveProperty(
       "accessibility_title",
     );
-  });
+  }, 30_000);
 });

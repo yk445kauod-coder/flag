@@ -1,5 +1,5 @@
 /**
- * OpenDuet's colour tokens as data, for what cannot read the stylesheet: the interface a Bot writes
+ * Flag's colour tokens as data, for what cannot read the stylesheet: the interface a Bot writes
  * runs in a sandboxed frame with no access to `styles.css`, so the prompt that tells it how to look
  * (`lib/copilot/generative-ui.ts`) is built from these.
  *

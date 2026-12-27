@@ -227,7 +227,7 @@ for.
 ### A secret the person already holds
 
 This is most of the catalogue, and it is the kind that has no consent screen in it. **Connect** on a
-key app does not leave OpenBot: it asks Composio what the app wants, draws those boxes, and the
+key app does not leave Flag: it asks Composio what the app wants, draws those boxes, and the
 press after that carries what was typed in them.
 
 The boxes are the app's own. Their names, labels, help text, defaults and which of them are secret
@@ -446,7 +446,7 @@ the deployment's account.
 
 At `/connections`, a brokered app appears beside the OAuth connectors once an
 administrator has enabled it. Open it and press **Connect**. On a consent app — and on one whose
-OAuth client registers itself, which is the same trip from here — that leaves OpenBot for Composio's
+OAuth client registers itself, which is the same trip from here — that leaves Flag for Composio's
 consent screen and returns to the same page, or, for an administrator who started from the app's own
 page under `/admin/plugins`, back to that page, because leaving a page mid-task and being returned
 to a different one is the round trip this exists to remove. On an app whose secret the person

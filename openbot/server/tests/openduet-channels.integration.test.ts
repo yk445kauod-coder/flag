@@ -50,7 +50,7 @@ import { TEST_POOL, testDatabaseUrl } from "./support/database";
 /**
  * The drawer's channels: a conversation with the Bot that is neither Everything nor a task's, with
  * a look of its own. These run against PostgreSQL, because which conversation is Everything, which
- * is a task's and which is a channel is decided by queries across OpenBot's tables and OpenDuet's.
+ * is a task's and which is a channel is decided by queries across Flag's tables and OpenDuet's.
  */
 
 const database = createDatabase(testDatabaseUrl(), TEST_POOL);
@@ -185,7 +185,7 @@ beforeAll(async () => {
   ]);
   bot = (
     await profileStore.create(owner, {
-      name: "OpenDuet",
+      name: "Flag",
       title: "Your proactive assistant",
       roleDescription: "Works for one person.",
       visibility: "private",
@@ -236,7 +236,7 @@ describe("New channel", () => {
       archivedAt: null,
       agentIds: [bot],
     });
-    // OpenBot's own columns hold the name and the purpose.
+    // Flag's own columns hold the name and the purpose.
     const [row] = await database
       .select({ name: channels.name, description: channels.description })
       .from(channels)

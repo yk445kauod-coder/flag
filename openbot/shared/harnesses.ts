@@ -1,7 +1,7 @@
 import catalogue from "./harnesses.json";
 
 /**
- * The agent harnesses OpenBot knows by name, read from the one file every language reads.
+ * The agent harnesses Flag knows by name, read from the one file every language reads.
  *
  * WHY A SHARED FILE. The list began in `desktop/src-tauri/src/harness.rs`, where it decides which
  * image the setup window runs. The web app's New Bot dialog needs the same names, summaries and

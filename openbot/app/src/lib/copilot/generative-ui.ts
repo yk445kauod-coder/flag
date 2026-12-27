@@ -12,10 +12,10 @@ import { appConfig } from "@/lib/generated/application-config";
  * What a Bot is told about drawing an interface it wrote itself.
  *
  * The SDK ships a default set of guidelines, and they describe shadcn/ui: its own accent, its own
- * spacing scale. OpenDuet does not look like that, and the version of this prompt before it did not
- * look like OpenDuet either: it asked for 14px text and small radii beside a transcript set at 17px
+ * spacing scale. Flag does not look like that, and the version of this prompt before it did not
+ * look like Flag either: it asked for 14px text and small radii beside a transcript set at 17px
  * on 20px bubbles, and called a violet accent wrong next to an app whose one accent is violet
- * (parity finding 11). So it is built from OpenDuet's own tokens (`lib/theme-tokens.ts`, held to
+ * (parity finding 11). So it is built from Flag's own tokens (`lib/theme-tokens.ts`, held to
  * `styles.css` by a test) and names its own components.
  *
  * This is a prompt, so it is written for a model rather than for a person: a block of CSS it can

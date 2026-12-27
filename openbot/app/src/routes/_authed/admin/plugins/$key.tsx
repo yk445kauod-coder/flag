@@ -332,6 +332,12 @@ function RouteComponent() {
   const entry = plugins.data?.catalogue.find((item) => item.key === key);
   const server = plugins.data?.servers.find((item) => item.id === key);
   /*
+   * A guide this deployment serves itself (`/docs/...`) or one the vendor hosts. The two sentences
+   * differ: ours is written for this install, a vendor's describes their product, and calling ours
+   * "vendor documentation" was the one place the admin was told the wrong thing.
+   */
+  const docsAreOurs = entry?.docsUrl.startsWith("/") ?? false;
+  /*
    * Everybody on the roster, and anybody hidden from it who holds one of this app's grants,
    * withdrawn ones included: see `grantRoster`. Named from the roster rows themselves, because the
    * id-to-name lookup other admin screens use is built from the visible roster alone.
@@ -891,7 +897,7 @@ function RouteComponent() {
                           </span>
                         </>
                       ) : (
-                        /* The arrow says this leaves OpenBot for the vendor's consent page. It does. */
+                        /* The arrow says this leaves Flag for the vendor's consent page. It does. */
                         <Button
                           disabled={connectSelf.isPending}
                           onClick={() => {
@@ -952,18 +958,20 @@ function RouteComponent() {
                 >
                   <ItemContent>
                     <ItemTitle>
-                      {auth === "builtin"
-                        ? "Documentation"
-                        : "Vendor documentation"}
+                      {docsAreOurs ? "Documentation" : "Vendor documentation"}
                     </ItemTitle>
                     <ItemDescription>
-                      {auth === "builtin"
-                        ? "What these tools offer, from the people who maintain them."
+                      {docsAreOurs
+                        ? "This deployment's own guide for setting it up."
                         : "What this server offers, from the people who maintain it."}
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <IconExternalLink className="size-4 shrink-0 text-muted-foreground" />
+                    {docsAreOurs ? (
+                      <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <IconExternalLink className="size-4 shrink-0 text-muted-foreground" />
+                    )}
                   </ItemActions>
                 </Item>
               </>

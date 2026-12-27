@@ -97,6 +97,9 @@ for (const [index, shard] of shards.entries()) {
   const proc = Bun.spawn(["bun", "test", ...shard], {
     stdout: "inherit",
     stderr: "pipe",
+    // Explicit rather than inherited: an image built with NODE_ENV=production hands the suites
+    // React's production build, which has no `act`, and every component test fails at import.
+    env: { ...process.env, NODE_ENV: "test" },
   });
 
   // Bun writes its summary to stderr, so it is captured to be parsed, then echoed unmodified.

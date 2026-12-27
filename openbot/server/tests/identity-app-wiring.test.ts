@@ -47,7 +47,6 @@ function appFor(
     undefined as never,
     ...(Array.from({ length: 21 }) as never[]),
     options.coworker as never,
-    undefined as never,
     identity as never,
     options.githubCallback as never,
   );

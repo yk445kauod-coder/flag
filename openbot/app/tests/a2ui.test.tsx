@@ -114,7 +114,7 @@ test("disabled and unresolved deployments do not activate or advertise the A2UI 
   expect(a2uiProviderOptions(false)).toEqual({});
   expect(a2uiProviderOptions(undefined)).toEqual({});
   expect(a2uiProviderOptions(true).a2ui?.catalog).toBe(OPENBOT_A2UI_CATALOG);
-  // Existing OpenBot gallery components retain their separate per-Bot tool/grant path.
+  // Existing Flag gallery components retain their separate per-Bot tool/grant path.
   expect(OPENBOT_A2UI_CATALOG.components.has("showTable")).toBe(false);
   expect(OPENBOT_A2UI_CATALOG.components.has("askForm")).toBe(false);
 });

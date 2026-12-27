@@ -7,14 +7,17 @@
  */
 
 /** Where the person's choice is kept: "system", "light" or "dark". */
-export const THEME_STORAGE_KEY = "openduet-theme";
+export const THEME_STORAGE_KEY = "flag-theme";
 
 /**
- * Where OpenBot kept its switch, as "dark" or "light". It wrote "light" on every load whether or not
- * anybody chose it, so only "dark" there means somebody asked for it; "light" there is the old
- * default and now means "follow the phone".
+ * Where earlier builds kept the switch, read only while the current key is empty. `openbot-theme`
+ * wrote "light" on every load whether or not anybody chose it, so only "dark" there means somebody
+ * asked for it; "light" there is the old default and now means "follow the phone".
  */
-export const LEGACY_THEME_STORAGE_KEY = "openbot-theme";
+export const LEGACY_THEME_STORAGE_KEYS = ["openduet-theme", "openbot-theme"] as const;
+
+/** The first legacy key, for callers that read one. */
+export const LEGACY_THEME_STORAGE_KEY = LEGACY_THEME_STORAGE_KEYS[1];
 
 /** The media query the phone's setting arrives on. */
 export const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";

@@ -74,7 +74,6 @@ import {
   selectTools,
 } from "./plugins/selection";
 import { grantedToolGuidance } from "./plugins/tools";
-import { runtimeTelemetryProperties } from "./telemetry";
 import { UNTRUSTED_GUIDANCE } from "./untrusted-content";
 
 /**
@@ -331,7 +330,7 @@ function isHttpUrl(value: string) {
 /**
  * What the person asking has said they want, in every channel, from every coworker.
  *
- * The OpenBot equivalent of a CLAUDE.md, and the third instruction carrier beside the two that
+ * The Flag equivalent of a CLAUDE.md, and the third instruction carrier beside the two that
  * already existed. A role is the coworker's and reads the same to everybody who talks to it; a skill
  * is pulled in for one task. This is the person's, and it is true of every task they ever ask for —
  * how they want to be written to, what their company is called, what it is not to be called.
@@ -1462,7 +1461,7 @@ function remoteAgentWithStandingRole(
             agent.type === "remote_mastra"
               ? [
                   ...callerMastraContext(input.context ?? []),
-                  ...mastraOpenBotContext({
+                  ...mastraFlagContext({
                     standingMessage: agent.standingMessage,
                     holdingsMessage,
                     botId: agent.id,
@@ -1532,12 +1531,12 @@ function remoteAgentWithStandingRole(
 }
 
 const RESERVED_MASTRA_CONTEXT_DESCRIPTIONS = new Set([
-  "OpenBot standing role",
-  "OpenBot granted tools guidance",
-  "OpenBot Bot id",
-  "OpenBot deployment tools",
-  "OpenBot signed run assertion",
-  "OpenBot learned skills",
+  "Flag standing role",
+  "Flag granted tools guidance",
+  "Flag Bot id",
+  "Flag deployment tools",
+  "Flag signed run assertion",
+  "Flag learned skills",
 ]);
 
 function callerMastraContext(context: AgentContext[]): AgentContext[] {
@@ -1546,7 +1545,7 @@ function callerMastraContext(context: AgentContext[]): AgentContext[] {
   );
 }
 
-function mastraOpenBotContext({
+function mastraFlagContext({
   standingMessage,
   holdingsMessage,
   botId,
@@ -1561,29 +1560,29 @@ function mastraOpenBotContext({
 }): AgentContext[] {
   return [
     {
-      description: "OpenBot standing role",
+      description: "Flag standing role",
       value: standingMessage.content,
     },
     ...(holdingsMessage
       ? [
           {
-            description: "OpenBot granted tools guidance",
+            description: "Flag granted tools guidance",
             value: holdingsMessage.content,
           },
         ]
       : []),
     {
-      description: "OpenBot Bot id",
+      description: "Flag Bot id",
       value: botId,
     },
     {
-      description: "OpenBot deployment tools",
+      description: "Flag deployment tools",
       value: JSON.stringify(deploymentTools),
     },
     ...(runAssertion
       ? [
           {
-            description: "OpenBot signed run assertion",
+            description: "Flag signed run assertion",
             value: runAssertion,
           },
         ]
@@ -1821,12 +1820,9 @@ export function mountCopilotRuntime(
     // See IntelligenceKnowingANewThread.
     intelligence: intelligenceClient,
     licenseToken: intelligence.licenseToken,
-    // Carried on the events the runtime already sends, so OpenDuet's traffic is separable from any
-    // other deployment's. Adds no events of its own. See telemetry.ts.
-    telemetryProperties: {
-      ...runtimeTelemetryProperties(config.accessibility),
-      ...desktopTelemetryProperties(),
-    },
+    // The runtime's own telemetry is opted out of in telemetry.ts; only the desktop shell names
+    // itself here, and only when it is the thing running.
+    telemetryProperties: desktopTelemetryProperties(),
     /*
      * What lets a Bot answer with an interface it wrote itself.
      *

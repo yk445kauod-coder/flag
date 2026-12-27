@@ -16,6 +16,7 @@ import {
 import type { Database } from "../db/client";
 import { memorySources, personalMemories } from "../db/schema/memory";
 import { lockDefaults, recordOptOut, sourceServerId } from "./defaults";
+import type { EmbeddingModel } from "./embeddings";
 import type {
   IntelligenceMemory,
   IntelligenceMemoryRecord,
@@ -34,8 +35,8 @@ import {
 } from "./types";
 
 /**
- * The id a memory gets in OpenBot when only Intelligence holds it. Prefixed so the routes can tell
- * it from an OpenBot row id without a lookup, and so it can never collide with one.
+ * The id a memory gets in Flag when only Intelligence holds it. Prefixed so the routes can tell
+ * it from an Flag row id without a lookup, and so it can never collide with one.
  */
 const INTELLIGENCE_ID_PREFIX = "intelligence:";
 const INTELLIGENCE_PROVENANCE = "CopilotKit Intelligence";
@@ -46,7 +47,7 @@ const digestOf = (content: string) =>
 /**
  * What Intelligence should hold: a live, switched-on memory the person has accepted.
  *
- * A Bot-formed or imported memory waits for the person's review before it leaves OpenBot, and a
+ * A Bot-formed or imported memory waits for the person's review before it leaves Flag, and a
  * paused or forgotten one is retired from Intelligence, because Intelligence has no field for
  * "paused" and anything else reading the person's Intelligence memory would otherwise see it.
  */
@@ -92,11 +93,11 @@ function fromIntelligence(
 }
 
 /**
- * A person's memory: CopilotKit Intelligence when this deployment is entitled to it, OpenBot's own
+ * A person's memory: CopilotKit Intelligence when this deployment is entitled to it, Flag's own
  * tables when it is not.
  *
  * When Intelligence memory is available, it holds the content and does the recall, and every memory
- * the person has accepted is mirrored there. The OpenBot row stays as the record of what Intelligence
+ * the person has accepted is mirrored there. The Flag row stays as the record of what Intelligence
  * has no field for: where a memory came from, whether it is reviewed or paused, which Bot formed it
  * and which source it was imported from. Those decide which Bot may see a memory, so every rule a
  * Bot's recall obeys is still applied here, over the rows, before anything Intelligence returns
@@ -111,9 +112,17 @@ function fromIntelligence(
  */
 export function createMemoryStore(
   database: Database,
-  options: { intelligence?: IntelligenceMemory } = {},
+  options: {
+    intelligence?: IntelligenceMemory;
+    /**
+     * The model that turns a memory's text into a vector, when this deployment has one. Absent, the
+     * store behaves as it did before vectors existed: recency and substring, and the embedding
+     * columns stay empty.
+     */
+    embeddings?: EmbeddingModel;
+  } = {},
 ) {
-  const { intelligence } = options;
+  const { intelligence, embeddings } = options;
   /** One mirror pass per person at a time in this process, so two writes cannot both create. */
   const mirroring = new Map<string, Promise<unknown>>();
 
@@ -266,7 +275,7 @@ export function createMemoryStore(
     return new Set(rows.map((row) => row.intelligenceMemoryId as string));
   }
 
-  /** The person's Intelligence memories that no OpenBot row describes. */
+  /** The person's Intelligence memories that no Flag row describes. */
   async function intelligenceOnly(
     ownerUserId: string,
     memories: IntelligenceMemoryRecord[],
@@ -283,11 +292,10 @@ export function createMemoryStore(
    * formed them, and only while it still holds their source app; imported ones only through a source
    * this Bot may use; the person's own to every Bot of theirs.
    */
-  function eligibleRows(
+  function recallFilter(
     ownerUserId: string,
     eligibleSourceIds: string[],
     formed: { botId: string; heldServerIds: ReadonlySet<string> } | undefined,
-    narrow: { term?: string; intelligenceIds?: string[] },
   ) {
     const held = [...(formed?.heldServerIds ?? [])];
     const formedByThisBot = formed
@@ -314,17 +322,30 @@ export function createMemoryStore(
           : sql`false`,
       ),
     );
+    return and(
+      eq(personalMemories.ownerUserId, ownerUserId),
+      eq(personalMemories.enabled, true),
+      isNull(personalMemories.deletedAt),
+      formedByThisBot ? or(formedByThisBot, personOrSource) : personOrSource,
+    );
+  }
+
+  /**
+   * The rows a Bot may recall, newest first. `recallFilter` decides which; this decides the order for
+   * the paths that have no query to rank against — a listing, a sync, a deployment without vectors.
+   */
+  function eligibleRows(
+    ownerUserId: string,
+    eligibleSourceIds: string[],
+    formed: { botId: string; heldServerIds: ReadonlySet<string> } | undefined,
+    narrow: { term?: string; intelligenceIds?: string[] },
+  ) {
     return database
       .select()
       .from(personalMemories)
       .where(
         and(
-          eq(personalMemories.ownerUserId, ownerUserId),
-          eq(personalMemories.enabled, true),
-          isNull(personalMemories.deletedAt),
-          formedByThisBot
-            ? or(formedByThisBot, personOrSource)
-            : personOrSource,
+          recallFilter(ownerUserId, eligibleSourceIds, formed),
           narrow.term
             ? sql`strpos(lower(${personalMemories.content}), lower(${narrow.term})) > 0`
             : undefined,
@@ -340,6 +361,61 @@ export function createMemoryStore(
       )
       .orderBy(desc(personalMemories.updatedAt))
       .limit(40);
+  }
+
+  /**
+   * Write one row's vector, or leave it without one.
+   *
+   * Best effort on purpose: a memory the person just wrote must be stored even when the embedding
+   * provider is down. It is embedded by the sweep later, so the worst case is a memory that is
+   * recalled by recency until then, not a memory that was lost.
+   */
+  async function embedRow(id: string, content: string) {
+    if (!embeddings || !content.trim()) return;
+    try {
+      const [vector] = await embeddings.embed([content]);
+      if (!vector) return;
+      await database
+        .update(personalMemories)
+        .set({ embedding: vector, embeddingModel: embeddings.model })
+        .where(eq(personalMemories.id, id));
+    } catch {
+      // Left null; `embedPending` retries on the next sweep.
+    }
+  }
+
+  /** The rows closest to the query, among the ones this Bot may recall. Empty without a model. */
+  async function semanticRows(
+    ownerUserId: string,
+    eligibleSourceIds: string[],
+    formed: { botId: string; heldServerIds: ReadonlySet<string> } | undefined,
+    term: string,
+    limit: number,
+  ) {
+    if (!embeddings) return [];
+    let vector: number[] | undefined;
+    try {
+      [vector] = await embeddings.embed([term]);
+    } catch {
+      return [];
+    }
+    if (!vector?.length) return [];
+    // The model is part of the filter, not just the ordering: comparing two models' vectors throws,
+    // so a row embedded by a different model has to be excluded, not merely outranked.
+    return database
+      .select()
+      .from(personalMemories)
+      .where(
+        and(
+          recallFilter(ownerUserId, eligibleSourceIds, formed),
+          eq(personalMemories.embeddingModel, embeddings.model),
+          isNotNull(personalMemories.embedding),
+        ),
+      )
+      .orderBy(
+        sql`${personalMemories.embedding} <=> ${`[${vector.join(",")}]`}::vector`,
+      )
+      .limit(limit);
   }
 
   return {
@@ -371,6 +447,7 @@ export function createMemoryStore(
         })
         .returning();
       if (!row) throw new Error("Memory insert returned no row.");
+      await embedRow(row.id, row.content);
       await mirror(ownerUserId, row.id);
       return row;
     },
@@ -441,7 +518,10 @@ export function createMemoryStore(
           where: sql`${personalMemories.formedBy} = 'bot'`,
         })
         .returning({ id: personalMemories.id });
-      if (row) return { id: row.id, duplicate: false, forgotten: false };
+      if (row) {
+        await embedRow(row.id, parsed.data.content);
+        return { id: row.id, duplicate: false, forgotten: false };
+      }
       // Formed by a concurrent run between the check above and this insert.
       const [raced] = await database
         .select({
@@ -510,6 +590,7 @@ export function createMemoryStore(
         )
         .returning();
       if (!row) throw new MemoryNotFoundError();
+      if (patch.content) await embedRow(row.id, row.content);
       await mirror(ownerUserId, row.id);
       return row;
     },
@@ -628,7 +709,7 @@ export function createMemoryStore(
         )
         .limit(1);
       if (!source) throw new MemoryNotFoundError();
-      // Removing a source is turning that app down for this Bot: OpenBot never adds it back.
+      // Removing a source is turning that app down for this Bot: Flag never adds it back.
       await database.transaction(async (transaction) => {
         await lockDefaults(transaction, ownerUserId, source.agentId);
         const [row] = await transaction
@@ -759,6 +840,44 @@ export function createMemoryStore(
       // A confirmed import whose content changed upstream is out of step now; mirror it.
       await mirror(ownerUserId);
     },
+    /**
+     * Embed the rows that have no vector yet — a sync that ran while the provider was down, rows
+     * written before a model was configured, or one whose embedding call failed. Returns how many
+     * were written, so the sweep's caller can tell "nothing to do" from "tried and failed".
+     */
+    async embedPending(limit = 32): Promise<number> {
+      if (!embeddings) return 0;
+      const pending = await database
+        .select({ id: personalMemories.id, content: personalMemories.content })
+        .from(personalMemories)
+        .where(
+          and(
+            isNull(personalMemories.embedding),
+            isNull(personalMemories.deletedAt),
+            ne(personalMemories.content, ""),
+          ),
+        )
+        .orderBy(desc(personalMemories.updatedAt))
+        .limit(limit);
+      if (!pending.length) return 0;
+      let vectors: number[][];
+      try {
+        vectors = await embeddings.embed(pending.map((row) => row.content));
+      } catch {
+        return 0;
+      }
+      let written = 0;
+      for (const [index, row] of pending.entries()) {
+        const vector = vectors[index];
+        if (!vector?.length) continue;
+        await database
+          .update(personalMemories)
+          .set({ embedding: vector, embeddingModel: embeddings.model })
+          .where(eq(personalMemories.id, row.id));
+        written += 1;
+      }
+      return written;
+    },
     async retrieve(
       ownerUserId: string,
       eligibleSourceIds: string[],
@@ -771,9 +890,22 @@ export function createMemoryStore(
       formed?: { botId: string; heldServerIds: ReadonlySet<string> },
     ): Promise<MemoryRecord[]> {
       const term = search.trim();
-      const local = await eligibleRows(ownerUserId, eligibleSourceIds, formed, {
-        term,
-      });
+      // Closest first when this deployment has a model, then the substring matches it did not
+      // return, then — for a query worth nothing to either — the newest.
+      const ranked = term
+        ? await semanticRows(ownerUserId, eligibleSourceIds, formed, term, 24)
+        : [];
+      const byRecency = await eligibleRows(
+        ownerUserId,
+        eligibleSourceIds,
+        formed,
+        { term },
+      );
+      const seen = new Set(ranked.map((row) => row.id));
+      const local = [
+        ...ranked,
+        ...byRecency.filter((row) => !seen.has(row.id)),
+      ];
       if (!intelligence) return local;
       if (term) {
         /*

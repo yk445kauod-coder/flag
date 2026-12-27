@@ -1,6 +1,6 @@
 # Public-web research
 
-OpenBot ships three public-web research providers in the plugin catalogue: **Parallel**, **Exa** and **Firecrawl**. Each one gives a Bot a search tool, which finds sources for a query, and a fetch tool, which reads pages by URL. A Bot holding both tools from one provider is told how to research with them. None of this uses the Bot's browser, and no existing Bot gets new access automatically.
+Flag ships three public-web research providers in the plugin catalogue: **Parallel**, **Exa** and **Firecrawl**. Each one gives a Bot a search tool, which finds sources for a query, and a fetch tool, which reads pages by URL. A Bot holding both tools from one provider is told how to research with them. None of this uses the Bot's browser, and no existing Bot gets new access automatically.
 
 | Catalogue entry           | Search tool        | Fetch tool         | Credential                                           |
 | ------------------------- | ------------------ | ------------------ | ---------------------------------------------------- |
@@ -19,13 +19,13 @@ OpenBot ships three public-web research providers in the plugin catalogue: **Par
 
 For production or higher limits, use a keyed entry and remove the grants on the free one. If a Bot holds a vendor's free and keyed entries, it is told about the keyed one.
 
-### OpenDuet
+### Flag
 
-The OpenDuet Bot holds the `research-public-web` skill. It still needs an administrator to enable a research connector and grant its tools. OpenDuet also reads mail and calendar data when those tools are granted, so review the controls below before giving its primary Bot public-web access. A separate research Bot can hold the same skill and only public-web tools.
+The Flag Bot holds the `research-public-web` skill. It still needs an administrator to enable a research connector and grant its tools. Flag also reads mail and calendar data when those tools are granted, so review the controls below before giving its primary Bot public-web access. A separate research Bot can hold the same skill and only public-web tools.
 
 For example, select **Parallel Search** in Plugins, enable it, refresh its tools, and grant `web_search` and `web_fetch` to the chosen research Bot. It needs no API key for light use, subject to provider limits. **Parallel Search (API key)** uses a deployment key entered under **Access token**. Exa and Firecrawl use the same setup flow with the tool names in the table.
 
-Ask OpenDuet:
+Ask Flag:
 
 > /research-public-web Compare three public project-management tools for a small team, check their current pricing, and make a brief with source links.
 

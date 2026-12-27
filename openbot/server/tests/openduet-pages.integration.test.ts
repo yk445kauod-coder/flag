@@ -55,7 +55,7 @@ beforeAll(async () => {
   ]);
   await database
     .insert(agents)
-    .values({ id: bot, name: "OpenDuet", type: "built_in", configuration: {} });
+    .values({ id: bot, name: "Flag", type: "built_in", configuration: {} });
 });
 afterAll(async () => {
   await database.delete(users).where(inArray(users.id, [owner, other]));

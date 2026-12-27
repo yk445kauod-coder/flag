@@ -20,7 +20,7 @@ import { jsonb } from "./json";
 import { proactiveSuggestions } from "./proactive";
 
 /**
- * What OpenDuet made for a person when they asked for something to read, present or keep: prep
+ * What Flag made for a person when they asked for something to read, present or keep: prep
  * notes, a plan, a dashboard, a deck. Written by the `make_page` tool (openduet/pages.ts), read back
  * by the Pages tab and the viewer, and only ever by the person it was made for.
  *
@@ -74,7 +74,7 @@ export const openduetPages = pgTable(
 export type OpenDuetTaskOrigin = "asked" | "suggestion" | "check_in";
 
 /**
- * Work OpenDuet does for a person in the background, each in a conversation of its own, so Chat stays
+ * Work Flag does for a person in the background, each in a conversation of its own, so Chat stays
  * one thread. Written when `start_task` hands something off from Chat, or when the person starts a
  * suggestion (openduet/task-store.ts); read by Chat's task cards, the task page and Tasks.
  *
@@ -141,10 +141,10 @@ const oneOf = (values: readonly string[]) =>
   sql.raw(values.map((value) => `'${value}'`).join(", "));
 
 /**
- * How one of the person's channels looks, and whether they put it away. A channel is an OpenBot
+ * How one of the person's channels looks, and whether they put it away. A channel is an Flag
  * conversation between the person and the Bot that is neither the direct one, which is Everything,
- * nor a task's (openduet/channels.ts). Its name and its purpose stay where OpenBot keeps them,
- * `channels.name` and `channels.description`; this holds only what OpenBot has no column for.
+ * nor a task's (openduet/channels.ts). Its name and its purpose stay where Flag keeps them,
+ * `channels.name` and `channels.description`; this holds only what Flag has no column for.
  *
  * A conversation with no row here is still a channel, drawn with the default look: a generic icon
  * and a colour picked stably from its id (`channelLook` in shared/channel-look.ts). The row is
@@ -152,8 +152,8 @@ const oneOf = (values: readonly string[]) =>
  * one, so there is nothing to backfill.
  *
  * `archived_at` lives here, not on `channel_memberships` beside `pinned_at`, deliberately. An
- * OpenDuet channel has one person in it, so a per-member fact and a per-channel one are the same
- * fact, and keeping it here leaves OpenBot's core tables untouched.
+ * Flag channel has one person in it, so a per-member fact and a per-channel one are the same
+ * fact, and keeping it here leaves Flag's core tables untouched.
  */
 export const openduetChannels = pgTable(
   "openduet_channels",

@@ -44,7 +44,7 @@ export function whenLine(iso: string, now = new Date()): string {
 
 /**
  * The line under a task's title: how it began and when, then why. "Noticed today at 9:41 AM · Ana
- * needs an answer by Friday" for one OpenDuet found; "You asked today at 9:41 AM" for one asked for.
+ * needs an answer by Friday" for one Flag found; "You asked today at 9:41 AM" for one asked for.
  */
 export function noticedLine(
   task: Pick<TaskRecord, "origin" | "createdAt" | "why">,

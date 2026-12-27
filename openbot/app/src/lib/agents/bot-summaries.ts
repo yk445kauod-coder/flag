@@ -57,7 +57,7 @@ const TRANSPORT_LABEL: Record<string, string> = {
   sms: "SMS",
 };
 
-/** Where this Bot's conversations continue outside OpenBot, each place once. */
+/** Where this Bot's conversations continue outside Flag, each place once. */
 export function reachSummary(transports: readonly string[]): string {
   const places = [...new Set(transports)]
     .map((transport) => TRANSPORT_LABEL[transport] ?? transport)

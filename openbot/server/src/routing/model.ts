@@ -105,6 +105,22 @@ export function chatCompletionsUrl(
     : `${base}/v1/chat/completions`;
 }
 
+/**
+ * Where vectors are asked for. Same rule as chat: a base that already ends in a version segment
+ * keeps it, one that does not gets `/v1`. `OPENBOT_EMBEDDING_BASE_URL` exists for the deployment
+ * that embeds locally while it chats against a vendor, or the other way round.
+ */
+export function embeddingsUrl(
+  environment: Record<string, string | undefined>,
+): string {
+  const base = (
+    environment.OPENBOT_EMBEDDING_BASE_URL?.trim() ||
+    environment.OPENAI_BASE_URL?.trim() ||
+    "https://api.openai.com"
+  ).replace(/\/+$/, "");
+  return /\/v\d+$/.test(base) ? `${base}/embeddings` : `${base}/v1/embeddings`;
+}
+
 /** Native Anthropic endpoint, accepting the same versioned base URL as the runtime. */
 export function anthropicMessagesUrl(
   environment: Record<string, string | undefined>,

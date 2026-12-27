@@ -202,16 +202,17 @@ test("Disconnect ends the account, says so, and the row offers Connect again", a
 
   expect(
     await view.findByText(
-      "Disconnected. flag can't use your Google account any more.",
+      "Disconnected. Flag can't use your Google account any more.",
     ),
   ).toBeTruthy();
   expect(deletes).toEqual(["/api/plugins/servers/google-workspace/connection"]);
   await waitFor(() =>
     expect(view.getByRole("button", { name: "Connect" })).toBeTruthy(),
   );
-  // The old "can't disconnect here yet" sentence, and the old product name, are gone.
+  // The old "can't disconnect here yet" sentence, and the names this product carried before the
+  // rename, are gone.
   expect(view.queryByText(/can't disconnect here/)).toBeNull();
-  expect(document.body.textContent).not.toContain("OpenBot");
+  expect(document.body.textContent).not.toMatch(/OpenDuet|OpenBot|openbot/);
 });
 
 test("when Google did not confirm it, the person is told the one step left", async () => {
@@ -221,7 +222,7 @@ test("when Google did not confirm it, the person is told the one step left", asy
 
   expect(
     await view.findByText(
-      "Disconnected here. Google didn't confirm it, so also remove flag in your Google account's third-party access settings.",
+      "Disconnected here. Google didn't confirm it, so also remove Flag in your Google account's third-party access settings.",
     ),
   ).toBeTruthy();
 });

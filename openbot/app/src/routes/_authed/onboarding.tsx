@@ -37,7 +37,7 @@ import { queryClient } from "@/query-client";
  *
  * `POST /api/me/onboarding` keeps a step as an integer, so each id has a number of its own. A
  * number per id, never a position in the list: the three local-evaluation steps join the list only
- * for somebody trying OpenDuet alone, and a position would mean a different step to them than to
+ * for somebody trying Flag alone, and a position would mean a different step to them than to
  * everybody else. 0 is the server's "not started".
  */
 const STEP_NUMBER = {
@@ -526,15 +526,11 @@ function RouteComponent() {
   }, [leaving, navigate, reduced]);
 
   /*
-   * The three local slides, before the checklist, are for somebody evaluating OpenBot locally, never
+   * The three local slides, before the checklist, are for somebody evaluating Flag locally, never
    * for an organization's people:
    * the server says single-user mode, which an organization's deployment, always behind sign-in,
    * cannot be in. Until the answer arrives they are left out, so a slow or failed request never
-   * shows an organization's employees a page about deploying OpenBot themselves.
-   *
-   * NOT GATED ON `selfHostBanner` AS WELL. That flag is off for any deployment with a paid
-   * Intelligence entitlement, and the stack `copilotkit local` installs runs on an enterprise
-   * evaluation licence, so every CLI evaluator, the person these slides are for, would never see them.
+   * shows an organization's employees a page about deploying Flag themselves.
    */
   const { data: capabilities, isPending: asking } = useQuery(
     deploymentCapabilitiesQueryOptions(),

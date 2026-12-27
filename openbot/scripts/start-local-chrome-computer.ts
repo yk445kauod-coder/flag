@@ -15,7 +15,7 @@ export function localChromeConfiguration(
 ) {
   if (!env.COMPUTER_TOKEN?.trim()) {
     throw new Error(
-      "COMPUTER_TOKEN is required. Use the same secret as the local OpenBot API.",
+      "COMPUTER_TOKEN is required. Use the same secret as the local Flag API.",
     );
   }
   if (
@@ -29,11 +29,11 @@ export function localChromeConfiguration(
   const path = platform === "win32" ? win32 : posix;
   const dataHome =
     platform === "darwin"
-      ? path.join(userHome, "Library", "Application Support", "OpenBot")
+      ? path.join(userHome, "Library", "Application Support", "Flag")
       : platform === "win32"
         ? path.join(
             env.LOCALAPPDATA || path.join(userHome, "AppData", "Local"),
-            "OpenBot",
+            "Flag",
           )
         : path.join(
             env.XDG_DATA_HOME || path.join(userHome, ".local", "share"),

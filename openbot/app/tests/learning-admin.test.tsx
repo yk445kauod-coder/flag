@@ -147,12 +147,12 @@ test.each([
   [
     { enabled: true, defaultTarget: null, agents: {} },
     { state: "absent", containerId: "openbot" },
-    'This Intelligence project has no "openbot" Learning container yet',
+    'This Flag Cloud project has no "openbot" Learning container yet',
   ],
   [
     { enabled: true, defaultTarget: { containerId: "openbot" }, agents: {} },
     { state: "assigned", containerId: "openbot" },
-    'flag assigned this Intelligence project\'s "openbot" container automatically',
+    'Flag assigned this Flag Cloud project\'s "openbot" container automatically',
   ],
   [
     { enabled: true, defaultTarget: null, agents: {} },
@@ -182,7 +182,7 @@ test("a deployment that chose its own container hears nothing about automatic as
   await waitFor(() =>
     expect(view.queryByText("Loading Learning settings…")).toBeNull(),
   );
-  expect(view.queryByText("flag assigned", { exact: false })).toBeNull();
+  expect(view.queryByText("Flag assigned", { exact: false })).toBeNull();
   expect(
     view.queryByText("Learning container yet", { exact: false }),
   ).toBeNull();

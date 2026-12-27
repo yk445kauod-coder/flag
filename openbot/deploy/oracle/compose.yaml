@@ -97,6 +97,10 @@ services:
   #   OPENAI_BASE_URL=http://ollama:11434/v1
   #   BOT_MODEL=qwen3:0.6b
   #   AGENT_BOT_MODEL=qwen3:0.6b
+  #   OPENBOT_EMBEDDING_MODEL=nomic-embed-text
+  #
+  # That last line is what makes memory recall rank by meaning instead of recency; `model-pull`
+  # downloads it alongside the chat weights.
   #
   # `AGENT_BOT_MODEL` as well, because the proof-of-concept Bot is the one that writes prose and it
   # reads its own variable (`agent-bot/src/index.ts`).
@@ -136,7 +140,11 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
       OLLAMA_MODEL: ${BOT_MODEL:-qwen3:0.6b}
-    entrypoint: ["/bin/sh", "-c", "ollama pull \"$${OLLAMA_MODEL}\""]
+      OLLAMA_EMBEDDING_MODEL: ${OPENBOT_EMBEDDING_MODEL:-}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - ollama pull "$${OLLAMA_MODEL}"; [ -z "$${OLLAMA_EMBEDDING_MODEL}" ] || ollama pull "$${OLLAMA_EMBEDDING_MODEL}"
     restart: "no"
 
 volumes:

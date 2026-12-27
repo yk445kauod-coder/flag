@@ -481,7 +481,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
   {
     key: "routines",
     title: "Routines",
-    vendor: "OpenBot",
+    vendor: "Flag",
     summary:
       "Standing instructions a Bot runs on a schedule, as whoever scheduled them.",
     /*
@@ -502,7 +502,7 @@ const REVIEWED: readonly CatalogueEntry[] = Object.freeze([
       "resume_trigger",
       "delete_trigger",
     ]),
-    docsUrl: "https://github.com/flag/flag/blob/main/docs/routines.md",
+    docsUrl: "/docs/routines.md",
   },
 ]);
 

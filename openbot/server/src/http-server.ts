@@ -3,7 +3,7 @@ import { listenAddress } from "@openbot/shared/listen-host";
 import { serve } from "bun";
 import { computerAccessCheck } from "./agents/computer-access";
 import type { AgentProfileStore } from "./agents/profile-store";
-import type { OpenBotRole } from "./auth/roles";
+import type { FlagRole } from "./auth/roles";
 import { appOrigins, crossSiteRefusal } from "./auth/same-origin";
 import { websocket as channelSocket } from "./channels/socket";
 import type { ComputerGateway } from "./computer/gateway";
@@ -52,7 +52,7 @@ export function startHttpServer(deps: {
   config: DeploymentConfig;
   resolveRequestActor: (
     request: Request,
-  ) => Promise<{ id: string; name: string; role: OpenBotRole }>;
+  ) => Promise<{ id: string; name: string; role: FlagRole }>;
   agentProfileStore: AgentProfileStore;
   computerGateway: ComputerGateway | undefined;
   demonstrationStore: DemonstrationStore;

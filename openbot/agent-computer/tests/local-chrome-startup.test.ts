@@ -40,7 +40,7 @@ describe("starting the local computer", () => {
     expect(
       localChromeConfiguration(env, "darwin", "/Users/operator").root,
     ).toBe(
-      "/Users/operator/Library/Application Support/OpenBot/local-computer",
+      "/Users/operator/Library/Application Support/Flag/local-computer",
     );
     expect(
       localChromeConfiguration(
@@ -55,7 +55,7 @@ describe("starting the local computer", () => {
         "win32",
         "C:\\Users\\Operator",
       ).root,
-    ).toBe("C:\\Users\\Operator\\AppData\\Local\\OpenBot\\local-computer");
+    ).toBe("C:\\Users\\Operator\\AppData\\Local\\Flag\\local-computer");
   });
 
   test("rejects a relative data directory, invalid port and an incompatible backend", () => {

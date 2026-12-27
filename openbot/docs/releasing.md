@@ -38,7 +38,7 @@ APPLE_SIGNING_IDENTITY=- bun run tauri build --config src-tauri/tauri.build-vers
 
 Use `release` instead of `internal` to prepare the plain release version. This only builds an
 artifact; it does not publish a release. macOS keeps numeric system version fields and stores
-the full internal identifier in `OpenBotBuildVersion` inside the app's `Info.plist`. Windows
+the full internal identifier in `FlagBuildVersion` inside the app's `Info.plist`. Windows
 retains the full identifier in `ProductVersion` and `FileVersion`; its fixed numeric fields
 contain the release number. The protected signing job checks both embedded string versions.
 
@@ -107,8 +107,8 @@ Before deploying, you can check an image is the one this repository built. Every
 carries its own attestation:
 
 ```sh
-gh attestation verify oci://ghcr.io/copilotkit/openbot:v0.1.0 -R CopilotKit/OpenBot
-gh attestation verify oci://ghcr.io/copilotkit/openbot-supervisor:v0.1.0 -R CopilotKit/OpenBot
+gh attestation verify oci://ghcr.io/copilotkit/openbot:v0.1.0 -R yk445kauod-coder/flag
+gh attestation verify oci://ghcr.io/copilotkit/openbot-supervisor:v0.1.0 -R yk445kauod-coder/flag
 ```
 
 ## What has to be green
@@ -150,7 +150,7 @@ the server reaches the supervisor, the supervisor builds a computer, the gateway
 browser acts, and the trail records it. It cannot run in CI, and this is not a gap to be closed
 later.
 
-OpenBot only runs in Intelligence mode, and `loadConfig` refuses to start without the project's
+Flag only runs in Intelligence mode, and `loadConfig` refuses to start without the project's
 Intelligence values, which a hosted runner has no business holding. The `image` check gets around
 this with placeholder values, because nothing is contacted at start-up, but the journey asserts
 `licenseStatus` is `valid`, and no placeholder can make that true.

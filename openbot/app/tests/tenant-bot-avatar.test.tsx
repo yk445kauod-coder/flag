@@ -34,13 +34,13 @@ beforeAll(() => GlobalRegistrator.register({ url: "http://localhost/" }));
 afterEach(() => cleanup());
 afterAll(() => GlobalRegistrator.unregister());
 
-const OPENDUET = join(import.meta.dir, "../../examples/openduet");
+const FLAG = join(import.meta.dir, "../../examples/flag");
 const own = appConfig.brand.tenantId;
 
 /** A copy of flag's tenant package with every YAML file passed through `rename`. */
 async function renamedPackage(rename: (text: string) => string) {
-  const directory = await mkdtemp(join(tmpdir(), "openduet-renamed-"));
-  await cp(OPENDUET, directory, { recursive: true });
+  const directory = await mkdtemp(join(tmpdir(), "flag-renamed-"));
+  await cp(FLAG, directory, { recursive: true });
   for (const file of await readdir(directory)) {
     if (!file.endsWith(".yaml")) continue;
     const path = join(directory, file);
@@ -67,7 +67,7 @@ describe("the tenant's own Bot", () => {
   });
 
   test("is declared by flag's package, once", async () => {
-    expect(await orbBots(OPENDUET)).toEqual(["openduet"]);
+    expect(await orbBots(FLAG)).toEqual(["flag"]);
   });
 
   test.each([
@@ -75,19 +75,18 @@ describe("the tenant's own Bot", () => {
       "its product name",
       (text: string) =>
         text.replace("product_name: flag", "product_name: Acme"),
-      ["openduet"],
+      ["flag"],
     ],
     [
       "its tenant and its Bot, everywhere the package says flag",
-      (text: string) =>
-        text.replaceAll("openduet", "acme").replaceAll("flag", "Acme"),
+      (text: string) => text.replaceAll("flag", "acme"),
       ["acme"],
     ],
     // The tenant renamed without its Bot puts the orb on no Bot, rather than on some other one.
     [
       "its tenant alone",
       (text: string) =>
-        text.replace("tenant:\n  id: openduet", "tenant:\n  id: acme"),
+        text.replace("tenant:\n  id: flag", "tenant:\n  id: acme"),
       [],
     ],
   ])(

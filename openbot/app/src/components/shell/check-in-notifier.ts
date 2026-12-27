@@ -65,7 +65,7 @@ export function useCheckInNotifications(bot: { name: string; muted: boolean }) {
     try {
       new Notification(notice.title, {
         body: notice.body,
-        tag: `openduet-check-in-${key}`,
+        tag: `flag-check-in-${key}`,
       });
     } catch {
       // A browser that refuses the constructor still has the check-in in Chat.

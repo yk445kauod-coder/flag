@@ -159,6 +159,12 @@ COPY --chown=pwuser:pwuser scripts/composio-smoke.ts scripts/composio-smoke.ts
 COPY --chown=pwuser:pwuser --from=app-build /src/app/dist app/dist
 ENV APP_DIST_DIR=/app/app/dist
 
+# The guides the setup checklist links to, at `/docs` on this server's own origin. They ride along
+# because the links are answered by the same `serveStatic` the app uses: a deployment that never
+# reaches the internet still has its own instructions, and the pages it opens are the ones this
+# build was tested with.
+COPY --chown=pwuser:pwuser docs app/dist/docs
+
 COPY docker/s6 /etc/s6-overlay
 
 # Gemini 3 signs each tool call with a `thought_signature` that it will not accept back unless the

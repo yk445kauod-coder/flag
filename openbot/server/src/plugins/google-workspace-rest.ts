@@ -15,7 +15,7 @@ import type { McpCallResult, McpTool } from "./mcp";
  * this code's, never a caller's.
  *
  * WHY JSON. Unlike Drive's lines of prose, every result here is a JSON object with a fixed shape,
- * because OpenDuet's own code reads them as well as models do: triage parses a search, a brief reads
+ * because Flag's own code reads them as well as models do: triage parses a search, a brief reads
  * the calendar. Those shapes are a contract; renaming a field breaks a reader nothing here can see.
  * For the same reason a result is never cut mid-structure the way a prose result is, since half a
  * JSON object parses as nothing. Size is bounded by its inputs instead: at most fifty messages or

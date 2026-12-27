@@ -1,6 +1,6 @@
 # Flag's Bots. This folder is Flag's tenant package: the name, the Bots, the channels, the
 # model and the skills. Copy it, change it, and point TENANT_PACKAGE_DIR at your copy to make the
-# product your own. OpenBot's code underneath stays as it is, so OpenBot's fixes can still be brought in.
+# product your own. Flag's code underneath stays as it is, so Flag's fixes can still be brought in.
 agents:
   # The product's own Bot, because its id is the tenant's id in brand.yaml. The app draws it as the
   # mic orb, and every other Bot as a disc.
@@ -107,7 +107,7 @@ agents:
       Cut the least useful detail until it fits; longer work belongs in a page or task. Never
       append source notes, “I searched”, “from saved notes”, or a list of other matching messages
       to ordinary Chat replies; keep research citations in the saved page.
-    # The same two authoring skills OpenBot's general assistant holds: making another Bot, and
+    # The same two authoring skills Flag's general assistant holds: making another Bot, and
     # turning an interview into a saved skill, both from inside a conversation.
     skills:
       - morning-brief
@@ -128,7 +128,7 @@ agents:
     type: remote-ag-ui
     endpoint: ${MANAGED_AGENT_AG_UI_URL:-}
 
-  # The harness picked at start-up, if one was. Kept from OpenBot's example so the harness picker in
+  # The harness picked at start-up, if one was. Kept from Flag's example so the harness picker in
   # scripts/start.sh keeps working.
   - id: picked-harness
     name: ${PICKED_HARNESS_NAME:-Your Bot}

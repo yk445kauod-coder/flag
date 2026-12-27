@@ -40,14 +40,14 @@ import { openduetChannels, openduetTasks } from "../db/schema/openduet";
  * on a disc in its colour) and one line of purpose. The drawer lists them under Everything, which is
  * Chat, the one thread.
  *
- * WHAT A CHANNEL IS. An OpenBot conversation of the person's that is neither the direct one with the
+ * WHAT A CHANNEL IS. An Flag conversation of the person's that is neither the direct one with the
  * Bot, which is Everything, nor a task's own (`openduet_tasks.channel_id`). So every conversation the
  * person already has shows up as a channel, with the default look until somebody dresses it, and
  * there is no third kind to keep apart: "Earlier conversations" went away for that reason.
  *
- * WHERE EACH PART LIVES. The name and the purpose are OpenBot's own columns, `channels.name` and
- * `channels.description`. The look and the archived state are OpenDuet's (`openduet_channels`), so
- * OpenBot's tables gain nothing. A conversation with a row there is "dressed": made as a channel,
+ * WHERE EACH PART LIVES. The name and the purpose are Flag's own columns, `channels.name` and
+ * `channels.description`. The look and the archived state are Flag's (`openduet_channels`), so
+ * Flag's tables gain nothing. A conversation with a row there is "dressed": made as a channel,
  * edited, opened from the drawer, or archived. A dressed conversation is never Everything, here, in
  * the channel store's `direct` and in the app's `ongoingChannel`, which all apply that one rule.
  */
@@ -116,7 +116,7 @@ export class DuetChannelNotFoundError extends Error {
 /** How many channels the drawer lists. A page is what a drawer shows. */
 const LIST_LIMIT = 200;
 
-/** The purpose OpenBot writes on a conversation it made itself is not one the person gave. */
+/** The purpose Flag writes on a conversation it made itself is not one the person gave. */
 function purposeOf(description: string): string | null {
   const said = description.trim();
   return said && said !== PRIVATE_AGENT_CHANNEL_DESCRIPTION ? said : null;

@@ -78,7 +78,7 @@ import { createRoleRepository } from "./auth/guards";
 import { createIdentityProviderStore } from "./auth/identity-provider-store";
 import { createOrganizationAuth } from "./auth/organization";
 import { organizationUserStore } from "./auth/organization-store";
-import type { OpenBotRole } from "./auth/roles";
+import type { FlagRole } from "./auth/roles";
 import {
   loadAttachmentForTurn,
   markAttachmentsSent,
@@ -183,6 +183,7 @@ import {
 import { clearLearningRevisionFallback } from "./learning/runtime";
 import { createLearningSettingsStore } from "./learning/settings";
 import { createMemoryDefaults } from "./memory/defaults";
+import { createEmbeddingModel, embeddingSettings } from "./memory/embeddings";
 import { createMemoryIngestion } from "./memory/ingestion";
 import { createIntelligenceMemory } from "./memory/intelligence";
 import { createMemoryStore } from "./memory/store";
@@ -280,7 +281,6 @@ import { createTaskThreads, createTaskTurn } from "./openduet/task-threads";
 import type { TaskStarter } from "./openduet/tasks";
 import { createOpenDuetTools, createTaskIntake } from "./openduet/wiring";
 import { reportIntelligenceEntitlement } from "./intelligence-entitlement-check";
-import { createSelfHostBanner } from "./self-host-banner";
 import { createTeamBots } from "./team-bots/team-bots";
 import {
   createPackageStatusReader,
@@ -304,7 +304,7 @@ import { createWorkQueue, type WorkOfferedListener } from "./work/queue";
 async function resolveRequestActor(request: Request): Promise<{
   id: string;
   name: string;
-  role: OpenBotRole;
+  role: FlagRole;
 }> {
   if (config.singleUser) {
     return { id: DEV_ACTOR.id, name: DEV_ACTOR.email, role: DEV_ACTOR.role };
@@ -1302,13 +1302,22 @@ const hostAccessBroker = createHostAccessBroker(Date.now, {
 // grant, the policy and the audit row are exactly where they were. Host-folder tools are also
 // server-dispatched: the selected Bot and the signed-in owner are bound here, then the desktop worker
 // receives only opaque grant ids and relative paths.
-// Memory lives in CopilotKit Intelligence when this deployment is entitled to it, and in OpenBot's own
+// Memory lives in CopilotKit Intelligence when this deployment is entitled to it, and in Flag's own
 // tables when it is not; see memory/store.ts. Its own client, like the thread reader's: the
 // constructor opens nothing.
+const embeddingChoice = embeddingSettings(process.env);
+const embeddingModel = embeddingChoice
+  ? createEmbeddingModel({
+      model: embeddingChoice.model,
+      url: embeddingChoice.url,
+      resolveApiKey: resolveRuntimeModelApiKey,
+    })
+  : undefined;
 const personalMemoryStore = createMemoryStore(database, {
   intelligence: createIntelligenceMemory({
     client: createIntelligenceClient(config.runtime.intelligence),
   }),
+  ...(embeddingModel ? { embeddings: embeddingModel } : {}),
 });
 const demonstrationStore = createDemonstrationStore(database);
 const demonstrationRecorder = createDemonstrationRecorder({
@@ -1382,11 +1391,12 @@ const memoryDefaults = createMemoryDefaults({
     teamBots.publishedByAnother(ownerUserId, agentId),
 });
 personSpoke = memoryDefaults.personSpoke;
-const loadPersonalMemoryForActor = (ownerUserId: string) => (botId: string) => {
-  // Apps connected since this Bot's last turn become its memory sources. Never waits.
-  memoryDefaults.botTurn(ownerUserId, botId);
-  return memoryIngestion.contextFor(ownerUserId, botId);
-};
+const loadPersonalMemoryForActor =
+  (ownerUserId: string) => (botId: string, query: string) => {
+    // Apps connected since this Bot's last turn become its memory sources. Never waits.
+    memoryDefaults.botTurn(ownerUserId, botId);
+    return memoryIngestion.contextFor(ownerUserId, botId, query);
+  };
 const memorySweep = repeatAfterEach(async () => {
   try {
     await memoryIngestion.syncDue();
@@ -1414,12 +1424,26 @@ const memorySweep = repeatAfterEach(async () => {
       }),
     );
   }
+  // And give a vector to anything that has none: rows imported while the embedding provider was
+  // down, and rows written before this deployment had a model. A no-op without one.
+  try {
+    await personalMemoryStore.embedPending();
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        type: "memory-sweep-error",
+        error: error instanceof Error ? error.name : "UnknownError",
+        context: { operation: "embedPending" },
+        timestamp: new Date().toISOString(),
+      }),
+    );
+  }
 }, 60_000);
 // Follow-ups a Bot schedules for itself, on the shared work queue. See agents/wake-up.ts.
 const wakeUpStore = createWakeUpStore(database, { auditStore: bootAuditStore });
 
 /**
- * OpenDuet's own tools: the morning brief, read through the plugin store as the person, reply chips,
+ * Flag's own tools: the morning brief, read through the plugin store as the person, reply chips,
  * the pages it makes and the tasks it starts. See openduet/wiring.ts.
  */
 const openDuetPages = createPageStore(database);
@@ -1826,7 +1850,7 @@ const baseAgentResolver = createActorAgentResolver({
   },
   loadPersonalMemoryForActor,
 });
-// Every Bot a person runs learns which OpenDuet channel its run is in. See openduet/run-channel.ts.
+// Every Bot a person runs learns which Flag channel its run is in. See openduet/run-channel.ts.
 const actorAgentResolver = withRunChannels(baseAgentResolver, (owner, thread) =>
   openDuetChannels.ofThread(owner, thread),
 );
@@ -2530,16 +2554,16 @@ guardHostAccess(
 );
 auditRoutineStore(routineStore, bootAuditStore);
 
-// Asked only whether this deployment pays for Intelligence, for the self-host banner. Its own client
+// Asked whether Intelligence will let this deployment use what it is licensed for. Its own client
 // rather than the runtime's, the same as the thread reader: the constructor opens nothing.
-const selfHostBannerIntelligence = createIntelligenceClient(
+const entitlementIntelligence = createIntelligenceClient(
   config.runtime.intelligence,
 );
 
 // Said once, at boot, whether Intelligence will let this deployment use what it is licensed for. A
 // self-hosted Intelligence without a licence refuses memory quietly; this is the line that says why.
 void reportIntelligenceEntitlement({
-  entitlements: () => selfHostBannerIntelligence.getRuntimeEntitlements(),
+  entitlements: () => entitlementIntelligence.getRuntimeEntitlements(),
 });
 
 const identityGithubCallback =
@@ -2738,7 +2762,7 @@ const app = createApp(
         },
         credentials: credentialStore,
         modelCheckAtBoot,
-        entitlements: () => selfHostBannerIntelligence.getRuntimeEntitlements(),
+        entitlements: () => entitlementIntelligence.getRuntimeEntitlements(),
         plugins: pluginStore,
         primaryBot: primaryBotIdOf(
           tenantPackage.agents.map((agent) => agent.id),
@@ -2782,11 +2806,6 @@ const app = createApp(
       auditStore: bootAuditStore,
     },
   },
-  createSelfHostBanner({
-    enabled: config.selfHostBanner,
-    entitlements: () => selfHostBannerIntelligence.getRuntimeEntitlements(),
-  }),
-
   identityStore,
   identityGithubCallback,
 );

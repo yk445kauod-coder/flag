@@ -32,7 +32,7 @@ export function initialOf(user: { name?: string | null; email: string }) {
 }
 
 /**
- * The film's header: the menu in a disc on the left, OpenDuet's mic orb in the centre (back to
+ * The film's header: the menu in a disc on the left, Flag's mic orb in the centre (back to
  * Chat), the person's initial in a disc on the right (their settings). The orb follows Chat: it
  * thinks while the Bot works, listens while the person types, and rests on every other screen.
  * While it thinks, a pill under it says what the Bot is doing.

@@ -34,7 +34,7 @@ import { type AnswerSuggestion, SmallPill } from "./suggestion-card";
 import { SwipeToAnswer } from "./swipe-to-answer";
 
 /**
- * What the product's own Bot looks for when the person turns research on from Tasks. OpenDuet works
+ * What the product's own Bot looks for when the person turns research on from Tasks. Flag works
  * in mail and calendar, so this names the things there that end up as tasks. The Bot reads it as
  * the person's own request, so it is written in their voice.
  */
@@ -47,7 +47,7 @@ export const LOOKING_POLL_MS = 3_000;
 export const LOOK_FOR_MS = 3 * 60_000;
 
 /**
- * Tasks' Up next: what nobody has started yet. The suggestions OpenDuet's research and check-ins
+ * Tasks' Up next: what nobody has started yet. The suggestions Flag's research and check-ins
  * left, and the tasks the person asked to add, from a conversation or from the + button. Each slides
  * off, right to start it as a task and left to hide it, or takes Start and Hide.
  *

@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { client } from "@/lib/client";
 
 /*
- * The person's tasks: work OpenDuet does in the background, each in a conversation of its own
+ * The person's tasks: work Flag does in the background, each in a conversation of its own
  * (server/src/openduet/task-store.ts). Chat draws a card for each one it starts, the task page is its
  * conversation, and Tasks lists them.
  *

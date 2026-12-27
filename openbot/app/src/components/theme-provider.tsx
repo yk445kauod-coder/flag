@@ -9,7 +9,7 @@ import {
 import {
   applyTheme,
   isSandboxThemeAsk,
-  LEGACY_THEME_STORAGE_KEY,
+  LEGACY_THEME_STORAGE_KEYS,
   parseThemePreference,
   type ResolvedTheme,
   resolveTheme,
@@ -46,7 +46,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
     parseThemePreference(
       readStored(THEME_STORAGE_KEY),
-      readStored(LEGACY_THEME_STORAGE_KEY),
+      LEGACY_THEME_STORAGE_KEYS.map(readStored).includes("dark") ? "dark" : null,
     ),
   );
   const [systemDark, setSystemDark] = useState(systemDarkNow);

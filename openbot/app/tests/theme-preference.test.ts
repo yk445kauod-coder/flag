@@ -26,7 +26,7 @@ describe("theme preference", () => {
     expect(parseThemePreference("system")).toBe("system");
   });
 
-  test("OpenBot's old switch counts only when it was turned on", () => {
+  test("Flag's old switch counts only when it was turned on", () => {
     // It wrote "light" on every load whether or not anybody chose it.
     expect(parseThemePreference(null, "light")).toBe("system");
     expect(parseThemePreference(null, "dark")).toBe("dark");
