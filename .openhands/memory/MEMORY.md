@@ -97,3 +97,9 @@
   MTU), the stale `examples/openduet` duplicate deleted (it made every bundle bake OpenDuet), and
   the vendor-logo onboarding slide neutralised. Measured: image 4.07 GB, 7 s to healthy, local
   turn 2050-prompt @158 tok/s → 19.3 tok/s out. Deploy instructions + traps: deploy/README.md.
+- 2026-12-24 `7800994`: guides render inside the app. `/docs/<path>` = app shell,
+  `/docs/<path>?raw` = markdown; `app/src/components/docs/guide-body.tsx` draws it with
+  Streamdown. Gotcha: Streamdown 2.6's rehype-harden shows "[blocked]" for any link it
+  cannot resolve, so relative `foo.md` links must be rewritten to `/docs/...` first
+  (`resolveGuideLinks`). Path traversal at `/docs/..%2f` is 404. Doc prose now says Flag,
+  "Intelligence" is "Flag Cloud" everywhere user-facing.
