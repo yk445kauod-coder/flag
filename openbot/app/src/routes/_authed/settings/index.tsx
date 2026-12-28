@@ -13,6 +13,7 @@ import {
   PageSection,
   PageShell,
 } from "@/components/layout/page-shell";
+import { BackgroundWorkSection } from "@/components/settings/background-work";
 import { StandingInstructions } from "@/components/settings/standing-instructions";
 import { useTheme } from "@/components/theme-provider";
 import {
@@ -101,6 +102,7 @@ function RouteComponent() {
           />
         ))}
       </nav>
+      <BackgroundWorkSection />
       <StandingInstructions />
       {/*
        * Only where there is a keyboard. Drawn from the same registry the listeners match against, so

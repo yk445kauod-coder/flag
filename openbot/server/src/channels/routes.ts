@@ -32,7 +32,6 @@ import type { AgentActor, AgentProfile } from "../agents/profile-types";
 import { type AuditStore, recordAuditEvent } from "../audit";
 import type { AppVariables } from "../auth/guards";
 import type { Database } from "../db/client";
-import { parsePageLimit } from "../paging";
 import {
   agentProfiles,
   channelAgents,
@@ -43,15 +42,17 @@ import {
   openduetTasks,
   workItems,
 } from "../db/schema";
+import { parsePageLimit } from "../paging";
+import { replyEnding } from "../proactive/engine";
+import { createBackgroundWorkStore } from "../proactive/pause";
+import { WORK_OFFERED_TOPIC } from "../work/queue";
 import type { ChannelActivityEvent, ChannelEventHub } from "./events";
+import { FIRST_DAY_KIND } from "./first-day";
+import { briefDate, MORNING_BRIEF_KIND } from "./morning-brief";
 import {
   announceChannelActivity,
   MAX_CHANNEL_EVENT_TEXT_BYTES,
 } from "./notifications";
-import { replyEnding } from "../proactive/engine";
-import { WORK_OFFERED_TOPIC } from "../work/queue";
-import { FIRST_DAY_KIND } from "./first-day";
-import { briefDate, MORNING_BRIEF_KIND } from "./morning-brief";
 import { upgradeWebSocket } from "./socket";
 import { oneLine } from "./text";
 import type { ThreadIdentity } from "./thread-identity";
@@ -391,6 +392,7 @@ export function createChannelStore(
   profileStore: AgentProfileStore,
   threadIdentity: ThreadIdentity,
 ): ChannelStore {
+  const backgroundWork = createBackgroundWorkStore(database);
   /**
    * Making a channel, on a transaction the caller already holds.
    *
@@ -610,6 +612,13 @@ export function createChannelStore(
       // The same conversation the first day greets into and a hop answers in: the person's one
       // conversation with this Bot alone, which is the one Chat shows.
       const channel = await store.direct(actor, agentId);
+      /*
+       * PAUSED MEANS NO BRIEF, AND NO CLAIM TAKEN. The date is not written, so resuming later the
+       * same day serves the day's brief then, rather than the person losing it for having paused
+       * over the hour Chat would have opened.
+       */
+      if (await backgroundWork.paused(actor.id))
+        return { channel, claimed: false };
       const claimed = await database.transaction(async (transaction) => {
         /*
          * ONE ROW UPDATE IS THE WHOLE CLAIM. Two tabs, or a phone and a laptop, opening Chat in the

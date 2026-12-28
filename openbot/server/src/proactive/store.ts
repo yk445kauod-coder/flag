@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { auditEvents } from "../db/schema/core";
+import { backgroundWorkPause } from "../db/schema/lifecycle";
 import {
   proactiveSettings,
   proactiveSuggestions,
@@ -19,6 +20,7 @@ import {
 import { workItems } from "../db/schema/work";
 import { lockDefaults, recordOptOut } from "../memory/defaults";
 import { PROACTIVE_TASK_KIND, replyEnding, TASK_ATTEMPTS } from "./engine";
+import { createBackgroundWorkStore } from "./pause";
 import { PROACTIVE_INITIATOR_PREFIX } from "./restriction";
 import {
   ProactiveNotFoundError,
@@ -288,6 +290,7 @@ export function plainReason(error: string | null): string {
 export type ProactiveRead = { ref: string; at: Date };
 
 export function createProactiveStore(database: Database) {
+  const backgroundWork = createBackgroundWorkStore(database);
   const owned = (owner: string, id: string) =>
     and(eq(proactiveSettings.ownerUserId, owner), eq(proactiveSettings.id, id));
   async function get(owner: string, id: string): Promise<ProactiveSetting> {
@@ -301,6 +304,18 @@ export function createProactiveStore(database: Database) {
   }
   return {
     get,
+    /**
+     * Whether this person has switched background work off. Read by every dispatch point that
+     * starts work nobody asked for in the moment: check-ins here, routines in their sweep, and the
+     * morning brief before it claims a day.
+     */
+    async paused(ownerUserId: string): Promise<boolean> {
+      return backgroundWork.paused(ownerUserId);
+    },
+    /** Pause or resume background work for this person, and answer the state that now holds. */
+    async setPaused(ownerUserId: string, paused: boolean): Promise<boolean> {
+      return backgroundWork.set(ownerUserId, paused);
+    },
     async byId(id: string): Promise<ProactiveSetting | null> {
       const [row] = await database
         .select()
@@ -372,6 +387,10 @@ export function createProactiveStore(database: Database) {
     /**
      * Take the due settings and move each one's next run forward in the same statement, so two
      * sweeps can never both take one and the interval holds even when a run then fails.
+     *
+     * A person who has paused background work is skipped here, before anything is claimed: the
+     * setting keeps its next run in the past, so resuming starts the work again on the next pass
+     * rather than a full interval later.
      */
     async claimDue(limit = 5): Promise<ProactiveSetting[]> {
       const due = await database
@@ -381,6 +400,10 @@ export function createProactiveStore(database: Database) {
           and(
             eq(proactiveSettings.enabled, true),
             lte(proactiveSettings.nextRunAt, new Date()),
+            sql`not exists (
+              select 1 from ${backgroundWorkPause}
+              where ${backgroundWorkPause.ownerUserId} = ${proactiveSettings.ownerUserId}
+            )`,
           ),
         )
         .limit(Math.min(limit, 10));

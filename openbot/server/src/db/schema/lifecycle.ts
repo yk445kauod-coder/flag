@@ -39,6 +39,23 @@ export const botLifecycle = pgTable(
 );
 
 /**
+ * Background work switched off for a while, per person.
+ *
+ * A row means: no check-ins, no routines, no morning brief, until it is removed. A row exists only
+ * while the person has paused, so absence is the ordinary state and nothing has to be written when
+ * an account is created. Nothing is deleted when it is written: the work that would have run is
+ * still on the person's list, and pausing stops it starting rather than forgetting it.
+ */
+export const backgroundWorkPause = pgTable("background_work_pause", {
+  ownerUserId: text("owner_user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  pausedAt: timestamp("paused_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
  * Where one kind of update goes for one person: progress, a decision, or a question.
  *
  * A missing row is the default (every transport the person has set up). An empty list means only

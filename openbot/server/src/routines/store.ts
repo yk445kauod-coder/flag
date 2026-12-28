@@ -20,6 +20,8 @@
  * `locked_until` — is exactly the duplicated firing mechanism #235 exists to prevent: two half-right
  * implementations of the same hard thing, one of which nobody tests.
  */
+
+import type { HeadlessWaiting } from "@openbot/toolkit/headless-tools";
 import {
   and,
   asc,
@@ -42,7 +44,7 @@ import {
   routineSweeps,
   routines,
 } from "../db/schema";
-import type { HeadlessWaiting } from "@openbot/toolkit/headless-tools";
+import { backgroundWorkPause } from "../db/schema/lifecycle";
 import { describeCron, nextOccurrence, ScheduleRefusedError } from "./schedule";
 
 const SWEEP_ID = "routines";
@@ -761,6 +763,12 @@ export function createRoutineStore(database: Database): RoutineStore {
             // The comparison Postgres makes against its own clock. A replica's `Date.now()` here
             // would decide what is due from a clock the row was never written by.
             lte(routines.nextRunAt, sql`now()`),
+            // Paused background work means no firing. The clock is left where it is, so resuming
+            // fires each routine once rather than once per missed occurrence.
+            sql`not exists (
+              select 1 from ${backgroundWorkPause}
+              where ${backgroundWorkPause.ownerUserId} = ${routines.ownerUserId}
+            )`,
           ),
         )
         // Oldest due first, so a backlog drains in the order it built up. The id is a tiebreak, so

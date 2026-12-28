@@ -37,6 +37,25 @@ export function createProactiveRoutes(
   routes.get("/settings", async (context) =>
     context.json({ settings: await store.list(context.var.actor.id) }),
   );
+  /**
+   * The one switch over everything that runs without a message: check-ins, routines, and the
+   * morning brief. Chat and tasks the person starts keep working.
+   */
+  routes.get("/background", async (context) =>
+    context.json({
+      background: { paused: await store.paused(context.var.actor.id) },
+    }),
+  );
+  routes.put("/background", async (context) => {
+    const input = await context.req.json().catch(() => null);
+    if (typeof input?.paused !== "boolean")
+      return context.json({ error: "paused must be true or false" }, 400);
+    return context.json({
+      background: {
+        paused: await store.setPaused(context.var.actor.id, input.paused),
+      },
+    });
+  });
   routes.post("/settings", async (context) =>
     context.json(
       {

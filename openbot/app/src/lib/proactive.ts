@@ -42,7 +42,39 @@ export function personAsked(suggestion: Pick<ProactiveSuggestion, "runId">) {
 export const proactiveKeys = {
   settings: ["proactive", "settings"] as const,
   suggestions: ["proactive", "suggestions"] as const,
+  background: ["proactive", "background"] as const,
 };
+
+/** Whether background work (check-ins, routines, the morning brief) is held for now. */
+export const backgroundWorkQueryOptions = () =>
+  queryOptions({
+    queryKey: proactiveKeys.background,
+    queryFn: (): Promise<{ paused: boolean }> =>
+      client("/api/proactive/background", "background", {
+        fallback: "Could not read background work",
+      }),
+  });
+
+/**
+ * Pause or resume background work. Pausing also refreshes the research settings: their next runs
+ * are held while it lasts, so what the settings page shows about them is worth re-reading too.
+ */
+export const setBackgroundWorkMutationOptions = (queryClient: QueryClient) =>
+  mutationOptions({
+    mutationFn: (paused: boolean) =>
+      client("/api/proactive/background", {
+        method: "PUT",
+        body: { paused },
+        fallback: paused
+          ? "Could not pause background work"
+          : "Could not resume background work",
+      }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: proactiveKeys.background }),
+        queryClient.invalidateQueries({ queryKey: proactiveKeys.settings }),
+      ]),
+  });
 
 export const proactiveSettingsQueryOptions = () =>
   queryOptions({
