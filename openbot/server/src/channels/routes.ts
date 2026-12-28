@@ -244,14 +244,16 @@ export type ChannelStore = {
    * The day's morning brief in the person's conversation with this Bot, claimed once per local
    * `date` and queued in the same transaction, so it is delivered even if the browser that asked
    * goes away. `claimed` is false when the day already had one, when that day was the first day,
-   * or when nothing has been said here yet, which is the first day still to come.
+   * or when nothing has been said here yet, which is the first day still to come. `paused` is set
+   * only in the case where background work is switched off, so the caller can tell "not now" from
+   * "not ever today" and ask again after a resume.
    */
   morningBrief(
     actor: AgentActor,
     agentId: string,
     date: string,
     brief: string,
-  ): Promise<{ channel: AgentChannel; claimed: boolean }>;
+  ): Promise<{ channel: AgentChannel; claimed: boolean; paused?: true }>;
   get(actor: AgentActor, channelId: string): Promise<AgentChannel | null>;
   list(actor: AgentActor, query?: ChannelQuery): Promise<ChannelPage>;
   /** Pin or unpin the caller's own membership. Throws ChannelNotFoundError for a non-member. */
@@ -618,7 +620,7 @@ export function createChannelStore(
        * over the hour Chat would have opened.
        */
       if (await backgroundWork.paused(actor.id))
-        return { channel, claimed: false };
+        return { channel, claimed: false, paused: true };
       const claimed = await database.transaction(async (transaction) => {
         /*
          * ONE ROW UPDATE IS THE WHOLE CLAIM. Two tabs, or a phone and a laptop, opening Chat in the
@@ -1473,14 +1475,20 @@ export function createChannelRoutes(
      * `brief` an older app still sends is ignored.
      */
     try {
-      const { channel, claimed } = await store.morningBrief(
+      const { channel, claimed, paused } = await store.morningBrief(
         context.var.actor,
         body.agentId,
         date,
         morningBriefMessage(),
       );
       if (claimed) startMorningBrief?.();
-      return context.json({ brief: { channel: channelDto(channel), claimed } });
+      return context.json({
+        brief: {
+          channel: channelDto(channel),
+          claimed,
+          ...(paused ? { paused: true as const } : {}),
+        },
+      });
     } catch (error) {
       return mapStoreError(context, error);
     }

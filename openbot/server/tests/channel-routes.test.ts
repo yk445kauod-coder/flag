@@ -7,6 +7,16 @@ import {
   test,
 } from "bun:test";
 import { randomUUID } from "node:crypto";
+import {
+  FIRST_DAY_REQUEST,
+  FIRST_DAY_REQUEST_WITHOUT_MAIL,
+  firstDayGreeting,
+  frameFirstDay,
+} from "@openbot/shared/first-day";
+import {
+  frameMorningBrief,
+  morningBriefMessage,
+} from "@openbot/shared/morning-brief";
 import { and, eq } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
@@ -29,16 +39,6 @@ import {
   parseChannelInput,
 } from "../src/channels/routes";
 import { createThreadIdentity } from "../src/channels/thread-identity";
-import {
-  FIRST_DAY_REQUEST,
-  FIRST_DAY_REQUEST_WITHOUT_MAIL,
-  firstDayGreeting,
-  frameFirstDay,
-} from "@openbot/shared/first-day";
-import {
-  frameMorningBrief,
-  morningBriefMessage,
-} from "@openbot/shared/morning-brief";
 import { loadConfig } from "../src/config";
 import { createDatabase } from "../src/db/client";
 import {
@@ -628,6 +628,32 @@ describe("asking for the morning brief", () => {
       expect(calls).toEqual([[actor, "agent-1", date, BRIEF]]);
       expect(started).toBe(claimed ? 1 : 0);
     }
+  });
+
+  test("says when the brief was held because background work is paused", async () => {
+    let started = 0;
+    const store = fakeStore({
+      morningBrief: async () => ({
+        channel: channel(),
+        claimed: false,
+        paused: true,
+      }),
+    });
+    const response = await post(
+      store,
+      { agentId: "agent-1", date: dayFromToday(0), brief: BRIEF },
+      () => {
+        started += 1;
+      },
+    );
+
+    expect(response.status).toBe(200);
+    // The app reads this as "the day is still there", so a later open asks again after a resume.
+    expect((await json(response)).brief).toMatchObject({
+      claimed: false,
+      paused: true,
+    });
+    expect(started).toBe(0);
   });
 
   test("takes a local date up to a day either side of the server's, as every time zone keeps", async () => {

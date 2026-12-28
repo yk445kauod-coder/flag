@@ -21,7 +21,10 @@ export { MORNING_BRIEF_REQUEST } from "@openbot/shared/morning-brief";
  * for one, which waits. `clear` is read at the last moment, after the claim is held and in the same
  * tick as the ask, so a message the person sent or started typing in the meantime wins and nothing
  * goes. `ask` posts it to the server, which claims the day and runs the turn; when it throws, the
- * claim is given back and a later open of Chat asks again.
+ * claim is given back and a later open of Chat asks again. `ask` also answers false for a brief
+ * the server held back instead of taking — background work switched off — and that gives the
+ * claim back too, so resuming the same day is asked for again rather than the day being written
+ * off.
  */
 export function useMorningBrief({
   claimKey,
@@ -30,7 +33,7 @@ export function useMorningBrief({
 }: {
   claimKey: string | null;
   clear: () => boolean;
-  ask: () => Promise<void>;
+  ask: () => Promise<boolean>;
 }) {
   const latest = useRef({ clear, ask });
   latest.current = { clear, ask };
@@ -40,8 +43,9 @@ export function useMorningBrief({
     // No cancellation on cleanup, for the reason `useFirstDayGreeting` gives: StrictMode.
     claimMorningBrief(claimKey, async () => {
       if (!latest.current.clear()) return false;
-      await latest.current.ask();
-      return true;
+      // What the ask answers, because a held brief is one this browser has not had: see `ask` in
+      // chat-screen.tsx.
+      return latest.current.ask();
     }).catch(() => {});
   }, [claimKey]);
 }

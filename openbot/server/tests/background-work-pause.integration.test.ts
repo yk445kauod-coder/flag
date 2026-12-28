@@ -219,7 +219,12 @@ describe("background work, switched off by the person", () => {
     await proactive.setPaused(owner.id, true);
 
     const paused = await store.morningBrief(owner, bot, "2026-10-26", brief);
-    expect(paused).toMatchObject({ claimed: false, channel: { id: chat.id } });
+    // `paused` is what tells Chat its local day-hold was not spent, so it asks again later.
+    expect(paused).toMatchObject({
+      claimed: false,
+      paused: true,
+      channel: { id: chat.id },
+    });
     const queued = await database
       .select({ key: workItems.key })
       .from(workItems)
@@ -232,6 +237,8 @@ describe("background work, switched off by the person", () => {
     await proactive.setPaused(owner.id, false);
     const resumed = await store.morningBrief(owner, bot, "2026-10-26", brief);
     expect(resumed.claimed).toBe(true);
+    // The key is absent, not false: a resumed brief is an ordinary one, with nothing to hold back.
+    expect(Object.hasOwn(resumed, "paused")).toBe(false);
   });
 
   test("answers the switch for this person alone, and refuses a body that is not a boolean", async () => {

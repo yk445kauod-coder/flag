@@ -6,17 +6,17 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { FirstDayHero } from "@/components/brand/first-day";
 import { ChannelChat } from "@/components/channels/channel-chat";
 import { ConversationView } from "@/components/channels/conversation-view";
-import { useCheckInNotifications } from "@/components/shell/check-in-notifier";
-import { ChatSuggestionProvider } from "@/components/shell/chat-suggestion";
-import { FirstDayHero } from "@/components/brand/first-day";
-import { DraftWatch, useFirstDayGreeting } from "@/components/shell/first-day";
-import { PersonWatch, useMorningBrief } from "@/components/shell/morning-brief";
 import {
   seedMessage,
   stashFirstMessage,
 } from "@/components/channels/transcript-messages";
+import { ChatSuggestionProvider } from "@/components/shell/chat-suggestion";
+import { useCheckInNotifications } from "@/components/shell/check-in-notifier";
+import { DraftWatch, useFirstDayGreeting } from "@/components/shell/first-day";
+import { PersonWatch, useMorningBrief } from "@/components/shell/morning-brief";
 import { primaryBot } from "@/lib/agents/primary-bot";
 import { type AgentProfile, agentListQueryOptions } from "@/lib/agents/queries";
 import { botAppQueryOptions } from "@/lib/app-access/queries";
@@ -29,7 +29,6 @@ import {
 } from "@/lib/channels/first-day";
 import { useMarkOpenChannelRead } from "@/lib/channels/mark-read";
 import { localDateOf } from "@/lib/channels/morning-brief";
-import { client } from "@/lib/client";
 import { ONGOING_SEARCH_LIMIT, ongoingChannel } from "@/lib/channels/ongoing";
 import {
   type AgentChannel,
@@ -38,6 +37,7 @@ import {
 } from "@/lib/channels/queries";
 import { routeMessage } from "@/lib/channels/route";
 import { startWithChosen } from "@/lib/channels/start";
+import { client } from "@/lib/client";
 import { newId } from "@/lib/new-id";
 
 /**
@@ -148,7 +148,7 @@ function OngoingChat({
         : `${me.data?.id ?? "unknown"}:${bot.id}:${today}`,
     clear: () => !spoke.current,
     ask: async () => {
-      await client<{ claimed: boolean }>(
+      const brief = await client<{ claimed: boolean; paused?: true }>(
         "/api/channels/morning-brief",
         "brief",
         {
@@ -158,6 +158,13 @@ function OngoingChat({
           fallback: "Couldn't ask for the morning brief.",
         },
       );
+      /*
+       * PAUSED GIVES THE CLAIM BACK. Everything else that comes back unclaimed — another device
+       * already has the day — is worth holding off for the rest of it. A paused answer says the day
+       * is still there to take, so this browser asks again on a later open, and gets it once the
+       * person resumes.
+       */
+      return !brief.paused;
     },
   });
 

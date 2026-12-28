@@ -292,6 +292,22 @@ describe("Chat on a later day", () => {
     await waitFor(() => expect(briefs()).toHaveLength(2));
   });
 
+  test("a paused brief gives the claim back, so the next open asks again", async () => {
+    answerBrief = async () =>
+      Response.json({ brief: { channel: USED, claimed: false, paused: true } });
+    const user = userNamed("paused-brief");
+    const first = openChat([USED], { user });
+    await waitFor(() => expect(briefs()).toHaveLength(1));
+    await settleReactWork();
+    first.unmount();
+
+    // Resumed in between: the day was never taken, so this open asks and the server claims it.
+    answerBrief = async () =>
+      Response.json({ brief: { channel: USED, claimed: true } });
+    openChat([USED], { user });
+    await waitFor(() => expect(briefs()).toHaveLength(2));
+  });
+
   test("typing first wins: nothing is asked for", async () => {
     // The account is still loading, so the brief is waiting when the person starts typing.
     const me = held();
