@@ -88,7 +88,7 @@ describe("today's meetings, read out of the connector", () => {
       }),
     );
     expect(read?.meetings.map((meeting) => meeting.id)).toEqual(["e6"]);
-    expect(read?.timeZone).toBeUndefined();
+    expect(read && "timeZone" in read).toBe(false);
   });
 
   test("the connector's note about the zone is carried, not swallowed", () => {
