@@ -32,9 +32,66 @@
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
       })();
     </script>
+    <!-- The first thing on screen, replaced the moment React mounts. A bundle that fails to run must
+         leave a sentence, not a black page: that is all this fallback is for. -->
+    <style>
+      #flag-boot {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        padding: 24px;
+        text-align: center;
+        font: 500 15px/1.5 ui-sans-serif, system-ui, sans-serif;
+        color: #6b6257;
+        background: #f4f0e7;
+      }
+      .dark #flag-boot {
+        color: #b4aa9b;
+        background: #12100e;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="flag-boot">Flag</div>
+    </div>
+    <!-- Classic, so it runs before the module below. The bundle calls these two; a browser a few years
+         old has neither, and a missing function during module evaluation leaves the page empty. -->
+    <script>
+      (() => {
+        if (!Object.hasOwn) {
+          Object.hasOwn = (target, key) =>
+            Object.prototype.hasOwnProperty.call(target, key);
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (search, replacement) {
+            return search instanceof RegExp
+              ? this.replace(search, replacement)
+              : this.split(search).join(replacement);
+          };
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Says what went wrong when the app never takes over the page. Cheap, and the difference between
+      // a report and a screenshot of nothing.
+      (() => {
+        const boot = () => document.getElementById("flag-boot");
+        const fail = (why) => {
+          const element = boot();
+          if (!element) return;
+          element.textContent = why
+            ? `Flag could not start on this browser: ${why}`
+            : "Flag could not start on this browser. Reload to try again.";
+        };
+        window.addEventListener("error", (event) => fail(event.message));
+        window.addEventListener("unhandledrejection", (event) =>
+          fail(String(event.reason)),
+        );
+        setTimeout(fail, 10000);
+      })();
+    </script>
   </body>
 </html>

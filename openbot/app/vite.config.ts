@@ -247,6 +247,11 @@ export default defineConfig({
   server: serving,
   preview: serving,
   build: {
+    /*
+     * Older phones parse nothing after this, and a syntax error takes the whole bundle down silently:
+     * the page keeps its favicon and stays empty. Nothing here needs newer syntax than this.
+     */
+    target: ["es2019", "safari13"],
     rollupOptions: {
       output: routeBuildRollupOutputOptions,
     },
