@@ -113,3 +113,25 @@
   rewritten Origin would bypass the guard — don't without explicit consent.
 - A tiny python TCP forwarder (`/tmp/fwd.py 12000 3001`) exposes the app on the work host;
   no socat in this image.
+- 2026-12-24 background-work pause: one Settings switch (`background_work_pause`, migration 0069)
+  holds check-ins, routines and the morning brief; read at each dispatch point, and a paused brief
+  answers `paused: true` so Chat asks again after a resume (`aa483b0`, `9a012d8`). Live stack is
+  `openbot/deploy/oracle/compose.yaml` (`flag:local`); rebuild with
+  `docker compose up -d --build flag`. `typecheck:tests` has 5 errors that pre-date the gate; a full
+  `server/tests` run trips Postgres max_connections (42 fails) — rerun flagged files alone.
+- 2026-12-24 **Claude Duet is a real Anthropic product** (research preview 21 Oct 2026, GA 10 Dec
+  2026; Pro/Max/Ultra/Team, not EEA/UK/CH; claude.ai/duet + iOS/Android/Mac). Full reference — UI,
+  features, Flag's parity audit and the remaining gaps — in `claude-duet-reference.md`. Flag already
+  matches it closely: Chat/Tasks/Make, channels, brief + Can wait, task groups, Allow once, computers
+  with take-control, sessions, routines, model+effort, pause (built 2026-12-24). Real gaps: Talk in
+  the composer, search past chats, turn-off/delete data, "Changed today".
+- 2026-12-24 search across conversations (`7d1b326`): `/api/search?q=` reads mapped channels'
+  transcripts through `copilotRuntime.history` as the actor, 4 at a time, ceilings 24 channels / 40
+  matches, answers `{query,matches,read,truncated}`; screen is
+  `app/src/components/shell/search-screen.tsx`, mounted in `createApp` behind `requireUser`.
+  `createApp` has 38 positional params and `search` is last (index 37); the mount test pads the arg
+  array to 37 so an inserted param turns its 200 into a 404. Run `bun test` from the repo root only —
+  from `app/` the root bunfig preload is skipped and ~288 DOM tests fail on an empty `<div />`. Root
+  baseline: 9957 pass / 21 fail (agent-mastra, web-bot-auth on bun 1.5, desktop, filter-proxy,
+  network-guard, agent-bot timeout — all environmental); `bunx biome check .` has 279 pre-existing
+  errors, so check touched files only.
