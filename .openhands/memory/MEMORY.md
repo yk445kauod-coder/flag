@@ -135,3 +135,16 @@
   baseline: 9957 pass / 21 fail (agent-mastra, web-bot-auth on bun 1.5, desktop, filter-proxy,
   network-guard, agent-bot timeout — all environmental); `bunx biome check .` has 279 pre-existing
   errors, so check touched files only.
+- 2026-12-24 hosting a try-able install in this sandbox: postgres
+  (`sudo -n docker run -d --name flag-test-db -p 5432:5432 -e POSTGRES_USER=openbot
+  -e POSTGRES_PASSWORD=openbot pgvector/pgvector:pg17`), then
+  `psql -c "create database openbot"`, `bun --env-file=../.env run db:migrate` in `openbot/server`,
+  `bun run build` in `openbot/app` (tmux — the shell OOMs), server on 12001, `bun serve-flag.ts` on
+  12000 (proxies `/api` + WS, binds `::`). Public URL is `work-1-<id>.prod-runtime.all-hands.dev`
+  and changes per session. `serve-flag.ts` DIST was a dead `openduet` path; it now uses
+  `import.meta.dir`. Complete onboarding with `POST /api/me/onboarding {"completed":true}`.
+  Opening `/` auto-creates a "Flag" channel, so search reports `considered: 1`.
+- **Without `INTELLIGENCE_API_KEY` there are no transcripts**: channel create and
+  `history()` both fail with `PlatformRequestError` (`intelligence-memory-unavailable`), so search
+  answers `considered: 1, read: 0` — the screen says "No conversation could be read just now",
+  which is the honest state, not a bug. Real results need a Flag Cloud free-plan key.
