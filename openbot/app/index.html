@@ -50,6 +50,22 @@
         color: #b4aa9b;
         background: #12100e;
       }
+      /* Says what failed, over whatever is on screen. Dismissed with a tap. */
+      #flag-error {
+        position: fixed;
+        inset: auto 8px 8px 8px;
+        z-index: 2147483647;
+        max-height: 45vh;
+        overflow: auto;
+        padding: 10px 12px;
+        border-radius: 10px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font: 12px/1.45 ui-monospace, monospace;
+        color: #fff7ee;
+        background: #2a1a14;
+        border: 1px solid #ff8a5b;
+      }
     </style>
   </head>
   <body>
@@ -75,22 +91,58 @@
     </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      // Says what went wrong when the app never takes over the page. Cheap, and the difference between
-      // a report and a screenshot of nothing.
+      // The page must never be a black rectangle with a favicon. Whatever goes wrong — a module that
+      // cannot parse, a render that throws, a root that empties itself after mounting — is written on
+      // screen with enough detail to act on.
       (() => {
-        const boot = () => document.getElementById("flag-boot");
-        const fail = (why) => {
-          const element = boot();
-          if (!element) return;
-          element.textContent = why
-            ? `Flag could not start on this browser: ${why}`
-            : "Flag could not start on this browser. Reload to try again.";
+        const facts = () =>
+          `${window.innerWidth}×${window.innerHeight} · ${navigator.userAgent}`.slice(
+            0,
+            220,
+          );
+        const banner = (text) => {
+          let bar = document.getElementById("flag-error");
+          if (!bar) {
+            bar = document.createElement("div");
+            bar.id = "flag-error";
+            bar.addEventListener("click", () => bar.remove());
+            document.body.appendChild(bar);
+          }
+          bar.textContent = `${text}\n${facts()}`;
         };
-        window.addEventListener("error", (event) => fail(event.message));
-        window.addEventListener("unhandledrejection", (event) =>
-          fail(String(event.reason)),
+        const report = (why) => {
+          const boot = document.getElementById("flag-boot");
+          const text = why
+            ? `Flag could not start: ${why}`
+            : "Flag could not start on this browser. Reload to try again.";
+          if (boot) {
+            boot.textContent = text;
+            return;
+          }
+          banner(text);
+        };
+        window.addEventListener("error", (event) =>
+          report(event.message || String(event.error)),
         );
-        setTimeout(fail, 10000);
+        window.addEventListener("unhandledrejection", (event) =>
+          report(String(event.reason)),
+        );
+        setTimeout(() => {
+          const root = document.getElementById("root");
+          if (document.getElementById("flag-boot") || !root || !root.childElementCount)
+            report("");
+        }, 12000);
+        // React unmounts the whole tree when a render throws, and that leaves no error the window can
+        // hear — only an empty root where the app used to be.
+        let checks = 0;
+        const watch = setInterval(() => {
+          checks += 1;
+          const root = document.getElementById("root");
+          if (root && root.childElementCount === 0) {
+            report("the page emptied itself after starting");
+            clearInterval(watch);
+          } else if (checks > 24) clearInterval(watch);
+        }, 1250);
       })();
     </script>
   </body>

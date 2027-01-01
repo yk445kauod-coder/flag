@@ -1,12 +1,34 @@
 /**
- * Serves the built Flag app (openbot/app/dist) on :12000 and proxies /api to the server on :12001,
+ * Serves the built Flag app (openbot/app/dist) on :12000 and proxies /api to the server on :12002,
  * including WebSocket upgrades. Vite's dev server requests hundreds of modules one by one, which is
  * unusably slow through the sandbox's public proxy; the built bundle is a handful of files.
  */
+import { appendFileSync } from "node:fs";
+
 const DIST = `${import.meta.dir}/openbot/app/dist`;
+/**
+ * Where a page that failed on someone else's phone leaves what it saw. A blank screen cannot be
+ * copied out of a screenshot, and the browser that showed it is not this machine.
+ */
+const REPORT_LOG = "/tmp/flag-client-report.log";
+
+async function recordReport(request: Request): Promise<Response> {
+  const body = (await request.text()).slice(0, 1500).replace(/\s+/g, " ");
+  const line = `${new Date().toISOString()} ${request.headers.get("user-agent") ?? "no-ua"} :: ${body}\n`;
+  try {
+    appendFileSync(REPORT_LOG, line);
+  } catch {}
+  return new Response(null, { status: 204 });
+}
 const BOOT_DIAGNOSTICS = `<script>
 (() => {
+  const report = (text) => {
+    try {
+      fetch("/__report", { method: "POST", body: text, keepalive: true });
+    } catch {}
+  };
   const show = (text) => {
+    report(text);
     const box = document.createElement("div");
     box.id = "flag-boot-diagnostic";
     box.style.cssText = "position:fixed;inset:auto 0 0 0;z-index:99999;padding:16px 20px;background:#1c1c1f;color:#fff;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;border-top:1px solid #444";
@@ -28,6 +50,14 @@ const BOOT_DIAGNOSTICS = `<script>
         location.origin + "/api/me in another tab.");
     }
   }, 12000);
+  // Whether it rendered or not, say what this browser is: a phone that shows nothing still reports.
+  setTimeout(() => {
+    const root = document.getElementById("root");
+    report("state: children=" + (root ? root.childElementCount : -1) +
+      " boot=" + (document.getElementById("flag-boot") ? "yes" : "no") +
+      " viewport=" + innerWidth + "x" + innerHeight +
+      " dark=" + document.documentElement.classList.contains("dark"));
+  }, 5000);
 })();
 </script>`;
 /*
@@ -81,6 +111,8 @@ const serve = (port: number) =>
     idleTimeout: 120,
     async fetch(req, srv) {
       const url = new URL(req.url);
+
+      if (url.pathname === "/__report" && req.method === "POST") return recordReport(req);
 
       if (url.pathname === "/vnc") {
         return Response.redirect(`${url.origin}/vnc/vnc.html?autoconnect=1&resize=scale&path=vnc/websockify`, 302);
