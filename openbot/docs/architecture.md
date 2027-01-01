@@ -191,6 +191,11 @@ Two ceilings keep one query from walking a whole account: how many conversations
 many matches are returned. Hitting either is reported in the answer (`read`, `truncated`) rather than
 hidden, so the screen can say it showed the most recent matches in the conversations read so far.
 
+The answer also carries `considered`, the number of conversations that were in scope. An empty answer
+has three different meanings and the screen has to pick the right one: nothing to search yet
+(`considered: 0`), conversations that were all read and none matched, or conversations that could not
+be read at all (`read: 0` with something considered) — which is an outage, not a miss.
+
 The route is mounted inside `createApp` behind the session guard, so a deployment that built no store
 has no `/api/search` at all.
 

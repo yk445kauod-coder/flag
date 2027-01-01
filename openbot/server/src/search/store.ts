@@ -34,6 +34,11 @@ export type SearchMatch = {
 export type SearchResult = {
   query: string;
   matches: SearchMatch[];
+  /**
+   * How many conversations were in scope. Zero says the account has nothing to search yet, which is
+   * a different thing to say than "everything was read and none of it matched".
+   */
+  considered: number;
   /** How many conversations were read, so a person can tell an empty result from an unreachable one. */
   read: number;
   /** Whether there was more to read than the limits allowed. */
@@ -151,6 +156,7 @@ export function createSearchStore(
       return {
         query,
         matches,
+        considered: rows.length,
         read,
         truncated: rows.length === maxChannels || matches.length >= maxMatches,
       };

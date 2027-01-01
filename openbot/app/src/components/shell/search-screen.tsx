@@ -66,7 +66,8 @@ export function SearchScreen() {
           className="type-sub min-w-0 flex-1 bg-transparent text-duet-ink outline-none placeholder:text-duet-ink-3"
           onChange={(event) => setTyped(event.target.value)}
           placeholder="Search your conversations"
-          type="search"
+          // Not `type="search"`: that draws the browser's own clear button beside the one below.
+          type="text"
           value={typed}
         />
         {typed ? (
@@ -104,11 +105,13 @@ export function SearchScreen() {
         </div>
       ) : empty ? (
         <p className="type-sub mt-6 px-1 text-duet-ink-2">
-          {answer.read === 0
-            ? "No conversation could be read just now. Try again in a moment."
-            : `Nothing said "${settled}" in the ${answer.read} conversation${
-                answer.read === 1 ? "" : "s"
-              } searched.`}
+          {answer.considered === 0
+            ? "There is nothing to search yet. Start a conversation and its words will be here."
+            : answer.read === 0
+              ? "No conversation could be read just now. Try again in a moment."
+              : `Nothing said "${settled}" in the ${answer.read} conversation${
+                  answer.read === 1 ? "" : "s"
+                } searched.`}
         </p>
       ) : (
         <div className="mt-5 flex flex-col gap-5">

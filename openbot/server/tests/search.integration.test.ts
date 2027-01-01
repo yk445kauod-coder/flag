@@ -227,7 +227,13 @@ describe("the search route", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      search: { query: "renewal", matches: [], read: 0, truncated: false },
+      search: {
+        query: "renewal",
+        matches: [],
+        considered: 0,
+        read: 0,
+        truncated: false,
+      },
     });
   });
 
@@ -296,7 +302,13 @@ describe("the app's own mount", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      search: { query: "renewal", matches: [], read: 0, truncated: false },
+      search: {
+        query: "renewal",
+        matches: [],
+        considered: 0,
+        read: 0,
+        truncated: false,
+      },
     });
   });
 

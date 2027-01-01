@@ -24,6 +24,8 @@ export type SearchMatch = {
 export type SearchResult = {
   query: string;
   matches: SearchMatch[];
+  /** How many conversations were in scope: zero means there is nothing to search yet. */
+  considered: number;
   /** How many conversations were read. */
   read: number;
   /** Whether there was more history than the server's ceiling allowed it to read. */

@@ -95,6 +95,7 @@ function renderSearch() {
 const result = (query: string, matches: unknown[]) => ({
   query,
   matches,
+  considered: 1,
   read: 1,
   truncated: false,
 });
@@ -150,6 +151,42 @@ test("nothing said is answered as an answer, naming the words and the count", as
     ),
   ).toBeTruthy();
   expect(asked).toEqual(["renewal"]);
+});
+
+test("an account with no conversations is told so, not told to try again", async () => {
+  stubSearch((query) => ({
+    ...result(query, []),
+    considered: 0,
+    read: 0,
+  }));
+  const view = renderSearch();
+
+  await userEvent.type(
+    await view.findByLabelText("Search your conversations"),
+    "renewal",
+  );
+
+  expect(
+    await view.findByText(
+      "There is nothing to search yet. Start a conversation and its words will be here.",
+    ),
+  ).toBeTruthy();
+});
+
+test("a conversation that could not be read is not reported as a miss", async () => {
+  stubSearch((query) => ({ ...result(query, []), read: 0 }));
+  const view = renderSearch();
+
+  await userEvent.type(
+    await view.findByLabelText("Search your conversations"),
+    "renewal",
+  );
+
+  expect(
+    await view.findByText(
+      "No conversation could be read just now. Try again in a moment.",
+    ),
+  ).toBeTruthy();
 });
 
 test("one letter asks the server nothing", async () => {

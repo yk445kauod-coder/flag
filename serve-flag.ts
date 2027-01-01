@@ -3,7 +3,7 @@
  * including WebSocket upgrades. Vite's dev server requests hundreds of modules one by one, which is
  * unusably slow through the sandbox's public proxy; the built bundle is a handful of files.
  */
-const DIST = "/workspace/project/openduet/openbot/app/dist";
+const DIST = `${import.meta.dir}/openbot/app/dist`;
 const BOOT_DIAGNOSTICS = `<script>
 (() => {
   const show = (text) => {
