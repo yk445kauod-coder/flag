@@ -66,14 +66,18 @@ describe("the watchdog's behaviour", () => {
   /** Runs the watchdog against a page that has (or has not) been taken over by the app. */
   function run(options: { mounted: boolean }) {
     const boot = { textContent: "Flag" };
-    const banner: {
-      textContent: string;
-      remove: () => void;
-      addEventListener: () => void;
-    } = { textContent: "", remove: () => {}, addEventListener: () => {} };
+    let removed = false;
+    const banner = {
+      textContent: "",
+      remove: () => {
+        removed = true;
+        banner.textContent = "";
+      },
+      addEventListener: () => {},
+    };
     const timers: Array<() => void> = [];
     const listeners: Record<string, (event: unknown) => void> = {};
-    const root = { childElementCount: options.mounted ? 1 : 1 };
+    const root = { childElementCount: 1 };
     runInNewContext(script, {
       window: {
         innerWidth: 390,
@@ -96,7 +100,16 @@ describe("the watchdog's behaviour", () => {
       setInterval: (handler: () => void) => timers.push(handler),
       clearInterval: () => {},
     });
-    return { boot, banner, timers, listeners, root };
+    const tick = () => timers.at(-1)?.();
+    return {
+      boot,
+      banner,
+      timers,
+      listeners,
+      root,
+      tick,
+      removed: () => removed,
+    };
   }
 
   test("a module that never mounts is explained where it stood", () => {
@@ -113,10 +126,31 @@ describe("the watchdog's behaviour", () => {
     expect(page.banner.textContent).toContain("TestPhone/1.0");
   });
 
-  test("a root that empties after mounting is caught without any error event", () => {
+  test("a route chunk arriving late is not an alarm", () => {
     const page = run({ mounted: true });
+    page.tick();
     page.root.childElementCount = 0;
-    page.timers.at(-1)?.();
+    page.tick();
+    expect(page.banner.textContent).toBe("");
+    page.root.childElementCount = 1;
+    page.tick();
+    expect(page.banner.textContent).toBe("");
+  });
+
+  test("a root that stays empty after mounting is caught without any error event", () => {
+    const page = run({ mounted: true });
+    page.tick();
+    page.root.childElementCount = 0;
+    for (let sample = 0; sample < 6; sample += 1) page.tick();
     expect(page.banner.textContent).toContain("emptied itself");
+  });
+
+  test("the message goes away when the app comes back", () => {
+    const page = run({ mounted: true });
+    page.listeners.error?.({ message: "boom" });
+    expect(page.banner.textContent).toContain("boom");
+    page.root.childElementCount = 1;
+    page.tick();
+    expect(page.removed()).toBe(true);
   });
 });

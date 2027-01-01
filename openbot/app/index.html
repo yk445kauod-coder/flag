@@ -110,6 +110,14 @@
           }
           bar.textContent = `${text}\n${facts()}`;
         };
+        const dismiss = () => {
+          const bar = document.getElementById("flag-error");
+          if (bar) bar.remove();
+        };
+        const children = () => {
+          const root = document.getElementById("root");
+          return root ? root.childElementCount : -1;
+        };
         const report = (why) => {
           const boot = document.getElementById("flag-boot");
           const text = why
@@ -128,20 +136,29 @@
           report(String(event.reason)),
         );
         setTimeout(() => {
-          const root = document.getElementById("root");
-          if (document.getElementById("flag-boot") || !root || !root.childElementCount)
-            report("");
+          if (document.getElementById("flag-boot")) report("");
         }, 12000);
-        // React unmounts the whole tree when a render throws, and that leaves no error the window can
-        // hear — only an empty root where the app used to be.
-        let checks = 0;
+        /*
+         * React unmounts the whole tree when a render throws, and that leaves no error the window can
+         * hear — only an empty root where the app used to be. A route chunk arriving late empties the
+         * same root for a moment, so it has to stay empty for several seconds to count, and the
+         * message goes away if the app comes back.
+         */
+        let mounted = false;
+        let emptyFor = 0;
         const watch = setInterval(() => {
-          checks += 1;
-          const root = document.getElementById("root");
-          if (root && root.childElementCount === 0) {
+          if (children() > 0) {
+            mounted = true;
+            emptyFor = 0;
+            dismiss();
+            return;
+          }
+          if (!mounted) return;
+          emptyFor += 1;
+          if (emptyFor >= 6) {
             report("the page emptied itself after starting");
             clearInterval(watch);
-          } else if (checks > 24) clearInterval(watch);
+          }
         }, 1250);
       })();
     </script>
