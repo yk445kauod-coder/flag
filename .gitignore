@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 .copilotkit/
 openbot/.agent_tmp/
+
+# What scripts/stack.sh starts: pid files, logs, browser profiles.
+runtime/

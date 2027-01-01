@@ -235,6 +235,41 @@ help with tasks, and explain my capabilities" — which is what 0.6B of paramete
 the proof the pipe is connected, not as the model to ship; a 7–8B Q4 at ~6 GB, or a free key, is the
 floor for something a person would keep open.
 
+## Running it on a machine with no Docker
+
+`flag-up.sh` and `openbot/scripts/start.sh` both hand Postgres, the computer and the Bot containers
+to a Docker daemon. A CI runner, a sandbox or a spare box without one can still run Flag, because
+all four parts install as ordinary processes. `scripts/stack.sh` is that path:
+
+```sh
+./scripts/stack.sh up       # postgres, migrate, ollama, computer, server, app
+./scripts/stack.sh status
+./scripts/stack.sh down
+```
+
+It reads the same `openbot/.env`, starts only what is not already answering, and stops only the
+processes whose pids it wrote to `flag/runtime/pid/` — never a port holder it did not launch. The
+app is served from `openbot/app/dist` on 12000 and 12001, the API on 12002, the computer on 4100,
+and Ollama on 11434, which is the address `OPENAI_BASE_URL` already names.
+
+Two things bite a first run on a bare Debian box:
+
+- **Debian ships no `pgvector` package** (neither `postgresql-16-pgvector` nor 15 exists in bookworm
+  or trixie), so `CREATE EXTENSION vector` fails, `personal_memories` does not migrate, and the
+  failure surfaces as "the vector column does not exist" rather than as a missing extension. Build it
+  from source: `apt install postgresql-server-dev-<N> build-essential`, then
+  `git clone https://github.com/pgvector/pgvector && make && make install`. If the build stops with
+  `clang: /tmp/_MEI…/libstdc++.so.6: version GLIBCXX_3.4.32 not found`, a PyInstaller bundle has
+  leaked its own `LD_LIBRARY_PATH` into the shell: `env -u LD_LIBRARY_PATH make with_llvm=no install`
+  skips the LLVM bitcode step that needs that clang entirely.
+- **The computer needs a display and a token.** `COMPUTER_TOKEN` cannot be empty — the process drives
+  a browser holding real logins and refuses to start without the secret its caller must present — and
+  headed Chromium needs `Xvfb` plus a writable `PROFILES_DIR`. The script supplies both.
+
+Everything above is free forever, and none of it needs a key. What still does is the agent runtime:
+conversations go through it, so an install with a stub `INTELLIGENCE_API_URL` comes up green, marks
+the Bot computer ready, and cannot answer a message. That is the one layer of four to buy.
+
 ## The next steps, in order
 
 1. Refresh the runtime key with `scripts/setup-learning.ts` when the current one expires, and check
