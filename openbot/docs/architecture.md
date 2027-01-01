@@ -178,6 +178,22 @@ on group membership from the identity provider, not as a control that is running
 
 See [coworkers.md](coworkers.md).
 
+## Search across conversations
+
+`GET /api/search?q=` answers where a phrase was said: the conversations the caller can read, the
+messages in them, and a snippet around each hit. There is no index to keep in step with a transcript,
+so the search reads the conversations themselves, through the same platform history call the
+transcript screens use, a few conversations at a time. The conversations are the ones the caller
+holds a thread mapping for — the row a channel is read through, including the one a member is given
+when they are added to a group — and each is read as that person, never as the deployment.
+
+Two ceilings keep one query from walking a whole account: how many conversations are read and how
+many matches are returned. Hitting either is reported in the answer (`read`, `truncated`) rather than
+hidden, so the screen can say it showed the most recent matches in the conversations read so far.
+
+The route is mounted inside `createApp` behind the session guard, so a deployment that built no store
+has no `/api/search` at all.
+
 ## Routines
 
 A routine is a standing instruction, created by asking a Bot in a channel rather than through a form,

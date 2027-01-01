@@ -61,6 +61,12 @@ const ACCOUNT_PAGES: readonly Page[] = [
 /** What the effort places are called, and the line under each: work, not setup. */
 const WORK_PAGES: readonly (Page & { line: string })[] = [
   {
+    label: "Search",
+    to: "/search",
+    icon: "search",
+    line: "Find anything you said",
+  },
+  {
     label: "Meeting prep",
     to: "/meeting-prep",
     icon: "calendar",

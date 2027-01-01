@@ -1,8 +1,8 @@
+import { MAX_IMAGE_BYTES } from "@openbot/shared/attachments";
 import type { Hono as HonoApp, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { serveStatic } from "hono/bun";
-import { MAX_IMAGE_BYTES } from "@openbot/shared/attachments";
 import { enterpriseControls } from "./admin/controls";
 import { createEnterpriseGate } from "./admin/gate";
 import { createEnterpriseAdminRoutes } from "./admin/routes";
@@ -25,10 +25,10 @@ import type { ApprovalService } from "./approvals/service";
 import {
   type AuditEventType,
   type AuditInitiator,
-  auditEventsToCsv,
   AuditQueryError,
   type AuditReader,
   type AuditStore,
+  auditEventsToCsv,
   auditQueryFromUrl,
   DEPLOYMENT_INITIATOR,
   readAuditExportRows,
@@ -93,14 +93,27 @@ import {
 import type { MemoryIngestion } from "./memory/ingestion";
 import { createMemoryRoutes } from "./memory/routes";
 import type { MemoryStore } from "./memory/store";
+import { createCalendarRoutes } from "./openduet/calendar";
+import {
+  createDuetChannelRoutes,
+  type DuetChannelStore,
+} from "./openduet/channels";
+import { createPageRoutes, type PageStore } from "./openduet/pages";
+import { createSetupRoutes, type SetupSources } from "./openduet/setup";
+import type { TaskReportReader } from "./openduet/task-report";
+import {
+  createTaskRoutes,
+  type TaskIntake,
+  type TaskStore,
+} from "./openduet/task-store";
 import { parsePageLimit } from "./paging";
 import { createPasswordRoutes, createSignInRoutes } from "./passwords/routes";
 import type { SignInService } from "./passwords/service";
 import type { OnboardingStore } from "./people/onboarding";
 import { MAX_PAGE, type PeopleStore } from "./people/store";
+import type { BrokerProvider } from "./plugins/access";
 import type { AccountModeSwitch } from "./plugins/account-mode";
 import type { ComposioBroker } from "./plugins/broker";
-import type { BrokerProvider } from "./plugins/access";
 import { createPluginRoutes } from "./plugins/routes";
 import { createSharedUseRoutes } from "./plugins/shared-use-routes";
 import type { SharedUseStore } from "./plugins/shared-use-store";
@@ -110,19 +123,6 @@ import {
   type PluginStore,
 } from "./plugins/store";
 import { REFUSAL_MARKER, vendorAnswer } from "./plugins/tools";
-import {
-  createDuetChannelRoutes,
-  type DuetChannelStore,
-} from "./openduet/channels";
-import { createPageRoutes, type PageStore } from "./openduet/pages";
-import { createCalendarRoutes } from "./openduet/calendar";
-import { createSetupRoutes, type SetupSources } from "./openduet/setup";
-import type { TaskReportReader } from "./openduet/task-report";
-import {
-  createTaskRoutes,
-  type TaskIntake,
-  type TaskStore,
-} from "./openduet/task-store";
 import type { ProactiveEngine } from "./proactive/engine";
 import { createProactiveRoutes } from "./proactive/routes";
 import type { ProactiveStore } from "./proactive/store";
@@ -141,6 +141,8 @@ import type { RoutineRunner } from "./routines/runner";
 import type { IntentRouter } from "./routing/classify";
 import { createRoutingRoutes } from "./routing/routes";
 import { createCoworkerRoutingService } from "./routing/service";
+import { createSearchRoutes } from "./search/routes";
+import type { SearchStore } from "./search/store";
 import { createTeamBotRoutes } from "./team-bots/routes";
 import type { TeamBots } from "./team-bots/team-bots";
 import type { PackageStatusReader } from "./tenant-package";
@@ -471,6 +473,15 @@ export function createApp(
   identity?: IdentityStore,
   /** The GitHub sign-in callback, built by the caller; mounted behind requireUser ahead of /api/identity. */
   identityGithubCallback?: Hono<{ Variables: AppVariables }>,
+  /**
+   * Search across the person's conversations.
+   *
+   * Built by the caller, like the copilot handler, because a transcript lives on the platform and
+   * the client that reads it is the runtime's own. Absent leaves the route unmounted rather than
+   * mounted and answering nothing: a deployment that cannot read transcripts has no search to
+   * offer, and an empty result would say the words were never said.
+   */
+  search?: SearchStore,
 ) {
   const app = new Hono<{ Variables: AppVariables }>();
   /*
@@ -1546,6 +1557,14 @@ export function createApp(
     );
   }
 
+  if (search) {
+    /*
+     * Behind `requireUser` like every other route: the store reads only the threads mapped to this
+     * person's own channels, and the guard is what makes "this person" a fact rather than a header.
+     */
+    app.route("/api/search", createSearchRoutes(search, requireUser));
+  }
+
   if (attachmentDatabase) {
     /*
      * `bodyLimit` sits in front of the upload route itself, not beside the mount below: the handler
@@ -2047,7 +2066,9 @@ export function createApp(
           headers: { "content-type": "text/html; charset=utf-8" },
         });
       }
-      const wanted = decodeURIComponent(context.req.path.slice("/docs/".length));
+      const wanted = decodeURIComponent(
+        context.req.path.slice("/docs/".length),
+      );
       if (!wanted || wanted.includes("..") || wanted.startsWith("/")) {
         return context.notFound();
       }

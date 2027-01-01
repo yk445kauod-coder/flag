@@ -136,6 +136,8 @@ bun run test
 bun run build
 ```
 
+Run `bun test` from the repository root. The root `bunfig.toml` preloads `server/scripts/test-preload.ts` and `app/tests/preload.ts`, and Bun reads that file from the working directory only, so `bun test` run inside `app/` skips both: the DOM preload never evaluates Base UI, and a few hundred app tests fail with nothing rendered.
+
 Integration tests expect a PostgreSQL database with pgvector. Point `TEST_DATABASE_URL` at a dedicated database such as `postgres://openbot:openbot@localhost:5432/openbot_test` before running them.
 
 They refuse to use the application `openbot` database. `DATABASE_URL` is still the application setting, and the database client removes it from the process environment after opening a connection to preserve the Windows Bun connection fix, so tests use `TEST_DATABASE_URL` as their immutable fixture address. Running them against a deployment you are using puts test Bots in its audit trail and its activity reports, so create a separate database and migrate that before running the integration suite.

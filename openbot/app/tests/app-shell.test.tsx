@@ -441,6 +441,7 @@ test("the drawer reads Everything, the channels, New channel, Archived folded, t
     `Glazes${glazes.purpose}`,
     "New channel",
     "Archived",
+    "SearchFind anything you said",
     "Meeting prepBriefs for each meeting",
     "SessionsWork running right now",
     "ComputersWhere your Bots work",
@@ -772,6 +773,7 @@ test("with no channels yet the drawer is Everything and New channel, and no Arch
   expect(menuRows(dialog)).toEqual([
     `Everything${EVERYTHING_LINE}`,
     "New channel",
+    "SearchFind anything you said",
     "Meeting prepBriefs for each meeting",
     "SessionsWork running right now",
     "ComputersWhere your Bots work",
